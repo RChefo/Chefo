@@ -1,0 +1,121 @@
+name: Publish verified Chefo releases
+on:
+  workflow_run:
+    workflows: [Chefo release builds]
+    types: [completed]
+permissions: {}
+concurrency:
+  group: publish-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+env:
+  SOURCE: ${{ github.event.workflow_run.head_sha }}
+  TITLE: ${{ github.event.workflow_run.display_title }}
+jobs:
+  validate:
+    if: >-
+      github.repository == 'RChefo/Chefo' && github.ref == 'refs/heads/main' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.path == '.github/workflows/release-build.yml' &&
+      startsWith(github.event.workflow_run.display_title, 'Chefo v')
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.proof.outputs.tag }}
+      payload: ${{ steps.manifest.outputs.payload }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: proof
+        run: |
+          tag=$(printf '%s' "$TITLE" | cut -d' ' -f2-)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]]
+          test "$TITLE" = "Chefo $tag"
+          test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$SOURCE"
+          git merge-base --is-ancestor "$SOURCE" HEAD
+          git diff --exit-code "$SOURCE" HEAD -- .github/workflows/release-build.yml theia-extensions/updater/src/electron-main/update/publisher.json
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          pattern: chefo-*
+          path: bundles
+      - id: manifest
+        env:
+          TAG: ${{ steps.proof.outputs.tag }}
+        run: CHANGES="$(git log -1 --format=%s "$SOURCE")" node scripts/release-assets.mjs
+  sign:
+    needs: validate
+    permissions: {}
+    environment: chefo-release-signing
+    runs-on: ubuntu-latest
+    outputs:
+      signature: ${{ steps.ed25519.outputs.signature }}
+    steps:
+      - id: ed25519
+        name: Sign the validated manifest in an isolated job
+        env:
+          CHEFO_UPDATE_SIGNING_KEY: ${{ secrets.CHEFO_UPDATE_SIGNING_KEY }}
+          PAYLOAD: ${{ needs.validate.outputs.payload }}
+        run: |
+          node <<'NODE'
+          const crypto=require('node:crypto');
+          const raw=Buffer.from(process.env.CHEFO_UPDATE_SIGNING_KEY,'base64');
+          delete process.env.CHEFO_UPDATE_SIGNING_KEY;
+          const key=crypto.createPrivateKey({key:raw,format:'der',type:'pkcs8'});
+          raw.fill(0);
+          if(key.asymmetricKeyType!=='ed25519')throw Error('Unexpected signing key');
+          const sig=crypto.sign(null,Buffer.from(process.env.PAYLOAD,'base64'),key);
+          require('node:fs').appendFileSync(process.env.GITHUB_OUTPUT,'signature='+sig.toString('base64')+'\n');
+          NODE
+  publish:
+    needs: [validate, sign]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    env:
+      TAG: ${{ needs.validate.outputs.tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          pattern: chefo-*
+          path: bundles
+      - name: Fetch pinned corresponding source and reverify every installer and signature
+        env:
+          SIGNATURE: ${{ needs.sign.outputs.signature }}
+          PAYLOAD: ${{ needs.validate.outputs.payload }}
+        run: |
+          test -n "$SIGNATURE" && test -n "$PAYLOAD"
+          mkdir sources
+          while read -r hash name; do
+            curl -fsSL --retry 4 "https://github.com/RChefo/Chefo/releases/download/v1.4.0/$name" -o "sources/$name"
+          done < configs/release-sources.txt
+          CHANGES="$(git log -1 --format=%s "$SOURCE")" node scripts/release-assets.mjs
+      - name: Publish only after checking every uploaded digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$SOURCE"
+          gh release create "$TAG" --verify-tag --draft --notes-file notes.md --title "Chefo $TAG" outgoing/*
+          gh release view "$TAG" --json assets > uploaded.json
+          (cd outgoing && sha256sum * | sort) > local.txt
+          jq -er '.assets[] | select(.state=="uploaded") | (.digest|ltrimstr("sha256:"))+"  "+.name' uploaded.json | sort > remote.txt
+          diff local.txt remote.txt
+          if [[ "$TAG" == *-* ]]; then
+            gh release edit "$TAG" --draft=false --prerelease --latest=false
+          else
+            gh release edit "$TAG" --draft=false --latest
+          fi

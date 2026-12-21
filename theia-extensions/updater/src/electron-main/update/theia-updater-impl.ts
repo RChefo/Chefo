@@ -7,167 +7,223 @@
  * SPDX-License-Identifier: MIT
  ********************************************************************************/
 
+
 import { ElectronMainApplication, ElectronMainApplicationContribution } from '@theia/core/lib/electron-main/electron-main-application';
+import { StopReason } from '@theia/core/lib/common/frontend-application-state';
 import { TheiaUpdater, TheiaUpdaterClient, UpdaterSettings } from '../../common/updater/theia-updater.js';
 import { injectable } from '@theia/core/shared/inversify';
-import { CancellationToken } from 'builder-util-runtime';
-import electronUpdater from 'electron-updater';
-import log from 'electron-log';
+import { app, net, shell } from 'electron';
+import { chmod, copyFile, mkdir, mkdtemp, readFile, realpath, rm, statfs, unlink, writeFile } from 'node:fs/promises';
+import { writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { execFile, spawn } from 'node:child_process';
+import { promisify } from 'node:util';
+import { once } from 'node:events';
+import { Offer, select, catalogue, assetUrl, authenticate, download, verifyPackage } from './release.js';
+const run = promisify(execFile);
+const mac = process.platform === 'darwin';
+const arch = mac && app.runningUnderARM64Translation ? 'arm64' : process.arch;
 
-// `electron-updater` defines `autoUpdater` with a getter and `electron-log` assigns `module.exports`,
-// so Node can't detect their named exports: import them as a whole.
-const { autoUpdater } = electronUpdater;
+async function metadata(url: string) {
+    const response = await net.fetch(url,{cache:'no-store',signal:AbortSignal.timeout(30000)});
+    if (!response.ok) { throw Error('GitHub unavailable'); }
+    return response.json();
+}
 
-autoUpdater.logger = log;
-log.transports.file.level = 'info';
+async function stageMac(file:string, stage:string, version:string) {
+    const mount = join(stage,'image');
+    await mkdir(mount);
+    await run('/usr/bin/hdiutil',['attach','-readonly','-nobrowse','-mountpoint',mount,file]);
+    const incoming = join(stage,'Chefo.app');
+    try {
+        await run('/usr/bin/ditto',[join(mount,'Chefo.app'),incoming]);
+    } finally {
+        await run('/usr/bin/hdiutil',['detach',mount]);
+    }
+    await run('/usr/bin/codesign',['--verify','--deep','--strict',incoming]);
+    const plist = join(incoming,'Contents/Info.plist');
+    for (const [key,value] of [['CFBundleIdentifier','com.rchefo.chefo'],['CFBundleShortVersionString',version]]) {
+        const {stdout} = await run('/usr/bin/plutil',['-extract',key,'raw',plist]);
+        if (stdout.trim() !== value) { throw Error('Invalid Mac bundle'); }
+    }
+    await run('/usr/bin/lipo',[join(incoming,'Contents/MacOS/Chefo'),'-verify_arch',arch==='x64'?'x86_64':'arm64']);
+}
 
 @injectable()
 export class TheiaUpdaterImpl implements TheiaUpdater, ElectronMainApplicationContribution {
-
-    protected clients: Array<TheiaUpdaterClient> = [];
-    protected settings: UpdaterSettings = {
-        checkForUpdates: false,
-        autoInstall: true,
-        checkInterval: 60,
-        channel: 'stable'
-    };
-
-    private initialCheck: boolean = true;
-    private reportOnFirstRegistration: boolean = false;
-    private notifyIfNoUpdate: boolean = false;
-    private cancellationToken: CancellationToken = new CancellationToken();
-    private updateCheckTimer: NodeJS.Timeout | undefined;
-
-    constructor() {
-        autoUpdater.autoDownload = false;
-        autoUpdater.autoInstallOnAppQuit = true;
-        autoUpdater.on('update-available', (info: { version: string }) => {
-            const automatic = !this.notifyIfNoUpdate && this.settings.checkForUpdates && this.settings.autoInstall;
-            this.notifyIfNoUpdate = false;
-            if (automatic && process.platform === 'win32') {
-                this.downloadUpdate();
-                return;
-            }
-            if (this.initialCheck) {
-                this.initialCheck = false;
-                if (this.clients.length === 0) {
-                    this.reportOnFirstRegistration = true;
-                }
-            }
-            const updateInfo = { version: info.version };
-            this.clients.forEach(c => c.updateAvailable(true, updateInfo));
-        });
-        autoUpdater.on('update-not-available', () => {
-            const notifyIfNoUpdate = this.notifyIfNoUpdate;
-            this.notifyIfNoUpdate = false;
-            if (this.initialCheck) {
-                this.initialCheck = false;
-            }
-            this.clients.forEach(c => c.updateAvailable(false, undefined, notifyIfNoUpdate));
-        });
-
-        autoUpdater.on('update-downloaded', () => {
-            this.clients.forEach(c => c.notifyReadyToInstall());
-        });
-
-        autoUpdater.on('error', (err: unknown) => {
-            this.notifyIfNoUpdate = false;
-            if (err instanceof Error && err.message.includes('cancelled')) {
-                return;
-            }
-            const errorLogPath = log.transports.file.getFile().path;
-            this.clients.forEach(c => c.reportError({ message: 'An error has occurred while attempting to update.', errorLogPath }));
-        });
-    }
-
-    checkForUpdates(notifyIfNoUpdate = true): void {
-        this.notifyIfNoUpdate = this.notifyIfNoUpdate || notifyIfNoUpdate;
-        autoUpdater.allowPrerelease = this.settings.channel === 'preview';
-        autoUpdater.setFeedURL({ provider: 'github', owner: 'RChefo', repo: 'Chefo' });
-        // The error event already notifies clients and records details in the log.
-        void autoUpdater.checkForUpdates().catch(error => log.error(error));
-    }
-
-    setUpdaterSettings(settings: UpdaterSettings): void {
-        const settingsChanged = this.settings.checkForUpdates !== settings.checkForUpdates ||
-            this.settings.autoInstall !== settings.autoInstall ||
-            this.settings.checkInterval !== settings.checkInterval ||
-            this.settings.channel !== settings.channel;
-        this.settings = settings;
-        if (settingsChanged) {
-            this.scheduleUpdateChecks();
-        }
-    }
-
-    onRestartToUpdateRequested(): void {
-        autoUpdater.quitAndInstall();
-    }
-
-    cancel(): void {
-        log.info('Update cancelled by user');
-        this.cancellationToken.cancel();
-        this.clients.forEach(c => c.reportCancelled());
-    }
-
-    downloadUpdate(): void {
-        log.info('Downloading update');
-        this.cancellationToken = new CancellationToken();
-        void autoUpdater.downloadUpdate(this.cancellationToken).catch(error => log.error(error));
-
-    }
+    protected clients: TheiaUpdaterClient[] = [];
+    private settings?: UpdaterSettings;
+    private timer?: NodeJS.Timeout;
+    private busy = false;
+    private active?: AbortController;
+    private offer?: Offer;
+    private application?: ElectronMainApplication;
+    private generation = 0;
+    private lastNotice = '';
+    private handingOff = false;
 
     onStart(application: ElectronMainApplication): void {
+        this.application=application;
     }
-
-    onStop(application: ElectronMainApplication): void {
-        this.stopUpdateCheckTimer();
+    onStop(): void {
+        clearInterval(this.timer);
+        if (!this.handingOff) { this.active?.abort(); }
     }
-
-    private scheduleUpdateChecks(): void {
-        this.stopUpdateCheckTimer();
-
-        if (!this.settings.checkForUpdates) {
-            return;
-        }
-
-        this.checkForUpdates(false);
-
-        const intervalMs = Math.min(10080, Math.max(this.settings.checkInterval || 60, 1)) * 60 * 1000;
-
-        this.updateCheckTimer = setInterval(() => {
-            if (this.settings.checkForUpdates) {
-                this.checkForUpdates(false);
-            }
-        }, intervalMs);
-    }
-
-    private stopUpdateCheckTimer(): void {
-        if (this.updateCheckTimer) {
-            clearInterval(this.updateCheckTimer);
-            this.updateCheckTimer = undefined;
-        }
-    }
-
+    dispose(): void { this.onStop(); this.clients=[]; }
     setClient(client: TheiaUpdaterClient | undefined): void {
-        if (client) {
-            this.clients.push(client);
-            if (this.reportOnFirstRegistration) {
-                this.reportOnFirstRegistration = false;
-                this.clients.forEach(c => c.updateAvailable(true));
+        if (!client || this.clients.includes(client)) { return; }
+        this.clients.push(client);
+        const marker=join(app.getPath('userData'),'chefo-update-failed');
+        void readFile(marker).then(async()=>{
+            await unlink(marker);
+            client.reportError({message:'The previous installation failed. Check your installation and retry the update.'});
+        }).catch(()=>undefined);
+    }
+    disconnectClient(client: TheiaUpdaterClient): void {
+        this.clients=this.clients.filter(c=>c!==client);
+    }
+    private error(message: string): void {
+        this.clients.forEach(c=>c.reportError({message}));
+    }
+    setUpdaterSettings(settings: UpdaterSettings): void {
+        const value: UpdaterSettings = {
+            checkForUpdates: settings.checkForUpdates===true,
+            checkInterval: Math.min(10080,Math.max(15,Math.trunc(settings.checkInterval)||60)),
+            channel:settings.channel==='preview'?'preview':'stable'
+        };
+        if (JSON.stringify(value)===JSON.stringify(this.settings)) { return; }
+        this.settings=value;
+        this.generation++;
+        this.lastNotice='';
+        this.offer=undefined;
+        clearInterval(this.timer);
+        if (value.checkForUpdates && app.isPackaged) {
+            this.timer=setInterval(()=>this.checkForUpdates(false),value.checkInterval*60000);
+            // Defer network access until after the first editor frame.
+            const id=this.generation;
+            setTimeout(()=>{ if (id===this.generation) { this.checkForUpdates(false); } },10000).unref();
+        }
+    }
+
+    async checkForUpdates(manual=true): Promise<void> {
+        if (this.busy || !this.clients.length || !app.isPackaged) { return; }
+        const id=this.generation;
+        this.busy=true;
+        try {
+            const release=select(await metadata(catalogue),app.getVersion(),this.settings?.channel==='preview');
+            if (!release) {
+                if (manual && id===this.generation) { this.clients.forEach(c=>c.updateAvailable(false)); }
+                return;
+            }
+            const offer=authenticate(await metadata(assetUrl(release,'chefo-update.json')),release,process.platform,arch);
+            if (id!==this.generation || (!manual && this.lastNotice===offer.version)) { return; }
+            this.offer=offer;
+            this.lastNotice=offer.version;
+            this.clients.forEach(c=>c.updateAvailable(true,{version:offer.version,notes:offer.notes}));
+        } catch {
+            if (manual) { this.error('Could not check for a verified Chefo release. Check your network and try again.'); }
+        } finally { this.busy=false; }
+    }
+
+    cancel(): void { this.active?.abort(); }
+    private report(message:string, percent:number, cancelable=true):void {
+        this.clients.forEach(c=>c.notifyProgress(message,percent,cancelable));
+    }
+
+    private async safeWindow() {
+        const windows = this.application?.['windows'];
+        if (windows?.size!==1 || this.clients.length!==1 || !await this.clients[0].canRestart()) {
+            throw Error('Save all files and close additional Chefo windows before updating. Your work is still open.');
+        }
+        return [...windows.values()][0];
+    }
+
+    async downloadUpdate(version:string):Promise<void> {
+        const offer=this.offer;
+        if (!offer || offer.version!==version || this.busy || !app.isPackaged) { return; }
+        this.busy=true;
+        const control=this.active=new AbortController();
+        const signal=control.signal;
+        let stage: string|undefined, mounted=false, assisted=false;
+        let failure='Unable to start the update. Check available disk space and try again.';
+        try {
+            await this.safeWindow();
+            const profile=await realpath(app.getPath('userData'));
+            const target=await realpath(mac?resolve(process.execPath,'../../..'):dirname(process.execPath));
+            if (mac && !target.endsWith('/Chefo.app')) { throw Error('Install Chefo in Applications before updating.'); }
+            const parent=mac?dirname(target):profile;
+            try { stage=await mkdtemp(join(parent,'.chefo-update-')); }
+            catch (error) {
+                if (!mac) { throw error; }
+                assisted=true;
+                stage=await mkdtemp(join(profile,'.chefo-update-'));
+            }
+            stage=await realpath(stage);
+            const volume=await statfs(stage);
+            if (volume.bavail*volume.bsize < offer.size+3*1024**3) { throw Error('Free at least 4 GB of disk space and retry.'); }
+            const pkg=join(stage,mac?'package.dmg':'package.exe');
+            this.report('Connecting to GitHub Releases',0);
+            failure='The download was interrupted. Retry from Help → Check for Updates.';
+            const timeout=AbortSignal.any([signal,AbortSignal.timeout(3600000)]);
+            const response=await net.fetch(offer.url,{signal:timeout,cache:'no-store'});
+            await download(response,pkg,offer,timeout,p=>this.report('Downloading '+version+' · '+p+'%',Math.floor(p*0.85)));
+            failure='Package verification failed. The update was discarded.';
+            this.report('Verifying the signed package',86);
+            await verifyPackage(pkg,offer,signal);
+            signal.throwIfAborted();
+            this.active=undefined;
+            if (assisted) {
+                if (await shell.openPath(pkg)) { throw Error('Unable to open the verified disk image.'); }
+                mounted=true;
+                this.error('macOS requires permission to replace Chefo. Quit Chefo, drag the verified app to Applications in the open disk image, approve Replace, then reopen Chefo.');
+                return;
+            }
+
+            this.report('Preparing installation and recovery',90,false);
+            failure='Could not stage the update. The existing application has been kept.';
+            const helperName=mac?'chefo-helper':'chefo-helper.exe';
+            const helper=join(stage,helperName);
+            await copyFile(join(process.resourcesPath,'native',helperName),helper);
+            if (mac) { await chmod(helper,0o755); }
+            await writeFile(join(stage,'prepared'),offer.version,{flag:'wx'});
+            const args=[target,profile,stage];
+            if (mac) { await stageMac(pkg,stage,offer.version); }
+            else {
+                await run(helper,['backup',...args],{windowsHide:true});
+                await verifyPackage(pkg,offer,signal);
+            }
+            const window=await this.safeWindow();
+            this.report('Installing '+version+' · Restarting Chefo',98,false);
+            const child=spawn(helper,['install',...args],{cwd:stage,stdio:'ignore',detached:true,windowsHide:true});
+            await once(child,'spawn');
+            child.unref();
+            const folder=stage;
+            // The helper waits outside the installation. No exit marker on veto,
+            // a crash, or a later unrelated quit.
+            const approve=(_:unknown,code:number)=>writeFileSync(join(folder,code===0?'approved':'cancel'),'');
+            app.once('quit',approve);
+            this.handingOff=true;
+            try {
+                if (!await window.close(StopReason.Restart)) { throw Error('Restart canceled. Your work remains open.'); }
+                app.quit();
+            } catch(error) {
+                this.handingOff=false;
+                app.removeListener('quit',approve);
+                await writeFile(join(folder,'cancel'),'');
+                throw error;
+            }
+        } catch (err) {
+            if (control.signal.aborted) { this.clients.forEach(c=>c.reportCancelled()); }
+            else {
+                const message=err instanceof Error ? err.message : '';
+                this.error(/^(Save all files|Restart canceled|Free at least|Install Chefo in)/.test(message)?message:failure);
+            }
+        } finally {
+            this.active=undefined;
+            if (!this.handingOff) {
+                this.busy=false;
+                if (stage && !mounted) { await rm(stage,{recursive:true,force:true,maxRetries:4}).catch(()=>undefined); }
             }
         }
     }
-
-    disconnectClient(client: TheiaUpdaterClient): void {
-        const index = this.clients.indexOf(client);
-        if (index !== -1) {
-            this.clients.splice(index, 1);
-        }
-    }
-
-    dispose(): void {
-        this.stopUpdateCheckTimer();
-        this.clients.forEach(this.disconnectClient.bind(this));
-    }
-
 }

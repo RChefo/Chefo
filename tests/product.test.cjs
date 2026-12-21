@@ -77,15 +77,15 @@ test('packaged runtime includes native components, Git, notices and extensions',
     for (const file of ['LICENSE','NOTICE.md','theia/LICENSE-EPL','theia/NOTICE.md','THIRD-PARTY.txt']) {
         assert.ok(fs.statSync(path.join(resources, 'licenses', file)).size > 100, file);
     }
-    assert.match(read('dist/win-unpacked/resources/app-update.yml'), /repo: Chefo/);
+    assert.ok(fs.statSync(path.join(resources, 'native/chefo-helper.exe')).size > 10000);
 });
 
-test('installer agrees with the Windows updater manifest', async () => {
+test('installer has its versioned filename and valid PE header and blockmap', async () => {
     const name = 'Chefo-Setup-' + app.version + '-x64.exe';
-    const yml = read('dist/latest.yml');
-    assert.ok(yml.includes('url: ' + name));
-    const hash = crypto.createHash('sha512');
-    for await (const chunk of fs.createReadStream(path.join(dist, name))) { hash.update(chunk); }
-    assert.ok(yml.includes('sha512: ' + hash.digest('base64')));
+    const header = Buffer.alloc(2);
+    const fd = fs.openSync(path.join(dist,name),'r');
+    fs.readSync(fd,header);
+    fs.closeSync(fd);
+    assert.equal(header.toString(),'MZ');
     assert.ok(fs.statSync(path.join(dist, name + '.blockmap')).size > 1024);
 });

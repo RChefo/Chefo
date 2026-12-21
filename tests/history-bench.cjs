@@ -6,6 +6,7 @@ const path = require('node:path');
 const os = require('node:os');
 const assert = require('node:assert/strict');
 const methods = {
+    atomic: require('../tools/native/history.cjs').copy,
     buffered: (src,dst)=>fs.writeFileSync(dst,fs.readFileSync(src)),
     native: (src,dst)=>fs.copyFileSync(src,dst),
     async: (src,dst)=>fs.promises.copyFile(src,dst)
@@ -39,7 +40,7 @@ if (process.argv[2]) {
     probe(process.argv[2],process.argv[3]).catch(err=>{console.error(err);process.exitCode=1;});
 } else {
     const src = fs.readFileSync('vendor/productivity/xyz.local-history/extension/out/src/history.controller.js','utf8');
-    assert.ok(src.includes('fs.readFileSync(source)') && src.includes('fs.writeFileSync(target, buffer)'));
+    assert.ok(src.includes("require('./chefo-history.cjs').copy(source,target,timeout)"));
     const directory = fs.mkdtempSync(path.join(os.tmpdir(),'chefo-snapshot-'));
     const file = path.join(directory,'fixture');
     const samples = {};
@@ -49,7 +50,7 @@ if (process.argv[2]) {
             fs.writeFileSync(file, Buffer.alloc(mib*1024*1024, 0x61));
             samples[mib]={};
             for (let i=0;i<5;i++) {
-                for (const mode of [...modes.slice(i%3),...modes.slice(0,i%3)]) {
+                for (const mode of [...modes.slice(i%modes.length),...modes.slice(0,i%modes.length)]) {
                     const data = JSON.parse(execFileSync(process.execPath,[__filename,mode,file]));
                     (samples[mib][mode] ??= []).push(data);
                 }

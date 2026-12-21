@@ -30,8 +30,26 @@ export function adaptSearch(source, encoded) {
 export const quickOpen = {
     name: 'chefo-quick-open',
     setup(build) {
+        let encoded;
+        build.onStart(()=>{ encoded = buildFilter(); });
+        build.onLoad({ filter: /[\\/]@theia[\\/]search-in-workspace[\\/]lib[\\/]node[\\/]ripgrep-search-in-workspace-server\.js$/ }, ({ path: file }) => {
+            let contents = fs.readFileSync(file,'utf8');
+            for (const [from,to] of [
+                ["let databuf = '';", "let databuf = ''; const decoder = new StringDecoder('utf8');"],
+                ['databuf += chunk;', "databuf += typeof chunk === 'string' ? chunk : decoder.write(chunk);"],
+                ['const lineInBytes = Buffer.from(lineText);','const offset = chefoOffsets(lineText, data.submatches.length);'],
+                ['lineInBytes.slice(0, submatch.start).toString().length','offset(submatch.start)']
+            ]) {
+                if (contents.split(from).length !== 2) { throw Error('Review the search offset adapter'); }
+                contents = contents.replace(from,to);
+            }
+            const adapter = JSON.stringify(path.resolve(import.meta.dirname, 'search-offsets.mjs'));
+            return {contents: `import { StringDecoder } from 'node:string_decoder';
+                import { offsetFactory } from ${adapter};
+                const chefoOffsets = offsetFactory(${JSON.stringify(encoded)});\n${contents}`, loader:'js'};
+        });
         build.onLoad({ filter: /[\\/]@theia[\\/]file-search[\\/]lib[\\/]node[\\/]file-search-service-impl\.js$/ }, ({ path: file }) =>
-            ({ contents: adaptSearch(fs.readFileSync(file, 'utf8'), buildFilter()), loader: 'js',
+            ({ contents: adaptSearch(fs.readFileSync(file, 'utf8'), encoded), loader: 'js',
                 watchFiles: [path.join(root, 'rust/quick-open/src/lib.rs')] }));
     }
 };

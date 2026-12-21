@@ -18,14 +18,11 @@ import {
     MessageService,
     Progress
 } from '@theia/core/lib/common';
-import { PreferenceScope, PreferenceService } from '@theia/core/lib/common';
-import { TheiaUpdater, TheiaUpdaterClient, UpdaterError, UpdateInfo, UpdateAvailabilityInfo, UpdaterSettings } from '../../common/updater/theia-updater.js';
+import { PreferenceService } from '@theia/core/lib/common';
+import { TheiaUpdater, TheiaUpdaterClient, UpdaterError, UpdateInfo, UpdateAvailabilityInfo } from '../../common/updater/theia-updater.js';
 import { inject, injectable, postConstruct } from '@theia/core/shared/inversify';
-import { CommonMenus, OpenerService } from '@theia/core/lib/browser';
-import { ElectronMainMenuFactory } from '@theia/core/lib/electron-browser/menu/electron-main-menu-factory';
-import { isOSX } from '@theia/core/lib/common/os';
-import URI from '@theia/core/lib/common/uri';
-import { URI as VSCodeURI } from '@theia/core/shared/vscode-uri';
+import { CommonMenus } from '@theia/core/lib/browser';
+import { ApplicationShell, Saveable } from '@theia/core/lib/browser';
 
 export namespace TheiaUpdaterCommands {
 
@@ -37,11 +34,7 @@ export namespace TheiaUpdaterCommands {
         category
     };
 
-    export const RESTART_TO_UPDATE: Command = {
-        id: 'electron-theia:restart-to-update',
-        label: 'Restart to Update',
-        category
-    };
+
 
 }
 
@@ -60,8 +53,14 @@ export namespace TheiaUpdaterMenu {
 @injectable()
 export class TheiaUpdaterClientImpl implements TheiaUpdaterClient {
 
-    protected readonly onReadyToInstallEmitter = new Emitter<void>();
-    readonly onReadyToInstall = this.onReadyToInstallEmitter.event;
+    @inject(ApplicationShell) protected readonly shell: ApplicationShell;
+    readonly progress = new Emitter<{message:string; percent:number; cancelable:boolean}>();
+    async canRestart(): Promise<boolean> {
+        return !this.shell.widgets.some(widget=>Saveable.isDirty(widget));
+    }
+    notifyProgress(message:string,percent:number,cancelable:boolean):void {
+        this.progress.fire({message,percent,cancelable});
+    }
 
     protected readonly onUpdateAvailableEmitter = new Emitter<UpdateAvailabilityInfo>();
     readonly onUpdateAvailable = this.onUpdateAvailableEmitter.event;
@@ -71,10 +70,6 @@ export class TheiaUpdaterClientImpl implements TheiaUpdaterClient {
 
     protected readonly onCancelEmitter = new Emitter<void>();
     readonly onCancel = this.onCancelEmitter.event;
-
-    notifyReadyToInstall(): void {
-        this.onReadyToInstallEmitter.fire();
-    }
 
     updateAvailable(available: boolean, updateInfo?: UpdateInfo, notifyIfNoUpdate = true): void {
         this.onUpdateAvailableEmitter.fire({ available, updateInfo, notifyIfNoUpdate });
@@ -90,31 +85,11 @@ export class TheiaUpdaterClientImpl implements TheiaUpdaterClient {
 
 }
 
-// Dynamic menus aren't yet supported by electron: https://github.com/eclipse-theia/theia/issues/446
-@injectable()
-export class ElectronMenuUpdater {
-
-    @inject(ElectronMainMenuFactory)
-    protected readonly factory: ElectronMainMenuFactory;
-
-    public update(): void {
-        this.setMenu();
-    }
-
-    private setMenu(): void {
-        window.electronTheiaCore.setMenu(this.factory.createElectronMenuBar());
-    }
-
-}
-
 @injectable()
 export class TheiaUpdaterFrontendContribution implements CommandContribution, MenuContribution {
 
     @inject(MessageService)
     protected readonly messageService: MessageService;
-
-    @inject(ElectronMenuUpdater)
-    protected readonly menuUpdater: ElectronMenuUpdater;
 
     @inject(TheiaUpdater)
     protected readonly updater: TheiaUpdater;
@@ -125,165 +100,68 @@ export class TheiaUpdaterFrontendContribution implements CommandContribution, Me
     @inject(PreferenceService)
     private readonly preferenceService: PreferenceService;
 
-    @inject(OpenerService)
-    protected readonly openerService: OpenerService;
-
-    protected readyToUpdate = false;
-
-    private progress: Progress | undefined;
-    private intervalId: NodeJS.Timeout | undefined;
-    private currentUpdateInfo: UpdateInfo | undefined;
+    private progress?: Promise<Progress>;
+    private cancelable = false;
 
     @postConstruct()
     protected init(): void {
-        this.updaterClient.onUpdateAvailable(({ available, updateInfo, notifyIfNoUpdate }) => {
-            if (available) {
-                this.currentUpdateInfo = updateInfo;
-                this.handleDownloadUpdate(updateInfo);
-            } else if (notifyIfNoUpdate) {
-                this.handleNoUpdate();
+        this.updaterClient.onUpdateAvailable(({available,updateInfo,notifyIfNoUpdate})=>{
+            if (available && updateInfo) { void this.showOffer(updateInfo); }
+            else if (notifyIfNoUpdate) { void this.messageService.info('Chefo is up to date on this channel.'); }
+        });
+        this.updaterClient.progress.event(({message,percent,cancelable})=>{
+            if (this.progress && cancelable!==this.cancelable) { this.stopProgress(); }
+            if (!this.progress) {
+                this.cancelable=cancelable;
+                const progress = this.messageService.showProgress({ text:'Chefo Update', options:{cancelable} },
+                    ()=>{ if (this.progress===progress && cancelable) { this.updater.cancel(); } });
+                this.progress=progress;
             }
+            void this.progress.then(p=>p.report({message,work:{done:percent,total:100}}));
         });
-
-        this.updaterClient.onReadyToInstall(async () => {
-            this.readyToUpdate = true;
-            this.menuUpdater.update();
-            this.handleUpdatesAvailable();
-        });
-
-        this.updaterClient.onError(error => this.handleError(error));
-        this.updaterClient.onCancel(() => this.stopProgress());
-
-        this.preferenceService.ready.then(() => {
-            this.syncUpdaterSettings();
-        });
-        this.preferenceService.onPreferenceChanged(e => {
-            if (e.preferenceName === 'updates.checkForUpdates' ||
-                e.preferenceName === 'updates.checkInterval' ||
-                e.preferenceName === 'updates.autoInstall' || e.preferenceName === 'updates.channel') {
-                this.syncUpdaterSettings();
-            }
-        });
-    }
-
-    protected syncUpdaterSettings(): void {
-        const settings: UpdaterSettings = {
-            checkForUpdates: this.preferenceService.get<boolean>('updates.checkForUpdates', false),
-            autoInstall: this.preferenceService.get<boolean>('updates.autoInstall', true),
-            checkInterval: this.preferenceService.get<number>('updates.checkInterval', 60),
-            channel: this.preferenceService.get<'stable' | 'preview' | 'next'>('updates.channel', 'stable')
-        };
-        this.updater.setUpdaterSettings(settings);
-    }
-
-    registerCommands(registry: CommandRegistry): void {
-        registry.registerCommand(TheiaUpdaterCommands.CHECK_FOR_UPDATES, {
-            execute: async () => {
-                this.updater.checkForUpdates();
-            },
-            isEnabled: () => !this.readyToUpdate,
-            isVisible: () => !this.readyToUpdate
-        });
-        registry.registerCommand(TheiaUpdaterCommands.RESTART_TO_UPDATE, {
-            execute: () => this.updater.onRestartToUpdateRequested(),
-            isEnabled: () => this.readyToUpdate,
-            isVisible: () => this.readyToUpdate
-        });
-    }
-
-    registerMenus(registry: MenuModelRegistry): void {
-        // `z` keeps the update entries at the bottom of `Help`, below `About`, which core registers with `9`.
-        registry.registerMenuAction(TheiaUpdaterMenu.MENU_PATH, {
-            commandId: TheiaUpdaterCommands.CHECK_FOR_UPDATES.id,
-            order: 'z1'
-        });
-        registry.registerMenuAction(TheiaUpdaterMenu.MENU_PATH, {
-            commandId: TheiaUpdaterCommands.RESTART_TO_UPDATE.id,
-            order: 'z2'
-        });
-    }
-
-    protected async handleDownloadUpdate(updateInfo?: UpdateInfo): Promise<void> {
-        if (isOSX) {
-            const answer = await this.messageService.info('A macOS update is available. Install the disk image for your Mac from GitHub Releases.', 'Open Releases', 'Later');
-            if (answer === 'Open Releases') {
-                const uri = new URI('https://github.com/RChefo/Chefo/releases');
-                const opener = await this.openerService.getOpener(uri);
-                await opener.open(uri);
-            }
-            return;
-        }
-        const message = updateInfo
-            ? `Update to version ${updateInfo.version} found, do you want to update?`
-            : 'Updates found, do you want to update?';
-        const actions = ['Not now', 'Yes'];
-        const checkForUpdates = this.preferenceService.get<boolean>('updates.checkForUpdates', false);
-        if (checkForUpdates) {
-            actions.push('Never');
-        }
-        const answer = await this.messageService.info(message, ...actions);
-        if (answer === 'Never') {
-            this.preferenceService.set('updates.checkForUpdates', false, PreferenceScope.User);
-            return;
-        }
-        if (answer === 'Yes') {
+        this.updaterClient.onError(({message})=>{
             this.stopProgress();
-            this.progress = await this.messageService.showProgress({
-                text: 'Chefo Update',
-                options: { cancelable: true }
-            }, () => this.updater.cancel());
-            let dots = 0;
-            this.intervalId = setInterval(() => {
-                if (this.progress !== undefined) {
-                    dots = (dots + 1) % 4;
-                    this.progress.report({ message: 'Downloading' + '.'.repeat(dots) });
-                }
-            }, 1000);
-            this.updater.downloadUpdate();
-        }
-    }
-
-    protected async handleNoUpdate(): Promise<void> {
-        this.messageService.info('Already using the latest version');
-    }
-
-    protected async handleUpdatesAvailable(): Promise<void> {
-        if (this.progress !== undefined) {
-            this.progress.report({ work: { done: 1, total: 1 } });
+            void this.messageService.error(message);
+        });
+        this.updaterClient.onCancel(()=>{
             this.stopProgress();
-        }
-        const message = this.currentUpdateInfo
-            ? `An update to version ${this.currentUpdateInfo.version} has been downloaded and will be automatically installed on exit. Do you want to restart now?`
-            : 'An update has been downloaded and will be automatically installed on exit. Do you want to restart now?';
-        const answer = await this.messageService.info(message, 'No', 'Yes');
-        if (answer === 'Yes') {
-            this.updater.onRestartToUpdateRequested();
-        }
+            void this.messageService.info('Chefo update canceled.');
+        });
+        void this.preferenceService.ready.then(()=>this.syncUpdaterSettings());
+        this.preferenceService.onPreferenceChanged(e=>{
+            if (e.preferenceName.startsWith('updates.')) { this.syncUpdaterSettings(); }
+        });
     }
 
-    protected async handleError(error: UpdaterError): Promise<void> {
-        this.stopProgress();
-        if (error.errorLogPath) {
-            const viewLogAction = 'View Error Log';
-            const answer = await this.messageService.error(error.message, viewLogAction);
-            if (answer === viewLogAction) {
-                const uri = new URI(VSCodeURI.file(error.errorLogPath));
-                const opener = await this.openerService.getOpener(uri);
-                opener.open(uri);
-            }
-        } else {
-            this.messageService.error(error.message);
-        }
+    protected syncUpdaterSettings():void {
+        this.updater.setUpdaterSettings({
+            checkForUpdates:this.preferenceService.get<boolean>('updates.checkForUpdates',true),
+            checkInterval:this.preferenceService.get<number>('updates.checkInterval',60),
+            channel:this.preferenceService.get<'stable'|'preview'>('updates.channel','stable')
+        });
     }
 
-    private stopProgress(): void {
-        if (this.intervalId !== undefined) {
-            clearInterval(this.intervalId);
-            this.intervalId = undefined;
-        }
-        if (this.progress !== undefined) {
-            this.progress.cancel();
-            this.progress = undefined;
-        }
+    registerCommands(registry:CommandRegistry):void {
+        registry.registerCommand(TheiaUpdaterCommands.CHECK_FOR_UPDATES,{
+            execute:()=>this.updater.checkForUpdates(), isEnabled:()=>!this.progress
+        });
+    }
+
+    registerMenus(registry:MenuModelRegistry):void {
+        registry.registerMenuAction(TheiaUpdaterMenu.MENU_PATH,{
+            commandId:TheiaUpdaterCommands.CHECK_FOR_UPDATES.id, order:'z1'
+        });
+    }
+
+    private async showOffer(info:UpdateInfo): Promise<void> {
+        const action=await this.messageService.info('Chefo '+info.version+' is available\n'+info.notes+
+            '\nChefo will restart after installation.', {timeout:0},'Update Now','Later');
+        if (action==='Update Now') { void this.updater.downloadUpdate(info.version); }
+    }
+
+    private stopProgress():void {
+        const progress=this.progress;
+        this.progress=undefined;
+        if (progress) { void progress.then(p=>p.cancel()); }
     }
 }

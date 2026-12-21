@@ -25,19 +25,13 @@ export const theiaUpdaterPreferenceSchema: PreferenceSchema = {
     'properties': {
         'updates.checkForUpdates': {
             type: 'boolean',
-            description: 'Automatically check for updates.',
-            default: false,
-            scope: PreferenceScope.User
-        },
-        'updates.autoInstall': {
-            type: 'boolean',
-            description: 'Download automatic Windows updates in the background and install them when Chefo exits. Requires automatic checks.',
+            description: 'Check GitHub Releases automatically. Chefo only downloads and installs an update after you choose Update Now.',
             default: true,
             scope: PreferenceScope.User
         },
         'updates.checkInterval': {
             type: 'integer',
-            minimum: 1,
+            minimum: 15,
             maximum: 10080,
             description: 'Interval in minutes between automatic update checks.',
             default: 60,
@@ -46,7 +40,7 @@ export const theiaUpdaterPreferenceSchema: PreferenceSchema = {
         'updates.channel': {
             type: 'string',
             enum: getAvailableUpdateChannels(),
-            description: 'Channel to use for updates.',
+            description: 'Choose stable releases or preview to include prerelease updates.',
             default: getAvailableUpdateChannels()[0] ?? '',
             scope: PreferenceScope.User
         },

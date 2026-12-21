@@ -57,6 +57,7 @@ if (['win32','darwin'].includes(process.platform)) {
         process.env.PATH = [path.join(process.resourcesPath, 'git','bin'), process.env.PATH, '/opt/homebrew/bin', '/usr/local/bin'].join(':');
     }
     if (fs.existsSync(tools)) {
+        process.env.CHEFO_NATIVE_DIR = native;
         const productivity = path.join(path.dirname(tools), 'productivity');
         process.env.THEIA_DEFAULT_PLUGINS += ',local-dir:' + tools;
         if (fs.existsSync(productivity)) { process.env.THEIA_DEFAULT_PLUGINS += ',local-dir:' + productivity; }

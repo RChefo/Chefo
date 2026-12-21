@@ -23,7 +23,7 @@ for (const size of [16,32,128,256,512]) {
 }
 run('iconutil','-c','icns',set);
 config.mac = {
-    identity:null,icon:'resources/Chefo.icns',category:'public.app-category.developer-tools',
+    identity:null,bundleShortVersion:JSON.parse(fs.readFileSync('package.json')).version,icon:'resources/Chefo.icns',category:'public.app-category.developer-tools',
     target:['dmg'],artifactName:prefix+'.${ext}',hardenedRuntime:false,
     publish:{provider:'github',owner:'RChefo',repo:'Chefo'}
 };
@@ -37,7 +37,7 @@ const resources=path.join(app,'Contents/Resources');
 const executable=path.join(app,'Contents/MacOS/Chefo');
 if (!fs.existsSync(executable)) { throw Error('No packaged executable at '+executable); }
 for(const f of fs.readdirSync(resources,{recursive:true})) {
-    if (/\/(?:java|javac|jspawnhelper|ruff|rust-analyzer|lua-language-server|lemminx[^/]*|shfmt|vscgo|gopls|rustfmt|go|gofmt|clangd|rg)$/.test(f)) {
+    if (/\/(?:chefo-helper|java|javac|jspawnhelper|ruff|rust-analyzer|lua-language-server|lemminx[^/]*|shfmt|vscgo|gopls|rustfmt|go|gofmt|clangd|rg)$/.test(f)) {
         const target=path.join(resources,f);
         if(fs.statSync(target).isFile()) { fs.chmodSync(target,0o755); }
     }

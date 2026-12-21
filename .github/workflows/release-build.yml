@@ -1,0 +1,111 @@
+name: Chefo release builds
+run-name: Chefo ${{ github.ref_name }}
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-2022, arch: x64}
+          - {os: macos-15, arch: arm64}
+          - {os: macos-15-intel, arch: x64}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 100
+    defaults:
+      run:
+        shell: bash
+    env:
+      EXPECT_ARCH: ${{ matrix.arch }}
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      NODE_OPTIONS: --max-old-space-size=8192
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Validate version and provision native build tools
+        run: |
+          node scripts/release-version.cjs "$GITHUB_REF_NAME"
+          node -e "if(process.arch!==process.env.EXPECT_ARCH) process.exit(1)"
+          npm install -g yarn@1.22.22 --force
+          rustup toolchain install 1.94.1 --profile minimal --target wasm32-unknown-unknown
+      - name: Provision Windows certificate module prerequisites
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $installer = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer'
+          $component = 'Microsoft.VisualStudio.Component.VC.Runtimes.x86.x64.Spectre'
+          $vs = & "$installer\vswhere.exe" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw 'Visual C++ tools are required' }
+          if (!(& "$installer\vswhere.exe" -latest -products '*' -requires $component -property installationPath)) {
+            $result = Start-Process "$installer\setup.exe" -ArgumentList "modify --installPath ""$vs"" --add $component --quiet --norestart --noUpdateInstaller" -WindowStyle Hidden -PassThru -Wait
+            if ($result.ExitCode -notin 0,3010) { throw "Visual Studio installer returned $($result.ExitCode)" }
+          }
+      - run: yarn install --frozen-lockfile --network-timeout 180000
+      - run: |
+          export RUSTUP_TOOLCHAIN=1.94.1
+          yarn test:search
+          yarn bench:search
+      - if: runner.os == 'Windows'
+        run: yarn prepare:desktop
+      - if: runner.os == 'macOS'
+        run: node scripts/mac-plugins.mjs
+      - run: RUSTUP_TOOLCHAIN=1.94.1 yarn build
+      - name: Check integrity, recovery and native adapters
+        run: |
+          node --test tests/updates.test.cjs tests/native.test.cjs
+          node tests/native-bench.cjs
+          node tests/history-bench.cjs
+      - if: runner.os == 'Windows'
+        run: |
+          yarn dist
+          yarn test
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./tests/install.ps1 Install
+          $env:CHEFO_EXE = Join-Path $env:LOCALAPPDATA 'Programs\Chefo\Chefo.exe'
+          node tests/desktop.cjs
+          if ($LASTEXITCODE) { exit 1 }
+          node tests/search-desktop.cjs
+          if ($LASTEXITCODE) { exit 1 }
+          ./tests/install.ps1 Uninstall
+      - if: runner.os == 'macOS'
+        run: |
+          node scripts/package-mac.mjs
+          bash tests/mac-installed.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: validation-${{ matrix.os }}
+          retention-days: 14
+          path: |
+            artifacts/*.json
+            artifacts/mac-*.log
+            artifacts/*failed*.png
+      - name: Stage only release files
+        run: |
+          mkdir outgoing
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            cp applications/electron/dist/*.exe licenses/THIRD-PARTY.txt outgoing/
+          else
+            cp applications/electron/dist/*.dmg outgoing/
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chefo-${{ matrix.os }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5
+          path: outgoing/

@@ -5,6 +5,8 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import tools from '../configs/productivity.json' with {type:'json'};
 
+import { nativeTools, adaptTools } from './native.mjs';
+nativeTools();
 const root = 'vendor/productivity';
 const cache = 'vendor/feature-cache';
 fs.mkdirSync(cache,{recursive:true});
@@ -43,6 +45,7 @@ for (const [id,pin] of Object.entries(tools)) {
         fs.mkdirSync('vendor/sources',{recursive:true});
         fs.copyFileSync(archive,'vendor/sources/'+id+'-'+pin.version+'.tar.gz');
     }
+    adaptTools(id,dir);
     if (gates[id]) {
         const [feature,enabled,description] = gates[id];
         const key = 'chefo.features.'+feature;

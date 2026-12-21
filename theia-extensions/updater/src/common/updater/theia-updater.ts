@@ -14,14 +14,12 @@ export const TheiaUpdater = Symbol('TheiaUpdater');
 export interface UpdaterSettings {
     checkForUpdates: boolean;
     checkInterval: number;
-    autoInstall: boolean;
-    channel: 'stable' | 'preview' | 'next';
+    channel: 'stable' | 'preview';
 }
 
 export interface TheiaUpdater extends RpcServer<TheiaUpdaterClient> {
     checkForUpdates(notifyIfNoUpdate?: boolean): void;
-    downloadUpdate(): void;
-    onRestartToUpdateRequested(): void;
+    downloadUpdate(version: string): void;
     disconnectClient(client: TheiaUpdaterClient): void;
     cancel(): void;
     setUpdaterSettings(settings: UpdaterSettings): void;
@@ -36,6 +34,7 @@ export interface UpdaterError {
 
 export interface UpdateInfo {
     version: string;
+    notes: string;
 }
 
 export interface UpdateAvailabilityInfo {
@@ -46,7 +45,8 @@ export interface UpdateAvailabilityInfo {
 
 export interface TheiaUpdaterClient {
     updateAvailable(available: boolean, updateInfo?: UpdateInfo, notifyIfNoUpdate?: boolean): void;
-    notifyReadyToInstall(): void;
+    canRestart(): Promise<boolean>;
+    notifyProgress(message: string, percent: number, cancelable: boolean): void;
     reportError(error: UpdaterError): void;
     reportCancelled(): void;
 }

@@ -1,74 +1,62 @@
 // SPDX-License-Identifier: MIT
-const { test } = require('node:test');
-const { strict: assert } = require('node:assert');
-const { EventEmitter } = require('node:events');
-const fs = require('node:fs');
-const vm = require('node:vm');
-const ts = require('typescript');
-
-function harness(platform) {
-    const source=fs.readFileSync('theia-extensions/updater/src/electron-main/update/theia-updater-impl.ts','utf8');
-    const script=ts.transpileModule(source,{compilerOptions:{
-        target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true,experimentalDecorators:true
-    }}).outputText;
-    const events=[];
-    const timers=new Map();
-    const autoUpdater=Object.assign(new EventEmitter(),{
-        checkForUpdates:async()=>events.push('check'),
-        setFeedURL:feed=>events.push(feed.owner+'/'+feed.repo),
-        downloadUpdate:async()=>events.push('download'),
-        quitAndInstall:()=>events.push('install')
-    });
-    const imports={
-        'electron-updater':{autoUpdater},
-        'electron-log':{transports:{file:{}},info(){},error:e=>assert.fail(e)},
-        '@theia/core/shared/inversify':{injectable:()=>target=>target},
-        'builder-util-runtime':{CancellationToken:class {}}
-    };
-    const out={};
-    vm.runInNewContext(script,{
-        exports:out,process:{platform},require:key=>imports[key],
-        setInterval:(run,delay)=>{timers.set(run,delay);return run;},
-        clearInterval:key=>timers.delete(key)
-    });
-    const controller=new out.TheiaUpdaterImpl();
-    controller.setClient({updateAvailable:()=>events.push('prompt'),notifyReadyToInstall:()=>events.push('ready')});
-    return {controller,autoUpdater,timers,events};
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {generateKeyPairSync,sign,createHash}=require('node:crypto');
+const api=require('../theia-extensions/updater/lib/electron-main/update/release.js');
+const {publicKey,privateKey}=generateKeyPairSync('ed25519');
+const key=publicKey.export({format:'jwk'});
+const version='1.5.0-beta.2';
+const bytes=Buffer.from('test fixture data');
+const files=[['win32','x64'],['darwin','arm64'],['darwin','x64']].map(([os,arch])=>({
+    name:api.installer(version,os,arch),size:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')
+}));
+const release={tag_name:'v'+version,prerelease:true,assets:[...files.map(f=>({...f,state:'uploaded',digest:'sha256:'+f.sha256})),{name:'chefo-update.json',state:'uploaded'}]};
+function envelope(changes={}){
+    const data=Buffer.from(JSON.stringify({version,product:'com.rchefo.chefo',notes:'Test',files,...changes}));
+    return {payload:data.toString('base64'),signature:sign(null,data,privateKey).toString('base64')};
 }
-const defaults={checkForUpdates:false,checkInterval:60,autoInstall:true,channel:'stable'};
-test('Updater stays offline by default, schedules opt-in Windows downloads and stops when disabled',()=>{
-    const {controller,autoUpdater,timers,events}=harness('win32');
-    controller.setUpdaterSettings(defaults);
-    assert.equal(timers.size,0);
-    assert.deepEqual(events,[]);
-    controller.setUpdaterSettings({...defaults,checkForUpdates:true,checkInterval:15,channel:'preview'});
-    assert.equal(autoUpdater.allowPrerelease,true);
-    assert.equal(autoUpdater.autoDownload,false);
-    assert.equal(autoUpdater.autoInstallOnAppQuit,true);
-    assert.deepEqual([...timers.values()],[900000]);
-    assert.deepEqual(events,['RChefo/Chefo','check']);
-    autoUpdater.emit('update-available',{version:'2.0.0'});
-    assert.equal(events.at(-1),'download');
-    autoUpdater.emit('update-downloaded');
-    assert.equal(events.at(-1),'ready');
-    controller.onRestartToUpdateRequested();
-    assert.equal(events.at(-1),'install');
-    controller.setUpdaterSettings(defaults);
-    assert.equal(timers.size,0);
+test('stable, preview, drafts, missing manifests and downgrade protection',()=>{
+    const stable={...release,tag_name:'v1.4.9',prerelease:false};
+    const list=[{...stable,draft:true,tag_name:'v3.0.0'},stable,{...stable,assets:[],tag_name:'v2.0.0'},release];
+    assert.equal(api.select(list,'1.4.0',false),stable);
+    assert.equal(api.select(list,'1.4.0',true),release);
+    assert.equal(api.select(list,version,true),undefined);
+    assert.equal(api.select(list,'1.5.0',true),undefined);
 });
-test('Manual Windows checks and Mac updates always prompt, and changing the interval replaces the timer',()=>{
-    for (const platform of ['win32','darwin']) {
-        const {controller,autoUpdater,timers,events}=harness(platform);
-        controller.checkForUpdates();
-        autoUpdater.emit('update-available',{version:'2.0.0'});
-        assert.equal(events.at(-1),'prompt');
-        controller.setUpdaterSettings({...defaults,checkForUpdates:true,autoInstall:platform==='darwin'});
-        controller.setUpdaterSettings({...defaults,checkForUpdates:true,autoInstall:platform==='darwin',checkInterval:5});
-        assert.deepEqual([...timers.values()],[300000]);
-        autoUpdater.emit('update-available',{version:'2.0.0'});
-        assert.equal(events.at(-1),'prompt');
-        assert.ok(!events.includes('download'));
-        controller.onStop();
-        assert.equal(timers.size,0);
+test('publisher, product, version, metadata and architecture are bound to the signed bytes',()=>{
+    const check=(e,r=release)=>api.authenticate(e,r,'win32','x64',key);
+    assert.throws(()=>api.authenticate(envelope(),release,'win32','x64'),/signature/);
+    assert.throws(()=>check({...envelope(),payload:envelope({notes:'altered'}).payload}),/signature/);
+    for(const c of [{product:'other'},{version:'2.2.2'},{files:files.slice(1)},{files:files.concat(files)}])assert.throws(()=>check(envelope(c)));
+    for(const c of [{size:123},{digest:'bad'},{state:'new'}])assert.throws(()=>check(envelope(),{...release,assets:[{...release.assets[0],...c}]}));
+    for(const [platform,arch,i] of [['win32','x64',0],['darwin','arm64',1],['darwin','x64',2]]){
+        const offer=api.authenticate(envelope(),release,platform,arch,key);
+        assert.equal(offer.url,'https://github.com/RChefo/Chefo/releases/download/v'+version+'/'+files[i].name);
     }
+    assert.throws(()=>api.installer(version,'win32','arm64'));
+});
+test('real HTTP interruption, cancellation, HTTP error, corruption and clean retry',async t=>{
+    const root=fs.mkdtempSync(path.join(os.tmpdir(),'chefo-http-'));
+    const server=require('node:http').createServer((req,res)=>{
+        if(req.url==='/404')return res.writeHead(404).end();
+        if(req.url==='/short')return res.end(bytes.subarray(1));
+        if(req.url==='/large')return res.end(Buffer.concat([bytes,bytes]));
+        if(req.url==='/corrupt')return res.end(Buffer.alloc(bytes.length));
+        res.write(bytes.subarray(0,4));
+        setTimeout(()=>req.url==='/drop'?res.destroy():res.end(bytes.subarray(4)),80);
+    });
+    await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
+    t.after(()=>{server.close();server.closeAllConnections();fs.rmSync(root,{recursive:true,force:true,maxRetries:5});});
+    const offer=api.authenticate(envelope(),release,'win32','x64',key);
+    const get=async name=>{
+        const file=path.join(root,name);
+        const control=new AbortController(),{signal}=control,log=[];
+        const response=await fetch('http://127.0.0.1:'+server.address().port+'/'+name,{signal});
+        await api.download(response,file,offer,signal,p=>{log.push(p);if(name==='cancel')control.abort();});
+        await api.verifyPackage(file,offer,signal);
+        assert.equal(log.at(-1),100);
+    };
+    for(const name of ['drop','cancel','short','large','404','corrupt'])await assert.rejects(get(name));
+    await get('retry');
 });
