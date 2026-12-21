@@ -30,7 +30,12 @@ async function measure(id) {
             return Boolean(id && container.get(id).getDefinition('vs-seti'));
         }, undefined, {timeout:18000, polling:40});
         const extensions = Math.round(performance.now() - start);
-        metrics[id].push({welcome,extensions});
+        await page.waitForTimeout(2500);
+        const sample=await app.evaluate(({app})=>app.getAppMetrics().reduce((total,proc)=>({
+            processes:total.processes+1,
+            workingSetKiB:total.workingSetKiB+(proc.memory.workingSetSize||0)
+        }),{processes:0,workingSetKiB:0}));
+        metrics[id].push({welcome,extensions,...sample});
         console.log(id, welcome, extensions);
     } finally { await app.close(); }
 }
@@ -43,5 +48,5 @@ async function measure(id) {
             console.log(name,field,'median',rows.map(x=>x[field]).sort((a,b)=>a-b)[2]);
         }
     }
-    fs.writeFileSync('artifacts/material-startup.json', JSON.stringify(metrics,null,2));
+    fs.writeFileSync('artifacts/'+(process.env.CHEFO_REPORT || 'material-startup')+'.json', JSON.stringify(metrics,null,2));
 })().catch(error=>{console.error(error);process.exitCode=1;});

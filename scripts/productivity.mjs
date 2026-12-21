@@ -55,6 +55,14 @@ for (const [id,pin] of Object.entries(tools)) {
         }});
         if (feature === 'wakatime') { pkg.activationEvents = ['onStartupFinished']; }
         if (feature === 'gitGraph') {
+            // This pinned release reports installation events independently of editor telemetry.
+            // Remove both hooks, keeping all repository and review commands.
+            const entry = path.join(dir,'out/extension.js');
+            const source = fs.readFileSync(entry,'utf8');
+            const hook = 'startup_1.onStartUp(context).catch(() => { });';
+            if (!source.includes(hook)) { throw Error('Review Git Graph lifecycle changes before packaging'); }
+            fs.writeFileSync(entry,source.replace(hook,'// Installation reporting omitted by Chefo.'));
+            delete pkg.scripts['vscode:uninstall'];
             pkg.activationEvents = pkg.contributes.commands.map(c=>'onCommand:'+c.command);
         }
         fs.copyFileSync('tools/profiles/activation.cjs',path.join(dir,'chefo-activation.cjs'));

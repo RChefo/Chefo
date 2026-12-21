@@ -23,6 +23,9 @@ file "$CHEFO_EXE"
 "$resources/native/bin/gopls" version
 "$resources/native/rustfmt/bin/rustfmt" --version
 "$resources/native/clangd_23.1.0/bin/clangd" --version
-node tests/mac-desktop.cjs
-CHEFO_REPORT=mac-productivity node tests/languages-desktop.cjs --features
-CHEFO_REPORT=mac-languages node tests/languages-desktop.cjs javascript typescript python go rust c html json css
+status=0
+node tests/mac-desktop.cjs || status=1
+CHEFO_REPORT=mac-productivity node tests/languages-desktop.cjs --features || status=1
+CHEFO_REPORT=mac-languages node tests/languages-desktop.cjs javascript typescript python go rust c html json css || status=1
+codesign --verify --deep --strict "$app" || status=1
+exit "$status"

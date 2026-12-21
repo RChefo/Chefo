@@ -152,6 +152,7 @@ async function run(project) {
             }));
             console.log('Debug status', colors);
             await press('Shift+F5');
+            await expect(page.locator('#theia-statusBar')).not.toHaveCSS('background-color', colors.background, { timeout: 12000 });
             check('Node debugger stopped at entry');
         }
         expect(errors).toEqual([]);
@@ -159,7 +160,7 @@ async function run(project) {
         if (page) { await page.screenshot({ path: path.join(output, 'failure.png') }).catch(() => {}); }
         throw err;
     } finally {
-        const stop = setTimeout(() => app.process().kill(), 6000);
+        const stop = setTimeout(() => app.process().kill(), 18000);
         try { await app.close(); } finally { clearTimeout(stop); }
     }
 }

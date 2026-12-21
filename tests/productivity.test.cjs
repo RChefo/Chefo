@@ -51,6 +51,10 @@ test('VSIX pins, tracking gate and GPL source archives match the packaged depend
         assert.equal(ext.version,pin.version);
         assert.equal(sha('vendor/feature-cache/'+id+'.vsix'),pin.sha256);
         if(pin.source) assert.equal(sha('vendor/sources/'+id+'-'+pin.version+'.tar.gz'),pin.source.sha256);
+        if(id==='mhutchie.git-graph') {
+            assert.equal(ext.scripts['vscode:uninstall'],undefined);
+            assert.doesNotMatch(fs.readFileSync('vendor/productivity/'+id+'/extension/out/extension.js','utf8'),/\.onStartUp\(/);
+        }
         if(id.startsWith('WakaTime.')){
             assert.equal(ext.chefo.enabled,false);
             assert.equal(ext.main,'./chefo-activation.cjs');
