@@ -10,6 +10,8 @@ Chefo is an independent desktop IDE for Windows and macOS built on [Eclipse Thei
 
 ## Desktop tools
 
+The [1.5 preview verification report](docs/verification-1.5.md) covers the signed updater tests, desktop checks and cross-platform performance results.
+
 Use Project Manager to organize workspaces, inspect commits with Git Graph and preview HTML in the editor. Error Lens shows diagnostics beside code, Code Spell Checker checks words, and Local History keeps save-time snapshots. The startup illustration shows Ember at the desk on a transparent background.
 
 Transfer selected settings and shortcuts from VS Code or another Chefo installation. Shared profile transfer, WakaTime and Discord start off. Chefo 1.5 checks for signed release notices automatically. Only **Update Now** authorizes a download and restart. See [settings, privacy and extension choices](docs/productivity.md) and the [release changes](docs/changelog-1.4.md).

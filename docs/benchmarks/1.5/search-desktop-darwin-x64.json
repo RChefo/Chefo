@@ -1,0 +1,48 @@
+{
+  "before": [
+    {
+      "welcomeMs": 11768,
+      "processes": 4,
+      "workingSetKiB": 962780,
+      "cpuSeconds": 15.843263,
+      "firstQueryMs": 66
+    },
+    {
+      "welcomeMs": 12128,
+      "processes": 4,
+      "workingSetKiB": 1224268,
+      "cpuSeconds": 15.137312,
+      "firstQueryMs": 61
+    },
+    {
+      "welcomeMs": 11651,
+      "processes": 4,
+      "workingSetKiB": 1216256,
+      "cpuSeconds": 15.291559,
+      "firstQueryMs": 63
+    }
+  ],
+  "after": [
+    {
+      "welcomeMs": 11670,
+      "processes": 4,
+      "workingSetKiB": 1199244,
+      "cpuSeconds": 15.891236,
+      "firstQueryMs": 56
+    },
+    {
+      "welcomeMs": 13166,
+      "processes": 4,
+      "workingSetKiB": 959556,
+      "cpuSeconds": 16.389074,
+      "firstQueryMs": 85
+    },
+    {
+      "welcomeMs": 12918,
+      "processes": 4,
+      "workingSetKiB": 1216936,
+      "cpuSeconds": 16.24782,
+      "firstQueryMs": 109
+    }
+  ]
+}

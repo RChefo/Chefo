@@ -1,0 +1,1838 @@
+{
+  "modes": {
+    "theia": [
+      [
+        147.1,
+        71.6,
+        67.5,
+        65.2,
+        66.3,
+        58.2,
+        58.7,
+        64.1,
+        70,
+        70.2,
+        61.9,
+        60.7,
+        59.8,
+        62.5,
+        70.5,
+        71.3,
+        54.4,
+        56.7,
+        60.7,
+        62.2,
+        55,
+        64.2,
+        66.5,
+        61.1,
+        88.7,
+        71,
+        59.2,
+        66,
+        56.3,
+        107.9,
+        81.1,
+        61.6,
+        61.5,
+        61.2,
+        53.7,
+        61.6,
+        59.2,
+        57.5,
+        67.6,
+        63.3,
+        62.6,
+        55.4,
+        62.5,
+        66.8,
+        60.1,
+        58.5,
+        55.7,
+        57.4,
+        76.4,
+        88.6
+      ],
+      [
+        170.3,
+        93.4,
+        76.6,
+        64.4,
+        63.9,
+        69,
+        70.4,
+        60.9,
+        63.2,
+        67.2,
+        74.2,
+        66.2,
+        70.8,
+        70.9,
+        65,
+        63.6,
+        60.7,
+        66.1,
+        63.5,
+        70,
+        69.6,
+        63.5,
+        69.8,
+        82.3,
+        67.4,
+        71.3,
+        63.9,
+        65.1,
+        70.5,
+        64.7,
+        67.2,
+        64.9,
+        56,
+        62,
+        67.4,
+        75,
+        95.3,
+        74.4,
+        77.1,
+        72.1,
+        71.5,
+        79.9,
+        74.6,
+        83.5,
+        84.4,
+        77.1,
+        76,
+        62.9,
+        57.5,
+        57.7
+      ],
+      [
+        204.8,
+        125.2,
+        197.6,
+        135.1,
+        119,
+        88.4,
+        79.3,
+        93.9,
+        74.1,
+        81.1,
+        88,
+        72.8,
+        75.7,
+        67.3,
+        84.4,
+        75.8,
+        70.1,
+        76.7,
+        68.3,
+        77.5,
+        70.3,
+        67.2,
+        63.8,
+        66.3,
+        62,
+        70.2,
+        66.4,
+        65.9,
+        61.9,
+        69.3,
+        56.9,
+        64.2,
+        67.3,
+        70.3,
+        65.1,
+        104.4,
+        68.4,
+        87.2,
+        79.8,
+        78.5,
+        184,
+        216.7,
+        71.4,
+        73.5,
+        91.2,
+        355.7,
+        72.1,
+        85.1,
+        93.7,
+        98.1
+      ]
+    ],
+    "rust": [
+      [
+        104.4,
+        57.3,
+        47.9,
+        58.3,
+        89.3,
+        54.6,
+        39.3,
+        48.7,
+        52.1,
+        70,
+        47,
+        40.9,
+        45.2,
+        34.7,
+        37.9,
+        38.6,
+        36.3,
+        51.2,
+        40.5,
+        41.7,
+        39.5,
+        43.1,
+        40.9,
+        45.5,
+        47.3,
+        38.5,
+        44.3,
+        43.4,
+        40.8,
+        34.1,
+        36.2,
+        37.6,
+        58.7,
+        99.1,
+        194.4,
+        46.3,
+        44.8,
+        58.4,
+        54.7,
+        44.5,
+        39.2,
+        41.1,
+        40.9,
+        38.1,
+        40,
+        36.5,
+        47.2,
+        44.5,
+        119.1,
+        86.3
+      ],
+      [
+        59.5,
+        50.3,
+        39.7,
+        41.8,
+        43.1,
+        41.4,
+        39.5,
+        41.8,
+        40.8,
+        40.7,
+        40,
+        39.2,
+        77.9,
+        32.6,
+        31.8,
+        39.5,
+        38.6,
+        41.1,
+        43.6,
+        42.8,
+        38.6,
+        41.8,
+        42.1,
+        38.4,
+        37,
+        34.5,
+        38.8,
+        37.7,
+        35,
+        34.7,
+        35.6,
+        34.6,
+        38.4,
+        33.3,
+        32.6,
+        35.5,
+        40.7,
+        38.2,
+        47.3,
+        47.8,
+        40.7,
+        119.9,
+        46,
+        40.9,
+        40.9,
+        41.2,
+        45.6,
+        48.3,
+        53.9,
+        36.6
+      ],
+      [
+        52.7,
+        34,
+        31.1,
+        43.5,
+        74,
+        44.8,
+        42,
+        41.4,
+        40.8,
+        41.7,
+        26.6,
+        33.7,
+        27.2,
+        29.3,
+        27.1,
+        25.6,
+        28.1,
+        28.4,
+        32.7,
+        40.8,
+        27.8,
+        26.9,
+        27.7,
+        27.8,
+        31.2,
+        32.3,
+        28.6,
+        28.7,
+        80.4,
+        31.5,
+        36.8,
+        27.7,
+        29.9,
+        35.9,
+        34,
+        27.8,
+        30.9,
+        35.6,
+        32.9,
+        27.4,
+        33.8,
+        36.3,
+        34.3,
+        41.1,
+        37.1,
+        32.4,
+        31.9,
+        31.2,
+        30.6,
+        32.2
+      ]
+    ]
+  },
+  "traces": {
+    "theia": [
+      [
+        {
+          "term": "saffron",
+          "rpcMs": 132.9,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 66.5,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 63.4,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 60,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 61.2,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 53.5,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 54.4,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 59.3,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 65.5,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 65.3,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 58.4,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 57.2,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 56.7,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 58.8,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 67.1,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 67.8,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 51.2,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 53.4,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 56.7,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 58.6,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 51.7,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 59.7,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 61.9,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 57,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 84.2,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 65.8,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 55.9,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 61.9,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 53.3,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 101.7,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 76.9,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 58.3,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 57.6,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 58,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 49.7,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 58.3,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 56,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 53.8,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 63.7,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 59.7,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 58.1,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 51.9,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 58.6,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 63.4,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 55.4,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 55,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 50,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 53.8,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 69.2,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 83.6,
+          "count": 1
+        }
+      ],
+      [
+        {
+          "term": "saffron",
+          "rpcMs": 153.8,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 86.5,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 71.3,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 58.9,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 57.7,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 63.8,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 64.3,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 56.1,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 57.6,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 62.5,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 69,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 61.8,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 64.6,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 66.3,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 61.2,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 59.9,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 56.8,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 62.2,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 58.6,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 64.8,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 64.8,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 59.2,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 65.9,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 77.2,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 63.3,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 67.2,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 58.8,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 61.4,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 66.5,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 59.8,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 62.5,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 60.2,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 52.2,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 58.4,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 62.3,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 70.5,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 89.3,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 69.1,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 72.2,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 68,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 67.8,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 74.1,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 70.3,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 78.8,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 78.3,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 72.4,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 72.4,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 59.7,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 53.9,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 53.6,
+          "count": 1
+        }
+      ],
+      [
+        {
+          "term": "saffron",
+          "rpcMs": 183.9,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 113.7,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 188.9,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 125.5,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 111.5,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 83,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 74.5,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 86.3,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 68.8,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 75.6,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 82.5,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 68,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 71.9,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 62.6,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 80.2,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 70.8,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 66.5,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 71.8,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 61.4,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 72.8,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 66.6,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 63.3,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 58.9,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 62,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 57.7,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 64.7,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 61.7,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 61.6,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 58.4,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 65.4,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 53.5,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 59.3,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 62.9,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 65.8,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 61.4,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 97,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 64.8,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 82,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 75.2,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 72.8,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 143.1,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 209.6,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 66.4,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 68.5,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 85.3,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 332.5,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 67.1,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 80.1,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 84.3,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 91,
+          "count": 1
+        }
+      ]
+    ],
+    "rust": [
+      [
+        {
+          "term": "saffron",
+          "rpcMs": 59.4,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 48.9,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 39.9,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 48.2,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 80.1,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 43.8,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 34.2,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 41.4,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 44.9,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 58.8,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 39.5,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 36,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 36.8,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 29.9,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 32.4,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 33.5,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 31.5,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 46.1,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 33.9,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 37.3,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 34.9,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 36.8,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 33.4,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 38.9,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 42.5,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 33.2,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 39.5,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 39,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 33.8,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 29.6,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 31.2,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 33,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 51.9,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 94,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 174.5,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 39.1,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 37.1,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 48.9,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 47.1,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 37.1,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 35,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 34.5,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 36,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 33.6,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 32.2,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 31.5,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 40.9,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 38.8,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 109.6,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 73.8,
+          "count": 1
+        }
+      ],
+      [
+        {
+          "term": "saffron",
+          "rpcMs": 34.6,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 41.4,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 33.3,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 34.3,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 37.4,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 36.1,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 34.6,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 35.5,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 35.1,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 34,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 34.7,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 34.8,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 70.8,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 28.8,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 28.1,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 36,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 34.6,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 34.6,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 39.3,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 36.9,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 34.2,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 37.8,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 36.2,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 33.7,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 32.8,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 30.4,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 34.2,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 33.4,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 29.8,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 31.1,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 31.6,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 30.3,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 32.6,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 29.4,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 29.1,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 31.8,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 35.7,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 32.5,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 41,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 39.3,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 35.3,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 112.5,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 40.2,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 34.9,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 35.7,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 34.3,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 38.8,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 37.2,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 40.2,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 31.9,
+          "count": 1
+        }
+      ],
+      [
+        {
+          "term": "saffron",
+          "rpcMs": 31.4,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 28.6,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 26.3,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 34.3,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 65.3,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 38,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 36.5,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 35,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 34,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 36.4,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 22.8,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 30,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 22.9,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 24.5,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 23.1,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 22.3,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 24.1,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 24.2,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 28,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 33.8,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 24.6,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 22.2,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 23.9,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 23.9,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 26.8,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 28.2,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 24.6,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 25,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 29.1,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 28.1,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 32.5,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 23.9,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 25.7,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 31.1,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 28.8,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 24.2,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 27.5,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 31,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 28.8,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 23,
+          "count": 1
+        },
+        {
+          "term": "saffron",
+          "rpcMs": 30.3,
+          "count": 1
+        },
+        {
+          "term": "rosemary",
+          "rpcMs": 31.4,
+          "count": 1
+        },
+        {
+          "term": "cumin",
+          "rpcMs": 30.4,
+          "count": 1
+        },
+        {
+          "term": "marjoram",
+          "rpcMs": 37.4,
+          "count": 1
+        },
+        {
+          "term": "thyme",
+          "rpcMs": 31.7,
+          "count": 1
+        },
+        {
+          "term": "basil",
+          "rpcMs": 28.2,
+          "count": 1
+        },
+        {
+          "term": "paprika",
+          "rpcMs": 28.8,
+          "count": 1
+        },
+        {
+          "term": "coriander",
+          "rpcMs": 28.1,
+          "count": 1
+        },
+        {
+          "term": "oregano",
+          "rpcMs": 27.3,
+          "count": 1
+        },
+        {
+          "term": "cinnamon",
+          "rpcMs": 27.5,
+          "count": 1
+        }
+      ]
+    ]
+  }
+}
