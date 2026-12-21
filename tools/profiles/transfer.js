@@ -4,7 +4,7 @@ const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const json = require('jsonc-parser');
 
-const allowed = /^(?:editor\.(?:fontFamily|fontSize|fontWeight|fontLigatures|fontVariations|lineHeight|letterSpacing|tabSize|insertSpaces|detectIndentation|wordWrap|wordWrapColumn|lineNumbers|rulers|renderWhitespace|renderControlCharacters|formatOnSave|formatOnPaste|formatOnType|defaultFormatter|autoIndent|autoClosingQuotes|autoClosingBrackets|cursorBlinking|cursorStyle|cursorWidth|smoothScrolling|mouseWheelZoom|suggestOnTriggerCharacters|quickSuggestions|bracketPairColorization.enabled|minimap.enabled|stickyScroll.enabled|guides.indentation|parameterHints.enabled)|workbench\.(?:editor.enablePreview|editor.showTabs|sideBar.location)|breadcrumbs.enabled|files\.(?:autoSave|autoSaveDelay|trimTrailingWhitespace|trimFinalNewlines|insertFinalNewline|eol|encoding)|prettier\.(?:semi|tabWidth|singleQuote|printWidth|useTabs|trailingComma)|cSpell.enabled|errorLens.enabled)$/;
+const allowed = /^(?:editor\.(?:fontFamily|fontSize|fontWeight|fontLigatures|fontVariations|lineHeight|letterSpacing|tabSize|insertSpaces|detectIndentation|wordWrap|wordWrapColumn|lineNumbers|rulers|renderWhitespace|renderControlCharacters|formatOnSave|formatOnPaste|formatOnType|defaultFormatter|autoIndent|autoClosingQuotes|autoClosingBrackets|cursorBlinking|cursorStyle|cursorWidth|smoothScrolling|mouseWheelZoom|suggestOnTriggerCharacters|quickSuggestions|bracketPairColorization\.enabled|minimap\.enabled|stickyScroll\.enabled|guides\.indentation|parameterHints\.enabled)|workbench\.(?:editor\.enablePreview|editor\.showTabs|sideBar\.location)|breadcrumbs\.enabled|files\.(?:autoSave|autoSaveDelay|trimTrailingWhitespace|trimFinalNewlines|insertFinalNewline|eol|encoding)|prettier\.(?:semi|tabWidth|singleQuote|printWidth|useTabs|trailingComma)|cSpell\.enabled|errorLens\.enabled)$/;
 const themes = ['workbench.iconTheme','workbench.colorTheme'];
 function select(settings,opts) {
     const result = {};
@@ -79,6 +79,12 @@ async function plan(dir,incoming,replace) {
 async function commit(dir,changes) {
     const backup=path.join(dir,'profile-backups',randomUUID());
     await fs.mkdir(backup,{recursive:true,mode:0o700});
+    // Check all reviewed files before touching any of them. Repeat the check
+    // at each rename to catch edits made while the backup is being written.
+    for (const c of changes) {
+        const latest=await fs.readFile(c.file,'utf8').catch(e=>{if(e.code==='ENOENT')return '';throw e;});
+        if(latest!==c.raw) { throw Error('The destination changed during review. Try again.'); }
+    }
     for(const c of changes) {
         await fs.writeFile(path.join(backup,path.basename(c.file)),c.raw || (c.file.endsWith('keymaps.json')?'[]':'{}'),{mode:0o600});
     }

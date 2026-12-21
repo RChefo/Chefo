@@ -74,3 +74,18 @@ test('Startup illustration is transparent and contains no splash typography or o
     for (const i of [0,width-1,(height-1)*width,width*height-1]) assert.equal(pixels[i*4+3],0);
     assert.ok(pixels.some((v,i)=>i%4===3 && v===255));
 });
+
+test('Profile transfer requires exact option names and a consistent review of both destination files',async t=>{
+    const settings={'editor.minimap.enabled':true,'editor.minimapXenabled':'skip','breadcrumbsXenabled':true,'cSpellXenabled':true};
+    assert.deepEqual(profile({settings},all).settings,{'editor.minimap.enabled':true});
+    const dir=fs.mkdtempSync(path.join(tmpdir(),'chefo-profile-review-'));
+    t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+    const file=path.join(dir,'settings.json'),keys=path.join(dir,'keymaps.json');
+    fs.writeFileSync(file,'{}');
+    fs.writeFileSync(keys,'[]');
+    const proposed=await plan(dir,profile(sample,all),true);
+    fs.writeFileSync(keys,'[{"command":"changed"}]');
+    await assert.rejects(commit(dir,proposed),/changed during review/);
+    assert.equal(fs.readFileSync(file,'utf8'),'{}');
+    assert.equal(fs.readFileSync(keys,'utf8'),'[{"command":"changed"}]');
+});

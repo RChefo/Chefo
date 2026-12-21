@@ -20,12 +20,18 @@ import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import { once } from 'node:events';
 import { cleanupFinished, Offer, select, catalogue, assetUrl, authenticate, download, verifyPackage } from './release.js';
+import { CheckSchedule } from './schedule.js';
 const run = promisify(execFile);
 const mac = process.platform === 'darwin';
 const arch = mac && app.runningUnderARM64Translation ? 'arm64' : process.arch;
 
-async function metadata(url: string) {
-    const response = await net.fetch(url,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(30000)});
+class TransientCheckError extends Error {}
+async function metadata(url: string, signal: AbortSignal) {
+    const response = await net.fetch(url,{credentials:'omit',cache:'no-store',signal:AbortSignal.any([signal,AbortSignal.timeout(30000)])})
+        .catch(() => { throw new TransientCheckError(); });
+    if ((response.status===408 || response.status>=500) && !response.headers.has('retry-after')) {
+        throw new TransientCheckError();
+    }
     if (!response.ok) { throw Error('GitHub unavailable'); }
     return response.json();
 }
@@ -53,7 +59,8 @@ async function stageMac(file:string, stage:string, version:string) {
 export class TheiaUpdaterImpl implements TheiaUpdater, ElectronMainApplicationContribution {
     protected clients: TheiaUpdaterClient[] = [];
     private settings?: UpdaterSettings;
-    private timer?: NodeJS.Timeout;
+    private readonly schedule = new CheckSchedule();
+    private checking?: AbortController;
     private busy = false;
     private active?: AbortController;
     private offer?: Offer;
@@ -70,7 +77,9 @@ export class TheiaUpdaterImpl implements TheiaUpdater, ElectronMainApplicationCo
         }
     }
     onStop(): void {
-        clearInterval(this.timer);
+        this.generation++;
+        this.schedule.stop();
+        this.checking?.abort();
         if (!this.handingOff) { this.active?.abort(); }
     }
     dispose(): void { this.onStop(); this.clients=[]; }
@@ -100,35 +109,43 @@ export class TheiaUpdaterImpl implements TheiaUpdater, ElectronMainApplicationCo
         this.generation++;
         this.lastNotice='';
         this.offer=undefined;
-        clearInterval(this.timer);
+        this.schedule.stop();
+        this.checking?.abort();
         if (value.checkForUpdates && app.isPackaged) {
-            this.timer=setInterval(()=>this.checkForUpdates(false),value.checkInterval*60000);
-            // Defer network access until after the first editor frame.
-            const id=this.generation;
-            setTimeout(()=>{ if (id===this.generation) { this.checkForUpdates(false); } },10000).unref();
+            this.schedule.start(value.checkInterval, () => this.lookup(false));
         }
     }
 
     async checkForUpdates(manual=true): Promise<void> {
-        if (this.busy || !this.clients.length || !app.isPackaged) { return; }
+        await this.lookup(manual);
+    }
+
+    private async lookup(manual:boolean): Promise<boolean> {
+        if (!app.isPackaged || this.handingOff || this.active) { return false; }
+        if (this.busy || !this.clients.length) { return true; }
         const id=this.generation;
+        const check=this.checking=new AbortController();
         this.busy=true;
         this.offer=undefined;
         try {
-            const release=select(await metadata(catalogue),app.getVersion(),this.settings?.channel==='preview');
+            const release=select(await metadata(catalogue,check.signal),app.getVersion(),this.settings?.channel==='preview');
             if (!release) {
                 if (manual && id===this.generation) { this.clients.forEach(c=>c.updateAvailable(false)); }
-                return;
+                return false;
             }
-            const offer=authenticate(await metadata(assetUrl(release,'chefo-update.json')),release,process.platform,arch);
-            if (id!==this.generation) { return; }
+            if (id!==this.generation) { return false; }
+            const offer=authenticate(await metadata(assetUrl(release,'chefo-update.json'),check.signal),release,process.platform,arch);
+            if (id!==this.generation) { return false; }
+            if (!this.clients.length) { return true; }
             this.offer=offer;
-            if (!manual && this.lastNotice===offer.version) { return; }
+            if (!manual && this.lastNotice===offer.version) { return false; }
             this.lastNotice=offer.version;
             this.clients.forEach(c=>c.updateAvailable(true,{version:offer.version,notes:offer.notes}));
-        } catch {
-            if (manual) { this.error('Could not check for a verified Chefo release. Check your network and try again.'); }
-        } finally { this.busy=false; }
+            return false;
+        } catch (error) {
+            if (manual && id===this.generation) { this.error('Could not check for a verified Chefo release. Check your network and try again.'); }
+            return error instanceof TransientCheckError && !check.signal.aborted;
+        } finally { this.busy=false; this.checking=undefined; }
     }
 
     cancel(): void { this.active?.abort(); }
@@ -138,15 +155,23 @@ export class TheiaUpdaterImpl implements TheiaUpdater, ElectronMainApplicationCo
 
     private async safeWindow() {
         const windows = this.application?.['windows'];
-        if (windows?.size!==1 || this.clients.length!==1 || !await this.clients[0].canRestart()) {
+        const client=this.clients[0];
+        const window=windows?.values().next().value;
+        if (!window || windows?.size!==1 || this.clients.length!==1 || !await client.canRestart() ||
+            windows.size!==1 || windows.values().next().value!==window || this.clients.length!==1 || this.clients[0]!==client) {
             throw Error('Save all files and close additional Chefo windows before updating. Your work is still open.');
         }
-        return [...windows.values()][0];
+        return window;
     }
 
     async downloadUpdate(version:string):Promise<void> {
         const offer=this.offer;
         if (!app.isPackaged) { return; }
+        if (this.checking) {
+            this.error('Checking for updates. Wait for the check to finish and try again from Help.');
+            this.lastNotice='';
+            return;
+        }
         if (this.busy) { return; }
         if (!offer || offer.version!==version) {
             this.error('This update notice is no longer current. Check for updates again.');

@@ -74,3 +74,25 @@ test('failed installation preserves the previous application',t=>{
     assert.ok(fs.existsSync(path.join(root,'chefo-update-failed')));
     assert.equal(fs.readFileSync(exe,'utf8'),'previous');
 });
+
+test('Save All bounds cleanup concurrency, skips disabled retention and keeps the last save',async()=>{
+    let peak=0, current=0;
+    const calls=[];
+    const next=()=>new Promise(resolve=>setImmediate(resolve));
+    const options={historyPath:'Kitchen',daysLimit:1};
+    const controller={async getHistoryFiles(pattern,settings){
+        peak=Math.max(peak,++current);
+        calls.push([pattern,settings.daysLimit]);
+        await next();current--;
+        return [];
+    }};
+    for(let i=0;i<80;i++)history.schedule(controller,{...options,daysLimit:i<64?1:0},String(i));
+    await next();
+    for(let n=2;n<=9;n++)history.schedule(controller,{...options,daysLimit:n},'0');
+    for(let n=0;n<200;n++)await next();
+    assert.equal(peak,2);
+    assert.equal(calls.length,65);
+    assert.deepEqual(calls.filter(([p])=>p==='0'),[['0',1],['0',9]]);
+    assert.equal(calls.some(([,days])=>!days),false);
+    assert.equal(current,0);
+});

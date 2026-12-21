@@ -23,7 +23,12 @@ async function start(context) {
             update: (key, value) => state.update(key, value)
         }});
     }
-    return upstream.activate(scoped);
+    try { return await upstream.activate(scoped); }
+    catch (error) {
+        // A partially activated extension may already own event handlers.
+        await stop().catch(() => {});
+        throw error;
+    }
 }
 async function stop() {
     const instance = upstream;
@@ -31,19 +36,32 @@ async function stop() {
     const pending = owned;
     owned = [];
     try { await instance?.deactivate?.(); }
-    finally { for (const disposable of pending.reverse()) { disposable?.dispose?.(); } }
+    finally {
+        for (const disposable of pending.reverse()) {
+            try { disposable?.dispose?.(); }
+            catch { console.warn('An extension subscription failed to close.'); }
+        }
+    }
 }
+let changes = Promise.resolve();
+let shuttingDown = false;
 exports.activate = async context => {
+    shuttingDown = false;
     if (options.feature === 'wakatime') {
-        let changes = Promise.resolve();
+        changes = start(context);
         context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(event => {
             if (event.affectsConfiguration('chefo.features.wakatime')) {
-                changes = changes.then(() => allowed() ? start(context) : stop()).catch(err => {
+                changes = changes.catch(() => {}).then(() => !shuttingDown && allowed() ? start(context) : stop()).catch(err => {
                     vscode.window.showErrorMessage('Could not change WakaTime status. Check the extension output.');
                 });
             }
         }));
+        return changes;
     }
     return start(context);
 };
-exports.deactivate = stop;
+exports.deactivate = async () => {
+    shuttingDown = true;
+    await changes.catch(() => {});
+    await stop();
+};

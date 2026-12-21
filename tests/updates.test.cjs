@@ -82,3 +82,22 @@ test('cleanup removes completed control files but keeps live jobs, mounted image
     assert.deepEqual(stages.map(p=>fs.existsSync(p)),[false,false,true,true,true,true]);
     for(const dir of stages.slice(2))assert.ok(fs.existsSync(path.join(dir,'approved')));
 });
+
+test('automatic startup checks retry once, honor the interval and stop even during a check',async t=>{
+    const {CheckSchedule}=require('../theia-extensions/updater/lib/electron-main/update/schedule.js');
+    const schedule=new CheckSchedule();
+    t.mock.timers.enable({apis:['setTimeout']});
+    let checks=0;
+    const tick=async n=>{t.mock.timers.tick(n);await new Promise(r=>setImmediate(r));};
+    schedule.start(15,async()=>{checks++;return true;});
+    await tick(9999);assert.equal(checks,0);
+    await tick(1);assert.equal(checks,1);
+    await tick(29999);assert.equal(checks,1);
+    await tick(1);assert.equal(checks,2);
+    await tick(899999);assert.equal(checks,2);
+    await tick(1);assert.equal(checks,3);
+    schedule.start(15,async()=>{checks++;return false;});
+    await tick(10000);await tick(30000);assert.equal(checks,4);
+    schedule.start(15,async()=>{checks++;schedule.stop();return true;});
+    await tick(10000);await tick(3600000);assert.equal(checks,5);
+});

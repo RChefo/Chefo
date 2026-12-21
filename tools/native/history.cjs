@@ -65,24 +65,35 @@ async function purge(files,cutoff) {
     }
 }
 
-// Only coalesce concurrent saves for the same revision pattern. Never cache
-// directory contents or discard the final refresh.
-function schedule(controller, settings, pattern) {
-    const run = async ()=>{
-        const files = await controller.getHistoryFiles(pattern,settings,true);
-        if (files?.length && settings.daysLimit>0) { await purge(files,Date.now()-settings.daysLimit*86400000); }
-    };
-    const key=JSON.stringify([settings.historyPath,pattern]);
-    if (jobs.has(key)) { jobs.set(key,run); return; }
-    jobs.set(key,run);
-    setImmediate(async ()=>{
-        try {
-            while (jobs.get(key)) {
-                const work = jobs.get(key);
-                jobs.set(key,null);
-                try { await work(); } catch { console.warn('Local History cleanup deferred until the next save.'); }
-            }
-        } finally { jobs.delete(key); }
+// Save All can enqueue hundreds of unrelated patterns at once. Limit the
+// number of concurrent filesystem scans (and therefore helper processes).
+// A save during a scan gets one more turn behind other pending patterns.
+const active = new Set();
+let scheduled = false;
+function wake() {
+    if (scheduled || active.size >= 2 || !jobs.size) { return; }
+    scheduled = true;
+    setImmediate(() => {
+        scheduled = false;
+        for (const [key, work] of jobs) {
+            if (active.size >= 2) { break; }
+            if (active.has(key)) { continue; }
+            jobs.delete(key);
+            active.add(key);
+            work().catch(() => console.warn('Local History cleanup deferred until the next save.'))
+                .finally(() => { active.delete(key); wake(); });
+        }
     });
+}
+function schedule(controller, settings, pattern) {
+    const key = JSON.stringify([settings.historyPath, pattern]);
+    if (!(settings.daysLimit > 0)) { jobs.delete(key); return; }
+    jobs.set(key, async () => {
+        const files = await controller.getHistoryFiles(pattern,settings,true);
+        if (files?.length && settings.daysLimit > 0) {
+            await purge(files,Date.now()-settings.daysLimit*86400000);
+        }
+    });
+    wake();
 }
 module.exports = { copy, scan, native, purge, schedule };
