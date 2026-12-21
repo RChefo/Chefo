@@ -1,0 +1,228 @@
+{
+  "1": {
+    "buffered": [
+      {
+        "medianMs": 0.8956999999999979,
+        "maxBlock": 1.209900000000001,
+        "elapsed": 8.886599999999998,
+        "cpuMs": 0,
+        "peakKiB": 66308
+      },
+      {
+        "medianMs": 0.8237999999999985,
+        "maxBlock": 1.5883000000000003,
+        "elapsed": 8.8841,
+        "cpuMs": 0,
+        "peakKiB": 66380
+      },
+      {
+        "medianMs": 0.8188999999999993,
+        "maxBlock": 1.0536999999999992,
+        "elapsed": 8.198799999999999,
+        "cpuMs": 16,
+        "peakKiB": 66240
+      },
+      {
+        "medianMs": 0.7481999999999971,
+        "maxBlock": 1.3369999999999997,
+        "elapsed": 8.7146,
+        "cpuMs": 16,
+        "peakKiB": 66232
+      },
+      {
+        "medianMs": 0.883700000000001,
+        "maxBlock": 1.4138999999999982,
+        "elapsed": 9.2976,
+        "cpuMs": 0,
+        "peakKiB": 66240
+      }
+    ],
+    "native": [
+      {
+        "medianMs": 0.8999999999999986,
+        "maxBlock": 1.7865000000000002,
+        "elapsed": 9.389200000000002,
+        "cpuMs": 0,
+        "peakKiB": 59172
+      },
+      {
+        "medianMs": 0.8579000000000008,
+        "maxBlock": 1.7702999999999989,
+        "elapsed": 9.194499999999998,
+        "cpuMs": 16,
+        "peakKiB": 59196
+      },
+      {
+        "medianMs": 0.8186999999999998,
+        "maxBlock": 1.6445000000000007,
+        "elapsed": 9.0198,
+        "cpuMs": 15,
+        "peakKiB": 59244
+      },
+      {
+        "medianMs": 0.9313000000000002,
+        "maxBlock": 1.7287999999999997,
+        "elapsed": 9.7837,
+        "cpuMs": 0,
+        "peakKiB": 59208
+      },
+      {
+        "medianMs": 0.8234999999999992,
+        "maxBlock": 1.7760999999999996,
+        "elapsed": 9.355799999999999,
+        "cpuMs": 15,
+        "peakKiB": 59228
+      }
+    ],
+    "async": [
+      {
+        "medianMs": 0.9512,
+        "maxBlock": 1.0361000000000011,
+        "elapsed": 10.848000000000003,
+        "cpuMs": 15,
+        "peakKiB": 59656
+      },
+      {
+        "medianMs": 0.9198999999999984,
+        "maxBlock": 1.0294999999999987,
+        "elapsed": 10.854199999999999,
+        "cpuMs": 16,
+        "peakKiB": 59736
+      },
+      {
+        "medianMs": 0.8552,
+        "maxBlock": 0.9702999999999982,
+        "elapsed": 10.116699999999998,
+        "cpuMs": 16,
+        "peakKiB": 59644
+      },
+      {
+        "medianMs": 0.9581000000000017,
+        "maxBlock": 0.9420999999999999,
+        "elapsed": 10.320500000000003,
+        "cpuMs": 15,
+        "peakKiB": 59676
+      },
+      {
+        "medianMs": 0.8506,
+        "maxBlock": 0.9944999999999986,
+        "elapsed": 10.0716,
+        "cpuMs": 15,
+        "peakKiB": 59668
+      }
+    ]
+  },
+  "16": {
+    "buffered": [
+      {
+        "medianMs": 8.093000000000004,
+        "maxBlock": 11.362200000000009,
+        "elapsed": 66.91399999999999,
+        "cpuMs": 78,
+        "peakKiB": 124972
+      },
+      {
+        "medianMs": 8.405999999999992,
+        "maxBlock": 11.727600000000002,
+        "elapsed": 70.26840000000001,
+        "cpuMs": 77,
+        "peakKiB": 124932
+      },
+      {
+        "medianMs": 8.596999999999994,
+        "maxBlock": 11.594400000000007,
+        "elapsed": 70.75789999999999,
+        "cpuMs": 141,
+        "peakKiB": 125072
+      },
+      {
+        "medianMs": 8.023,
+        "maxBlock": 11.250899999999994,
+        "elapsed": 66.5343,
+        "cpuMs": 125,
+        "peakKiB": 124944
+      },
+      {
+        "medianMs": 8.303899999999999,
+        "maxBlock": 11.9332,
+        "elapsed": 68.55869999999999,
+        "cpuMs": 63,
+        "peakKiB": 141380
+      }
+    ],
+    "native": [
+      {
+        "medianMs": 4.6661,
+        "maxBlock": 6.180600000000002,
+        "elapsed": 40.2341,
+        "cpuMs": 16,
+        "peakKiB": 59152
+      },
+      {
+        "medianMs": 4.6006,
+        "maxBlock": 6.2438,
+        "elapsed": 40.8501,
+        "cpuMs": 15,
+        "peakKiB": 59252
+      },
+      {
+        "medianMs": 4.272400000000005,
+        "maxBlock": 6.055600000000002,
+        "elapsed": 38.653999999999996,
+        "cpuMs": 15,
+        "peakKiB": 59196
+      },
+      {
+        "medianMs": 4.195600000000006,
+        "maxBlock": 6.308499999999999,
+        "elapsed": 37.545,
+        "cpuMs": 16,
+        "peakKiB": 59152
+      },
+      {
+        "medianMs": 4.811800000000002,
+        "maxBlock": 6.2768000000000015,
+        "elapsed": 42.40989999999999,
+        "cpuMs": 15,
+        "peakKiB": 59192
+      }
+    ],
+    "async": [
+      {
+        "medianMs": 4.8658,
+        "maxBlock": 0.981300000000001,
+        "elapsed": 41.444,
+        "cpuMs": 32,
+        "peakKiB": 59648
+      },
+      {
+        "medianMs": 4.618400000000001,
+        "maxBlock": 0.9974999999999987,
+        "elapsed": 41.5888,
+        "cpuMs": 16,
+        "peakKiB": 59628
+      },
+      {
+        "medianMs": 4.7483,
+        "maxBlock": 0.9741999999999997,
+        "elapsed": 42.8993,
+        "cpuMs": 16,
+        "peakKiB": 59660
+      },
+      {
+        "medianMs": 4.491199999999999,
+        "maxBlock": 0.972299999999997,
+        "elapsed": 40.143299999999996,
+        "cpuMs": 46,
+        "peakKiB": 59704
+      },
+      {
+        "medianMs": 4.315899999999999,
+        "maxBlock": 0.995000000000001,
+        "elapsed": 39.427099999999996,
+        "cpuMs": 31,
+        "peakKiB": 59552
+      }
+    ]
+  }
+}

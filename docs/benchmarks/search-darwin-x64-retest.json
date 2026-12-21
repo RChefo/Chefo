@@ -1,0 +1,24 @@
+{
+  "job": "https://github.com/RChefo/Chefo/actions/runs/50853998929/job/156958072764",
+  "search": null,
+  "desktop": {
+    "before": [
+      {
+        "welcomeMs": 10567,
+        "processes": 4,
+        "workingSetKiB": 1244060,
+        "cpuSeconds": 17.567105,
+        "firstQueryMs": 242
+      }
+    ],
+    "after": [
+      {
+        "welcomeMs": 12691,
+        "processes": 4,
+        "workingSetKiB": 1215704,
+        "cpuSeconds": 18.84371,
+        "firstQueryMs": 63
+      }
+    ]
+  }
+}

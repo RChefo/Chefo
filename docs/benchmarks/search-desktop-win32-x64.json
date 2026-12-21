@@ -1,0 +1,76 @@
+{
+  "before": [
+    {
+      "welcomeMs": 5474,
+      "processes": 4,
+      "workingSetKiB": 1160212,
+      "cpuSeconds": 10.882486,
+      "firstQueryMs": 67
+    },
+    {
+      "welcomeMs": 4766,
+      "processes": 4,
+      "workingSetKiB": 1102788,
+      "cpuSeconds": 10.324,
+      "firstQueryMs": 112
+    },
+    {
+      "welcomeMs": 5202,
+      "processes": 4,
+      "workingSetKiB": 1096608,
+      "cpuSeconds": 10.354993,
+      "firstQueryMs": 60
+    },
+    {
+      "welcomeMs": 5293,
+      "processes": 4,
+      "workingSetKiB": 1150672,
+      "cpuSeconds": 10.683345,
+      "firstQueryMs": 62
+    },
+    {
+      "welcomeMs": 5283,
+      "processes": 4,
+      "workingSetKiB": 1161336,
+      "cpuSeconds": 10.63557,
+      "firstQueryMs": 63
+    }
+  ],
+  "after": [
+    {
+      "welcomeMs": 5451,
+      "processes": 4,
+      "workingSetKiB": 1191856,
+      "cpuSeconds": 11.160070999999999,
+      "firstQueryMs": 107
+    },
+    {
+      "welcomeMs": 5098,
+      "processes": 4,
+      "workingSetKiB": 1104620,
+      "cpuSeconds": 10.453896,
+      "firstQueryMs": 54
+    },
+    {
+      "welcomeMs": 5270,
+      "processes": 4,
+      "workingSetKiB": 1217564,
+      "cpuSeconds": 10.73218,
+      "firstQueryMs": 60
+    },
+    {
+      "welcomeMs": 4655,
+      "processes": 4,
+      "workingSetKiB": 1140448,
+      "cpuSeconds": 10.255849,
+      "firstQueryMs": 124
+    },
+    {
+      "welcomeMs": 5376,
+      "processes": 4,
+      "workingSetKiB": 1167688,
+      "cpuSeconds": 10.450669,
+      "firstQueryMs": 58
+    }
+  ]
+}

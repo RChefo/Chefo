@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
-const reference = path.resolve('applications/electron/dist/win-unpacked');
+const reference = path.resolve(process.argv[2] || 'applications/electron/dist/win-unpacked');
 const installation = path.dirname(process.env.CHEFO_EXE || '');
 if (!path.isAbsolute(installation) || !fs.existsSync(path.join(installation,'Chefo.exe')) ||
     fs.realpathSync(installation) === fs.realpathSync(reference)) {

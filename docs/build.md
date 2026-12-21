@@ -1,5 +1,11 @@
 # Building the Chefo desktop apps
 
+## Quick Open build dependency
+
+On Windows and both Mac architectures install Rust through rustup before building the backend. From the repository root run `rustup toolchain install 1.94.1 --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown` and `rustup override set 1.94.1` for this checkout. Avoid exporting a build-only toolchain into installed desktop tests. The published 1.4.0 tag predates this change. The installed IDE does not require rustup or Cargo.
+
+The backend build compiles [the filter](../rust/quick-open) offline using its checked-in Cargo lockfile and embeds the WebAssembly bytes in the backend. Keep the standard library notices in `licenses/rust` aligned with the build toolchain. Use `yarn test:search` for the Rust unit and differential tests, then `yarn bench:search` with a populated framework checkout. See [the architecture audit](rust-architecture.md) for the methodology, recovery switch and remaining candidates.
+
 ## Windows x64
 
 For normal use, download the [desktop installer](https://github.com/RChefo/Chefo/releases). The steps here are for developers.
@@ -72,7 +78,7 @@ bash tests/mac-installed.sh
 
 The package script builds an icon set, packs Chefo.app, checks the local ad hoc signature and architecture, and generates a DMG. No signing account is used. The test verifies and mounts the image, copies the application to a temporary Applications folder and checks the copy. This does not simulate Gatekeeper quarantine on a downloaded image. Use disposable test machines. The production team needs its own Apple Developer ID signing and notarization process before enabling unattended Mac updates.
 
-To rerun the tests against exactly the same disk image, dispatch [Verify existing Chefo disk images](../.github/workflows/verify-mac.yml) with the main-branch Native macOS run ID and the matching CPU. The test prints a SHA-256 digest and verifies the copied app's signature again after the language tools have run.
+To rerun the tests against exactly the same disk image, dispatch [Verify existing Chefo disk images](../.github/workflows/verify-mac.yml) with the Native macOS run ID and matching CPU. Dispatch from the same branch at the original commit or a descendant. The test prints a SHA-256 digest and verifies the copied app's signature again after the language tools have run. Native macOS can build either architecture separately and supports a second Apple Silicon runner pool when capacity is limited.
 
 ## Additional installed checks
 

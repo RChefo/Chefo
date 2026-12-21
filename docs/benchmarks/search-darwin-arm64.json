@@ -1,0 +1,92 @@
+{
+  "job": "https://github.com/RChefo/Chefo/actions/runs/50854327690/job/156959202833",
+  "search": {
+    "files": 4655,
+    "summary": {
+      "theia": {
+        "firstMs": 45.34,
+        "wallMs": 470.17,
+        "cpuMs": 283.15,
+        "peakKiB": 139216,
+        "noSuchName9999": 30.94,
+        "flsrchsvc": 29.93,
+        "file-search-service": 29.95,
+        "backend module": 30.85,
+        "main": 21.92,
+        "a": 10.78
+      },
+      "js": {
+        "firstMs": 31.04,
+        "wallMs": 412.08,
+        "cpuMs": 109.47,
+        "peakKiB": 134080,
+        "noSuchName9999": 25.31,
+        "flsrchsvc": 27.36,
+        "file-search-service": 24.73,
+        "backend module": 25.52,
+        "main": 24.33,
+        "a": 9.02
+      },
+      "rust": {
+        "firstMs": 28.66,
+        "wallMs": 398.68,
+        "cpuMs": 102.66,
+        "peakKiB": 135728,
+        "noSuchName9999": 26.87,
+        "flsrchsvc": 24.56,
+        "file-search-service": 25.41,
+        "backend module": 24.96,
+        "main": 20.66,
+        "a": 9.09
+      }
+    }
+  },
+  "desktop": {
+    "before": [
+      {
+        "welcomeMs": 9208,
+        "processes": 4,
+        "workingSetKiB": 1321696,
+        "cpuSeconds": 12.686993999999999,
+        "firstQueryMs": 174
+      },
+      {
+        "welcomeMs": 10281,
+        "processes": 4,
+        "workingSetKiB": 1352416,
+        "cpuSeconds": 14.001729999999998,
+        "firstQueryMs": 50
+      },
+      {
+        "welcomeMs": 8247,
+        "processes": 4,
+        "workingSetKiB": 1329696,
+        "cpuSeconds": 12.180116000000002,
+        "firstQueryMs": 113
+      }
+    ],
+    "after": [
+      {
+        "welcomeMs": 9211,
+        "processes": 4,
+        "workingSetKiB": 1327424,
+        "cpuSeconds": 11.529719,
+        "firstQueryMs": 89
+      },
+      {
+        "welcomeMs": 9271,
+        "processes": 4,
+        "workingSetKiB": 1320992,
+        "cpuSeconds": 11.836129,
+        "firstQueryMs": 101
+      },
+      {
+        "welcomeMs": 9061,
+        "processes": 4,
+        "workingSetKiB": 1334464,
+        "cpuSeconds": 12.166360999999998,
+        "firstQueryMs": 39
+      }
+    ]
+  }
+}

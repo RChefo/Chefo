@@ -63,6 +63,8 @@ Read the [privacy and setup guide](docs/discord.md) or browse the [Discord artwo
 
 ## Source and licensing
 
+The [Rust architecture audit](docs/rust-architecture.md) covers the Quick Open optimization on the development branch, measurements and proposed follow-up work. The 1.4.0 installers predate the optimization.
+
 The [build guide](docs/build.md) covers production packaging, the test suite and native build prerequisites. See the [design notes](docs/design.md) and [verification record](docs/verification-1.4.md) for the development of this release.
 
 Chefo uses the [MIT-licensed desktop assembly](https://github.com/eclipse-theia/theia-ide/tree/e85b3df9daabcbf9bd41430a46c81b4a7e629072) and all 73 of its direct Theia runtime packages. The [framework submodule](framework) pins the corresponding source. The product uses the published 1.78.0 packages from that project. Its build-time changes to upstream display text and theme picker handling are in [product-build.mjs](applications/electron/product-build.mjs).
