@@ -24,8 +24,14 @@ file "$CHEFO_EXE"
 "$resources/native/rustfmt/bin/rustfmt" --version
 "$resources/native/clangd_23.1.0/bin/clangd" --version
 status=0
+stamp="$base/pre-launch"
+touch "$stamp"
+find "$app" -type f -print | LC_ALL=C sort > "$base/pre-launch-files"
 node tests/mac-desktop.cjs || status=1
 CHEFO_REPORT=mac-productivity node tests/languages-desktop.cjs --features || status=1
 CHEFO_REPORT=mac-languages node tests/languages-desktop.cjs javascript typescript python go rust c html json css || status=1
-codesign --verify --deep --strict "$app" || status=1
+find "$app" -type f -print | LC_ALL=C sort > "$base/post-launch-files"
+diff -U0 "$base/pre-launch-files" "$base/post-launch-files" | head -60 || true
+find "$app" -type f -newer "$stamp" | head -50 || true
+codesign --verify --deep --strict --verbose=3 "$app" || status=1
 exit "$status"
