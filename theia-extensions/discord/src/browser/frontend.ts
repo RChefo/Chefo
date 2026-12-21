@@ -16,14 +16,16 @@ const descriptions: Record<keyof Settings, string> = {
     enabled: 'Share Chefo activity with Discord desktop. Choose what to include below. Your Discord audience may see these details.',
     showProject: 'Show the workspace folder name only.',
     showFile: 'Show the current file name, including its extension.',
-    showLanguage: 'Show the programming language and its badge.',
+    showLine: 'Show the current editor line number. This works even when the file name is hidden.',
+    showLanguage: 'Use the active language icon as the large image. No language name is shown.',
     showElapsed: 'Show time since sharing began in this session.',
     showEditing: 'Include the editing state while working.',
     showDebugging: 'Include the debugging state during a debug session.',
     showIdle: 'Include the idle state after inactivity.',
+    showViews: 'Show which view is active, such as AI Chat or Terminal. Chat messages, searches and terminal commands stay private.',
     hideWhenIdle: 'Clear all activity while idle. This takes priority over Show Idle.',
     idleMinutes: 'Minutes before going idle, from 1 to 120.',
-    customText: 'Replace the Chefo detail line with your own public text. Up to 48 characters. Avoid private information.'
+    customText: 'Append a public note to the activity line. Up to 48 characters. Avoid private information.'
 };
 const schema: PreferenceSchema = { scope: PreferenceScope.User, properties: {} };
 for (const key of Object.keys(defaults) as (keyof Settings)[]) {
@@ -77,6 +79,7 @@ class Preview extends PreferenceBooleanInputRenderer {
         status.setAttribute('role', 'status');
         const row = element(card, 'row');
         const logo = element(row, 'logo');
+        logo.title = 'Chefo';
         const badge = element(logo, 'badge');
         const info = element(row, 'info');
         const name = element(info, 'name');
@@ -91,8 +94,9 @@ class Preview extends PreferenceBooleanInputRenderer {
             name.textContent = activity ? title : 'Activity hidden while idle';
             details.textContent = activity?.details ?? '';
             state.textContent = activity?.state ?? '';
-            badge.dataset.key = activity?.assets.small_image?.split('/').pop()?.replace(/\.png$/, '') ?? '';
-            badge.title = activity?.assets.small_text ?? '';
+            badge.dataset.key = activity?.assets.large_image.split('/').pop()?.replace(/\.png$/, '') ?? '';
+            badge.title = activity?.assets.large_text ?? '';
+            logo.hidden = !activity;
             window.clearInterval(this.clock);
             elapsed.textContent = '';
             const start = activity?.timestamps?.start;

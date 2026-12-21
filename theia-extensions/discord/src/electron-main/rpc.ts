@@ -5,7 +5,11 @@ import { applicationId, Presence, Status } from '../common/activity.js';
 
 // Only transport outcomes. Never publish Discord responses, account data or activity text.
 const diagnostics = channel('chefo.discord.rpc');
+// Only a boolean is exposed to opt-in integration tests, never the user's text.
+const verified = channel('chefo.discord.confirmed');
 const MAX_FRAME = 1024 * 1024;
+// Cursor and tab changes share one write budget, with margin above four seconds.
+export const navigationInterval = 4100;
 export function frame(op: number, data: unknown): Buffer {
     const payload = Buffer.from(JSON.stringify(data));
     const header = Buffer.alloc(8);
@@ -113,6 +117,19 @@ export class DiscordRpc {
                             this.pending = setTimeout(() => this.flush(false), 15000);
                         } else {
                             this.report('Sharing');
+                            if (verified.hasSubscribers && this.lastValue) {
+                                const requested: Presence = JSON.parse(this.lastValue);
+                                const reply = message.data;
+                                const start = requested.timestamps?.start;
+                                const image = requested.assets.large_image;
+                                const resolved = !image.startsWith('https://') ||
+                                    reply?.assets?.large_image?.endsWith('/' + image.replace('https://', 'https/'));
+                                verified.publish(Boolean(resolved && reply?.name === requested.name &&
+                                    reply.details === requested.details && (reply.state ?? '') === (requested.state ?? '') &&
+                                    reply.assets?.large_text === requested.assets.large_text &&
+                                    (start ? [start, start * 1000].includes(reply.timestamps?.start) : !reply.timestamps?.start) &&
+                                    this.lastValue === JSON.stringify(this.desired)));
+                            }
                             diagnostics.publish('accepted');
                         }
                     }
@@ -134,7 +151,7 @@ export class DiscordRpc {
         const value = JSON.stringify(this.desired);
         if (value === this.lastValue) { return; }
         // Coalesce editor churn. Never queue an old value behind a privacy change.
-        const wait = 4000 - (Date.now() - this.lastWrite);
+        const wait = navigationInterval - (Date.now() - this.lastWrite);
         if (!immediate && wait > 0) {
             this.pending = setTimeout(() => this.flush(false), wait);
             return;

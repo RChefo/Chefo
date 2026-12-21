@@ -4,13 +4,13 @@
 
 Chefo is an independent desktop IDE for Windows built on [Eclipse Theia](https://github.com/eclipse-theia/theia/tree/v1.78.0). Open a repository, follow a symbol through your code, run a task and pause in the debugger without leaving the editor.
 
-**[Download Chefo for Windows x64](https://github.com/RChefo/Chefo/releases/download/v1.1.0/Chefo-Setup-1.1.0-x64.exe)** · [Release notes and checksums](https://github.com/RChefo/Chefo/releases/latest) · [Report an issue](https://github.com/RChefo/Chefo/issues)
+**[Download Chefo for Windows x64](https://github.com/RChefo/Chefo/releases/latest)** · [Release notes and checksums](https://github.com/RChefo/Chefo/releases/latest) · [Report an issue](https://github.com/RChefo/Chefo/issues)
 
 ![Chefo Ember welcome screen and workspace actions](docs/welcome.png)
 
 ## Install on Windows
 
-1. Download the setup executable from the release page. Version 1.1.0 is unsigned. Windows may show an unknown publisher warning. Check the published SHA-256 digest before running the file.
+1. Download the setup executable from the release page. The Windows builds are unsigned. Windows may show an unknown publisher warning. Check the published SHA-256 digest before running the file.
 2. Run the installer, select the installation folder and finish setup. Launch **Chefo** from the Start menu or desktop.
 3. To remove Chefo, open **Settings → Apps → Installed apps**, find **Chefo** and select **Uninstall**. User settings and project files are kept separately.
 
@@ -37,7 +37,7 @@ Chefo keeps its application data separate from Theia IDE. The default user confi
 
 ## Discord Rich Presence
 
-The built-in integration is **off by default**. Each shareable field also starts off. Open **Settings → User → Discord Rich Presence** to choose your project, file, language, timer and activity options independently. Preview your choices locally without running Discord. When you enable sharing, Chefo connects to the Discord desktop client on Windows. The fallback Discord application is named **Visual Studio Code**. Chefo supplies its own activity artwork.
+The built-in integration is **off by default**. Each shareable field also starts off. Open **Settings → User → Discord Rich Presence** to choose your project, file, cursor line, language icon, timer and activity options independently. Preview your choices locally without running Discord. When you enable sharing, Chefo connects to the Discord desktop client on Windows. This development version uses Chefo’s dedicated Discord application and displays **Visual Studio Code** as the activity name. With language sharing on, the language logo fills the main image and Ember appears as a small transparent overlay. See the [verification report](docs/discord-verification.md) for coverage and remaining work.
 
 Read the [privacy and setup guide](docs/discord.md) or browse the [Discord artwork and key manifest](discord-assets/manifest.json).
 

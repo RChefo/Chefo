@@ -25,6 +25,11 @@ extraResources:
     to: app/plugins
   - from: ../../vendor/MinGit
     to: git
+  - from: ../../discord-assets/licenses
+    to: licenses/discord
+  - from: ../../discord-assets
+    filter: [manifest.json]
+    to: licenses/discord
   - from: ../../licenses
     to: licenses
   - from: ../../

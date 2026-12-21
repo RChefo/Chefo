@@ -1,3 +1,9 @@
+# Chefo 1.1.1 Windows release candidate
+
+Tested on Windows 11 x64 on 21 December 2026. The production browser, Node and Electron bundles built successfully and all 19 automated checks passed. The unsigned installer registered the correct version, created working shortcut targets in the Start Menu and on the desktop, and launched the installed executable. After the tests, the uninstaller removed the executable, shortcuts and registration. The installed desktop suite passed welcome, layout, theme selection, settings, AI configuration, extension discovery, source control, search, editing, saving, terminal and Node debugging checks.
+
+The [Discord test report](discord-verification.md) distinguishes live client results from automated privacy checks and lists the remaining release conditions. The [coverage limits](#coverage-limits) still apply.
+
 # Chefo 1.1.0 Windows verification
 
 Tested on 21 December 2026 on Windows 11 x64. The three production bundles built successfully. All 15 product, packaging, privacy and protocol tests passed.

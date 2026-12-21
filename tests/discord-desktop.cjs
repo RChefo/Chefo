@@ -13,7 +13,7 @@ const config = path.join(profile, 'config');
 const project = path.join(profile, 'Demo');
 const settings = path.join(config, 'settings.json');
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-const flags = ['showFile', 'showLanguage', 'showElapsed', 'showProject', 'showEditing'];
+const flags = ['showFile', 'showLine', 'showLanguage', 'showElapsed', 'showProject', 'showEditing'];
 fs.mkdirSync('artifacts', { recursive: true });
 fs.mkdirSync(config);
 fs.mkdirSync(path.join(project, '.theia'), { recursive: true });
@@ -22,7 +22,8 @@ fs.writeFileSync(path.join(project, '.theia/settings.json'), JSON.stringify({ 'd
 fs.writeFileSync(settings, JSON.stringify({ 'updates.checkForUpdates': false }));
 
 async function run(restart) {
-    const app = await _electron.launch({ executablePath, args: ['--electronUserData', profile, project],
+    const app = await _electron.launch({ executablePath, args: ['--disable-background-timer-throttling',
+        '--disable-renderer-backgrounding', '--electronUserData', profile, project],
         env: { ...process.env, APPDATA: profile, THEIA_CONFIG_DIR: config }, timeout: 30000 });
     let page;
     const errors = [];
@@ -41,6 +42,9 @@ async function run(restart) {
         page.setDefaultTimeout(12000);
         const win = await app.browserWindow(page);
         await win.evaluate(w => { w.unmaximize(); w.setSize(1360, 860); });
+        if (process.argv.includes('--background')) {
+            await win.evaluate(w => { w.webContents.setBackgroundThrottling(false); w.hide(); });
+        }
         if (!restart) {
             await page.locator('.workspace-trust-dialog button.main').click();
             await page.locator('.workspace-trust-dialog').waitFor({ state: 'hidden' });
@@ -65,7 +69,47 @@ async function run(restart) {
         await expect(card.locator('.chef-rpc-status')).toHaveText('Off');
         await expect(master).not.toBeChecked();
         await expect(toggle('showIdle')).not.toBeChecked();
+        await expect(card.locator('.chef-rpc-name')).toHaveText('Visual Studio Code');
         if (!restart) {
+            await expect(card.locator('.chef-rpc-state')).toBeEmpty();
+            await expect(card.locator('.chef-rpc-time')).toBeEmpty();
+            await expect(card.locator('.chef-rpc-details')).toHaveText('In Chefo');
+            await expect(card.locator('.chef-rpc-badge')).toHaveAttribute('data-key', 'file');
+            for (const key of ['showDebugging', 'showIdle', 'hideWhenIdle', 'showViews']) {
+                await expect(toggle(key)).not.toBeChecked();
+                await toggle(key).check();
+                await expect.poll(() => JSON.parse(fs.readFileSync(settings))['discordRichPresence.' + key]).toBe(true);
+                await toggle(key).uncheck();
+                await expect.poll(() => Boolean(JSON.parse(fs.readFileSync(settings))['discordRichPresence.' + key])).toBe(false);
+            }
+            const custom = toggle('customText');
+            await custom.fill('Demo session');
+            await custom.press('Tab');
+            await expect(card.locator('.chef-rpc-details')).toHaveText('Demo session');
+            await custom.fill('');
+            await custom.press('Tab');
+            await expect(card.locator('.chef-rpc-details')).toHaveText('In Chefo');
+            const minutes = toggle('idleMinutes');
+            await minutes.fill('1');
+            await minutes.press('Tab');
+            await expect.poll(() => JSON.parse(fs.readFileSync(settings))['discordRichPresence.idleMinutes']).toBe(1);
+            if (!live && process.argv.includes('--idle-check')) {
+                await toggle('showIdle').check();
+                await expect(card.locator('.chef-rpc-details')).toHaveText('Idle', { timeout: 80000 });
+                await page.mouse.move(300, 330);
+                await expect(card.locator('.chef-rpc-details')).toHaveText('In Chefo');
+                await toggle('hideWhenIdle').check();
+                await expect(card.locator('.chef-rpc-name')).toHaveText('Activity hidden while idle', { timeout: 80000 });
+                await page.mouse.move(300, 380);
+                await expect(card.locator('.chef-rpc-name')).toHaveText('Visual Studio Code');
+                await toggle('hideWhenIdle').uncheck();
+                await toggle('showIdle').uncheck();
+                console.log('PASS actual idle timers, hiding while idle and resuming after input');
+            }
+            await minutes.fill('5');
+            await minutes.press('Tab');
+            await expect.poll(() => JSON.parse(fs.readFileSync(settings))['discordRichPresence.idleMinutes'] ?? 5).toBe(5);
+            console.log('PASS empty profile, custom text, mode switches and idle threshold');
             for (const key of flags) {
                 await expect(toggle(key)).not.toBeChecked();
                 await toggle(key).check();
@@ -73,8 +117,15 @@ async function run(restart) {
             }
         }
         for (const key of flags) { await expect(toggle(key)).toBeChecked(); }
-        await expect(card.locator('.chef-rpc-state')).toHaveText('Demo · demo.js · JavaScript');
-        await expect(card.locator('.chef-rpc-details')).toHaveText('Editing · Chefo');
+        await expect(card.locator('.chef-rpc-state')).toHaveText('In Demo');
+        await expect(card.locator('.chef-rpc-details')).toHaveText('Editing demo.js - Line 42');
+        await toggle('showFile').uncheck();
+        await expect(card.locator('.chef-rpc-details')).toHaveText('Editing - Line 42');
+        await toggle('showFile').check();
+        await toggle('showLine').uncheck();
+        await expect(card.locator('.chef-rpc-details')).toHaveText('Editing demo.js');
+        await toggle('showLine').check();
+        await expect(card.locator('.chef-rpc-details')).toHaveText('Editing demo.js - Line 42');
         await expect(card.locator('.chef-rpc-badge')).toHaveAttribute('data-key', 'lang_javascript');
         await expect(card.locator('.chef-rpc-time')).toContainText('elapsed');
         expect(await results()).toEqual([]);
@@ -89,29 +140,52 @@ async function run(restart) {
             await expect(card.locator('.chef-rpc-status')).toHaveText('Off');
         }
         if (live && !restart) {
-            await expect(card.locator('.chef-rpc-label')).toHaveText('Live preview');
-            await expect(card.locator('.chef-rpc-state')).toHaveText('Demo · demo.js · JavaScript');
+            await expect(card.locator('.chef-rpc-state')).toHaveText('In Demo');
             const saved = JSON.parse(fs.readFileSync(settings));
-            expect(saved['discordRichPresence.customText']).toBeUndefined();
+            expect(saved['discordRichPresence.customText'] ?? '').toBe('');
             try {
                 await master.check({ timeout: 2500 });
                 await expect.poll(results, { timeout: 6500 }).toContain('accepted');
                 await expect(card.locator('.chef-rpc-status')).toHaveText('Sharing', { timeout: 1000 });
                 console.log('PASS Discord accepted the synthetic activity');
                 await expect(card.locator('.chef-rpc-label')).toHaveText('Live preview');
-                await toggle('showFile').uncheck({ timeout: 1500 });
-                await expect(card.locator('.chef-rpc-state')).toHaveText('Demo · JavaScript', { timeout: 1200 });
-                await expect.poll(async () => (await results()).filter(x => x === 'accepted').length,
-                    { timeout: 3000, intervals: [100, 250] }).toBeGreaterThan(1);
-                console.log('PASS Discord accepted the file privacy change');
+                await expect(card.locator('.chef-rpc-details')).toHaveText('Chefo');
+                await toggle('showViews').check();
+                await expect(card.locator('.chef-rpc-details')).toHaveText('Viewing Settings');
+                await expect(card.locator('.chef-rpc-state')).toHaveText('In Demo');
+                const acknowledgements = async () => (await results()).filter(x => x === 'accepted').length;
+                await expect.poll(acknowledgements).toBeGreaterThan(1);
+                const previous = await acknowledgements();
+                await toggle('showProject').uncheck();
+                await expect(card.locator('.chef-rpc-state')).toHaveText('In Chefo');
+                await expect.poll(acknowledgements).toBeGreaterThan(previous);
+                console.log('PASS Settings dropped stale editor data and project privacy updated live');
+                if (process.argv.includes('--matrix')) {
+                    const minutes = toggle('idleMinutes');
+                    await minutes.fill('1');
+                    await minutes.press('Tab');
+                    await toggle('hideWhenIdle').check();
+                    await expect(card.locator('.chef-rpc-status')).toHaveText('Paused', { timeout: 80000 });
+                    await expect.poll(results).toContain('cleared');
+                    await page.mouse.move(300, 300);
+                    await expect(card.locator('.chef-rpc-status')).toHaveText('Sharing');
+                    console.log('PASS Discord acknowledged idle clearing and resumed after input');
+                }
             } finally {
+                const clears = async () => (await results()).filter(value => value === 'cleared').length;
+                const before = await clears();
+                const start = Date.now();
                 await master.uncheck({ timeout: 2500 });
-                await expect.poll(results, { timeout: 2500 }).toContain('cleared');
+                await expect.poll(clears, { timeout: 2500 }).toBeGreaterThan(before);
                 await expect(card.locator('.chef-rpc-status')).toHaveText('Off');
-                console.log('PASS Discord acknowledged clearing the activity');
+                console.log('PASS Discord acknowledged clearing the activity within', Date.now() - start, 'ms');
             }
-            await toggle('showFile').check();
-            await expect.poll(() => JSON.parse(fs.readFileSync(settings))['discordRichPresence.showFile']).toBe(true);
+            for (const key of flags) {
+                await toggle(key).check();
+                await expect.poll(() => JSON.parse(fs.readFileSync(settings))['discordRichPresence.' + key]).toBe(true);
+            }
+            await toggle('hideWhenIdle').uncheck();
+            await toggle('showViews').uncheck();
         }
         expect(errors).toEqual([]);
     } catch (err) {
