@@ -2,17 +2,27 @@
 
 # Chefo
 
-Chefo is an independent desktop IDE for Windows built on [Eclipse Theia](https://github.com/eclipse-theia/theia/tree/v1.78.0). Open a repository, follow a symbol through your code, run a task and pause in the debugger without leaving the editor.
+Chefo is an independent desktop IDE for Windows and macOS built on [Eclipse Theia](https://github.com/eclipse-theia/theia/tree/v1.78.0). Open a repository, follow a symbol through your code, run a task and pause in the debugger without leaving the editor.
 
-**[Download Chefo for Windows x64](https://github.com/RChefo/Chefo/releases/latest)** · [Release notes and checksums](https://github.com/RChefo/Chefo/releases/latest) · [Report an issue](https://github.com/RChefo/Chefo/issues)
+**[Windows and macOS downloads](https://github.com/RChefo/Chefo/releases)** · [Verification and limitations](docs/verification-1.4.md) · [Report an issue](https://github.com/RChefo/Chefo/issues)
 
 ![Chefo Ember welcome screen and workspace actions](docs/welcome.png)
 
-## Code assistance in the 1.3 development line
+## Desktop tools in 1.4
+
+Use Project Manager to organize workspaces, inspect commits with Git Graph and preview HTML in the editor. Error Lens shows diagnostics beside code, Code Spell Checker checks words, and Local History keeps save-time snapshots. The startup illustration shows Ember at the desk on a transparent background.
+
+Transfer selected settings and shortcuts from VS Code or another Chefo installation. Scheduled updates, shared profile transfer, WakaTime and Discord start off. See [settings, privacy and extension choices](docs/productivity.md) and the [release changes](docs/changelog-1.4.md).
+
+## Code assistance
 
 Chefo includes Prettier, ESLint, Python analysis with BasedPyright and Ruff, Go with gopls, C-family tooling with clangd and additional language services in the Windows package. The editor selects a default formatter for each supported language and honors project rules. Search Settings for **Format On**, **Default Formatter**, or **Chefo Language Tools**.
 
 See the [editor and language service guide](docs/language-tools.md) and the [installed Windows results by language](docs/language-compatibility.md) before choosing a toolchain. The latest public release may predate this build.
+
+## Install on macOS
+
+Select the arm64 disk image for Apple Silicon or x64 for Intel. Open the disk image, drag Chefo into Applications and launch from there. The builds have an ad hoc signature only. They lack Developer ID signing and Apple notarization. Gatekeeper can prevent launch. Check the release notes before installing. Updates on macOS currently require replacing the application from a new disk image.
 
 ## Install on Windows
 
@@ -53,7 +63,7 @@ Read the [privacy and setup guide](docs/discord.md) or browse the [Discord artwo
 
 ## Source and licensing
 
-The [build guide](docs/build.md) covers production packaging, the test suite and native build prerequisites. See the [design notes](docs/design.md) and [verification record](docs/verification.md) for the development of this release.
+The [build guide](docs/build.md) covers production packaging, the test suite and native build prerequisites. See the [design notes](docs/design.md) and [verification record](docs/verification-1.4.md) for the development of this release.
 
 Chefo uses the [MIT-licensed desktop assembly](https://github.com/eclipse-theia/theia-ide/tree/e85b3df9daabcbf9bd41430a46c81b4a7e629072) and all 73 of its direct Theia runtime packages. The [framework submodule](framework) pins the corresponding source. The product uses the published 1.78.0 packages from that project. Its build-time changes to upstream display text and theme picker handling are in [product-build.mjs](applications/electron/product-build.mjs).
 

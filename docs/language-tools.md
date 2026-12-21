@@ -53,8 +53,12 @@ The editor selects a single document formatter per language. ESLint formatting s
 
 The fallback diagnostics are debounced and limited to regular files or unsaved buffers of at most 8,000 lines and 350,000 characters. Generated minified JS, dependency and vendor directories are excluded. JS fixes are supplied by ESLint. The PHP and Pug formatters read Prettier and EditorConfig preferences in trusted workspaces. Existing PATH entries precede bundled binaries. The application never edits the user's system PATH.
 
+## Portable language tools
+
+The macOS builds carry the Go extension's matching vscgo executable because its upstream first-run installer would change the sealed app. The Windows client skips this helper. Both platforms use LuaLS's logpath and metapath options to keep generated metadata and logs in the active user profile. An explicit Lua.misc.parameters list in a project or user profile takes precedence over those defaults.
+
 ## Timing and package size
 
-The 1.3.0 x64 setup executable is 663,972,753 bytes. The SDKs and servers increase both download and installation size. Five paired fresh-profile launches on the test machine measured median welcome times of 4,681 ms for 1.1.1 and 5,338 ms for 1.3.0, a 657 ms increase. Median extension registration times were 4,712 and 5,365 ms. These are separate packaged application launches during an installation on the same computer. They do not isolate which component caused the change or establish typing latency. The older version predates Material Icon Theme and the added language services.
+The 1.4.0 Windows x64 installer is 726,446,460 bytes. See the [verification report](verification-1.4.md) for paired startup timings, memory samples and test scope. The separate macOS disk images ship architecture-specific toolchains. A Windows language result does not establish macOS behavior.
 
 [Tool versions and checksums](../configs/language-tools.json) · [Notices](../NOTICE.md) · [Windows test instructions](build.md)

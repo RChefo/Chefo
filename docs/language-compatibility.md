@@ -1,4 +1,4 @@
-# Chefo 1.3.0 · Windows x64 language compatibility
+# Chefo 1.4.0 · Windows x64 language compatibility
 
 This report covers 93 modes in the installed Windows application. Tests used synthetic projects, fresh profiles, and a restricted PATH with Windows system tools and the packaged services. Network access remained available on the test PC.
 
@@ -6,15 +6,15 @@ A check mark means the result was observed for the tested example. A dash means 
 
 Detect records automatic selection of the sample file. Otherwise the test selected the mode explicitly. Suggest requires an expected label in the live Monaco list. A snippet or word can match the same label. The pair columns test parentheses, braces, double quotes and single quotes on a blank line. Indent checks the new line after the supplied context.
 
-Syntax and Lint count diagnostics on separate malformed and semantic or lint samples. Common missing-schema and CUDA setup warnings are excluded. They do not establish the diagnostic category or prove every error is caught. Fix means a quick action was offered. A correction was applied only where the evidence records the changed buffer.
+Syntax and Lint count diagnostics on separate malformed and semantic or lint samples. Spelling diagnostics, common missing-schema errors and CUDA setup warnings are excluded. Fix excludes samples with a spelling diagnostic because the provider might only be offering dictionary suggestions. They do not establish the diagnostic category or prove every error is caught. Fix means a quick action was offered. A correction was applied only where the evidence records the changed buffer.
 
 Format counts a non-empty provider edit. Save checks a change on disk beyond trailing line breaks. Paste and Type measure actual edits after Monaco paste and final-character input. Provider triggers vary by language. The tests do not simulate every physical keyboard layout or use the system clipboard.
 
 JavaScript fixtures used a tsconfig with checkJs. Configuration checks, diagnostics, actions, edits and input samples are in the accompanying offline evidence. See the language service guide for runtime requirements.
 
-The two configuration profiles passed 18 of 18 checks. The six profiles emitted 11 renderer error events. Review the evidence before interpreting a missing result.
+The two configuration profiles passed 18 of 18 checks. The six profiles emitted 12 renderer error events. Review the evidence before interpreting a missing result.
 
-The language run logged cancellations during fast input and parser errors while the test intentionally edited an invalid go.mod. A second C-family run traced opaque Object events to cancellation tokens. The messages are retained in the evidence. A completed probe is not a claim of error-free operation.
+The fixtures deliberately edit invalid files, including go.mod. Rapid edits can also cancel outstanding requests. The JSON evidence retains renderer events, including opaque messages without enough detail to attribute them. A completed probe does not certify error-free operation.
 
 ## Installed results
 
@@ -71,7 +71,7 @@ juliamarkdown | ✓ | ✓ | – | – | – | – | – | – | – | – | – 
 latex | ✓ | – | ✓ | ✓ | – | – | – | – | – | – | – | – | – | – | Editor or grammar support only unless shown. No dedicated server verified.
 less | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | Bundled web tooling. Template-specific semantics vary.
 log | ✓ | – | – | – | – | – | – | – | – | – | – | – | – | – | Generic probe only. No language-specific conclusion.
-lua | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | Lua language server. Execution needs a Lua runtime.
+lua | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | Lua language server. Execution needs a Lua runtime.
 makefile | ✓ | – | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | Editor or grammar support only unless shown. No dedicated server verified.
 markdown | ✓ | ✓ | ✓ | ✓ | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | Built-in Markdown support, markdownlint and Prettier.
 markdown_latex_combined | – | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – | – | Selected manually from plaintext. Editor or grammar support only unless shown. No dedicated server verified.

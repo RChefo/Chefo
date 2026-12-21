@@ -99,7 +99,9 @@ async function run(restart) {
                 await page.mouse.move(300, 330);
                 await expect(card.locator('.chef-rpc-details')).toHaveText('In Chefo');
                 await toggle('hideWhenIdle').check();
-                await expect(card.locator('.chef-rpc-name')).toHaveText('Activity hidden while idle', { timeout: 80000 });
+                await expect.poll(() => JSON.parse(fs.readFileSync(settings))['discordRichPresence.hideWhenIdle']).toBe(true);
+                await page.mouse.move(320, 345);
+                await expect(card.locator('.chef-rpc-name')).toHaveText('Activity hidden while idle', { timeout: 125000 });
                 await page.mouse.move(300, 380);
                 await expect(card.locator('.chef-rpc-name')).toHaveText('Visual Studio Code');
                 await toggle('hideWhenIdle').uncheck();
@@ -122,8 +124,10 @@ async function run(restart) {
         await toggle('showFile').uncheck();
         await expect(card.locator('.chef-rpc-details')).toHaveText('Editing - Line 42');
         await toggle('showFile').check();
+        await expect.poll(() => JSON.parse(fs.readFileSync(settings))['discordRichPresence.showFile']).toBe(true);
         await toggle('showLine').uncheck();
         await expect(card.locator('.chef-rpc-details')).toHaveText('Editing demo.js');
+        await expect.poll(() => Boolean(JSON.parse(fs.readFileSync(settings))['discordRichPresence.showLine'])).toBe(false);
         await toggle('showLine').check();
         await expect(card.locator('.chef-rpc-details')).toHaveText('Editing demo.js - Line 42');
         await expect(card.locator('.chef-rpc-badge')).toHaveAttribute('data-key', 'lang_javascript');

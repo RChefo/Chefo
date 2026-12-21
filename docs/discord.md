@@ -6,7 +6,7 @@ Open **Welcome → Open Settings → User → Discord Rich Presence**. You can a
 
 ## Decide what to share
 
-- **Enabled** connects to the signed-in Windows Discord desktop client. With no other options selected the activity includes the Visual Studio Code title, Chefo text, generic file icon and mascot. Your Discord privacy settings and audience determine who can see it.
+- **Enabled** connects to the signed-in Discord desktop client. Windows uses named pipes and macOS uses the local Discord IPC socket. Live macOS account behavior still needs verification. With no other options selected the activity includes the Visual Studio Code title, Chefo text, generic file icon and mascot. Your Discord privacy settings and audience determine who can see it.
 - **Show Project** includes the containing workspace folder name. **Show File** includes the active editor's file name with its extension. Neither includes the full path. Names can still reveal sensitive information.
 - **Show Line** adds the primary cursor’s one-based line number. It is independent of **Show File**. Neither columns nor selected text are shared. It turns off automatically for non-editor views.
 - **Show Language** uses the active language's icon as the large image. No language name is added to either text line or the image tooltip. The small overlay is the transparent Ember mascot. Without a shared language, the large image represents a shared activity, file or workspace. A language added by another extension can use the generic Code symbol.

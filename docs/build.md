@@ -1,6 +1,8 @@
-# Build Chefo on Windows x64
+# Building the Chefo desktop apps
 
-For normal use, download the [Windows installer](https://github.com/RChefo/Chefo/releases/latest). The steps here are for developers.
+## Windows x64
+
+For normal use, download the [desktop installer](https://github.com/RChefo/Chefo/releases). The steps here are for developers.
 
 ## Requirements
 
@@ -54,3 +56,24 @@ Publish the installer, its matching block map, `latest.yml`, SHA-256 checksums a
 The x64 Windows build runs `yarn fetch:languages` before the frontend is compiled. This step downloads the exact [language tool pins](../configs/language-tools.json) into the ignored vendor directory and checks every archive. It uses the pinned Go SDK to build gopls v0.25.0 with Go checksum verification, installs the adapter's lockfile with npm lifecycle scripts disabled, and assembles third-party notices. This is a build-host operation. A release build needs internet access on a fresh build host, Node 24, npm, Windows tar, and sufficient disk space for the expanded SDK and VSIX archives. Use a clean checkout or an empty vendor staging directory when changing the tool list.
 
 After packaging, run `yarn test`. With the guarded installation test complete, set `CHEFO_EXE` to the installed executable and run `yarn test:languages`. This opens four isolated language profiles and two configuration profiles, exercises the real editor through its own input and suggestion controllers and queries the plugin API. The synthetic probe is injected only by the test command. It is excluded from the shipped plugins. Results are in `artifacts/installed.json`. Generate the compatibility matrix with `node tests/language-report.cjs`. Run `node tests/installed-integrity.cjs` to compare all payload files using SHA-256. Review negative cases, stale diagnostics, errors and differences in runtime discovery before release.
+
+## macOS on Apple Silicon and Intel
+
+Use a clean checkout per architecture with the matching Node 24, Yarn 1.22.22 and Xcode toolchain. Run these commands on the target Mac, or dispatch [Native macOS](../.github/workflows/mac.yml) with compile_only turned off.
+
+```sh
+yarn install --frozen-lockfile
+node scripts/mac-plugins.mjs
+yarn build
+node scripts/package-mac.mjs
+export EXPECT_ARCH="$(node -p 'process.arch')"
+bash tests/mac-installed.sh
+```
+
+The package script builds an icon set, packs Chefo.app, checks the local ad hoc signature and architecture, and generates a DMG. No signing account is used. The test verifies and mounts the image, copies the application to a temporary Applications folder and checks the copy. This does not simulate Gatekeeper quarantine on a downloaded image. Use disposable test machines. The production team needs its own Apple Developer ID signing and notarization process before enabling unattended Mac updates.
+
+To rerun the tests against exactly the same disk image, dispatch [Verify existing Chefo disk images](../.github/workflows/verify-mac.yml) with the main-branch Native macOS run ID and the matching CPU. The test prints a SHA-256 digest and verifies the copied app's signature again after the language tools have run.
+
+## Additional installed checks
+
+On Windows, set CHEFO_EXE to the installed Chefo.exe and run `yarn test:productivity`, `node tests/installed-integrity.cjs`, `node tests/languages-desktop.cjs --migration`, `node tests/languages-desktop.cjs --switches` and `yarn test:languages`. Run from the checked-out Git repository. The migration fixture supplies a synthetic folder selection to Electron and refuses to run if the test home is not isolated. The desktop fixtures use isolated profiles, temporary workspaces and local test content. The productivity test opens a loopback preview server and reads a shallow copy of the current commit. No WakaTime or Discord account is needed for these tests. The integrity test also needs the unpacked Windows packaging output. The Windows tests and their expected paths should be run on Windows.
