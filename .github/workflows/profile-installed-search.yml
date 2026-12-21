@@ -1,0 +1,60 @@
+name: Profile installed search
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Tag build ID containing a tested Intel image
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  intel:
+    runs-on: macos-15-intel
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 20
+    env:
+      BUILD: ${{ inputs.build }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$BUILD" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD" > source.json
+          source=$(jq -er --arg repo "$GITHUB_REPOSITORY" 'select(.head_repository.full_name == $repo and .event=="push" and .path==".github/workflows/release-build.yml") | .head_sha' source.json)
+          tag=$(jq -er .head_branch source.json)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]]
+          test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$source"
+          git merge-base --is-ancestor "$source" HEAD
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build }}
+          name: chefo-macos-15-intel
+          path: image
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          npm install --ignore-scripts --prefix "$RUNNER_TEMP/qa" @playwright/test@1.66.1
+          export NODE_PATH="$RUNNER_TEMP/qa/node_modules"
+          mkdir "$RUNNER_TEMP/volume" "$RUNNER_TEMP/Applications"
+          hdiutil verify image/*.dmg
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/volume" image/*.dmg
+          app="$RUNNER_TEMP/Applications/Chefo.app"
+          ditto "$RUNNER_TEMP/volume/Chefo.app" "$app"
+          hdiutil detach "$RUNNER_TEMP/volume"
+          codesign --verify --deep --strict "$app"
+          export CHEFO_EXE="$app/Contents/MacOS/Chefo"
+          lipo "$CHEFO_EXE" -verify_arch x86_64
+          node tests/search-workspace.cjs --stress
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: intel-desktop-search
+          path: artifacts/quick-open-stress-darwin-x64.json
+          if-no-files-found: error
