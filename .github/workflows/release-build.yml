@@ -1,12 +1,19 @@
 name: Chefo release builds
-run-name: Chefo ${{ github.ref_name }}
+run-name: Chefo ${{ inputs.tag || github.ref_name }}
 on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Rebuild an existing protected v tag from main
+        required: true
+        type: string
   push:
     tags: ['v*']
 permissions:
   contents: read
 jobs:
   build:
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
     strategy:
       fail-fast: false
       matrix:
@@ -20,6 +27,7 @@ jobs:
       run:
         shell: bash
     env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
       EXPECT_ARCH: ${{ matrix.arch }}
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       NODE_OPTIONS: --max-old-space-size=8192
@@ -29,6 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
           submodules: true
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -36,7 +45,7 @@ jobs:
           node-version: '24'
       - name: Validate version and provision native build tools
         run: |
-          node scripts/release-version.cjs "$GITHUB_REF_NAME"
+          node scripts/release-version.cjs "$RELEASE_TAG"
           node -e "if(process.arch!==process.env.EXPECT_ARCH) process.exit(1)"
           npm install -g yarn@1.22.22 --force
           rustup toolchain install 1.94.1 --profile minimal --target wasm32-unknown-unknown
@@ -58,8 +67,11 @@ jobs:
           yarn test:search
           yarn bench:search
       - if: runner.os == 'Windows'
-        shell: pwsh
-        run: yarn prepare:desktop
+        shell: powershell
+        run: |
+          $env:PSModulePath = "$PSHOME\Modules;$env:ProgramFiles\WindowsPowerShell\Modules"
+          Get-Command Get-FileHash -ErrorAction Stop
+          yarn prepare:desktop
       - if: runner.os == 'macOS'
         run: node scripts/mac-plugins.mjs
       - name: Build native desktop with platform archive tools
