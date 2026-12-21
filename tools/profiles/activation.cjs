@@ -13,6 +13,16 @@ async function start(context) {
     if (!allowed() || upstream) { return; }
     upstream = require(options.main);
     const scoped = Object.create(context,{subscriptions:{ value:owned }});
+    // Keep Chefo's welcome page in front. The upstream What's New command remains available.
+    if (options.feature === 'projects') {
+        const state = context.globalState;
+        Object.defineProperty(scoped, 'globalState', {value: {
+            get: (key, fallback) => key === 'project-manager.version' ? require('./package.json').version : state.get(key, fallback),
+            keys: () => state.keys(),
+            setKeysForSync: keys => state.setKeysForSync(keys),
+            update: (key, value) => state.update(key, value)
+        }});
+    }
     return upstream.activate(scoped);
 }
 async function stop() {

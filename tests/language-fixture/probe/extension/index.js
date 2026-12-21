@@ -19,6 +19,7 @@ async function probe({ op, file, id, code, apply }) {
             } catch (e) { result[name] = String(e); }
         }
         result.trackingLoaded = Object.keys(require.cache).some(key => /vscode-wakatime[\\/]extension[\\/]dist/i.test(key));
+        result.profileMatches = process.env.CHEFO_PROFILE_DIR === path.join(process.env.CHEFO_FIXTURE,'config');
         result.user = v.workspace.getConfiguration('chefo').inspect('sync.enabled');
         return result;
     }

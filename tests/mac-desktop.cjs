@@ -24,5 +24,10 @@ fs.writeFileSync(path.join(config,'settings.json'),JSON.stringify({'updates.chec
         await page.locator('.quick-input-widget, .quick-input-widget input').first().waitFor({timeout:10000});
         await page.keyboard.press('Escape');
         console.log('PASS native menu, architecture, startup and Command-Shift-P');
+    } catch(e) {
+        for (const [index,w] of app.windows().entries()) {
+            await w.screenshot({path:'artifacts/mac-failure-'+index+'.png'}).catch(()=>{});
+        }
+        throw e;
     } finally { await app.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1});

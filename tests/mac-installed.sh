@@ -24,4 +24,5 @@ file "$CHEFO_EXE"
 "$resources/native/rustfmt/bin/rustfmt" --version
 "$resources/native/clangd_23.1.0/bin/clangd" --version
 node tests/mac-desktop.cjs
+CHEFO_REPORT=mac-productivity node tests/languages-desktop.cjs --features
 CHEFO_REPORT=mac-languages node tests/languages-desktop.cjs javascript typescript python go rust c html json css

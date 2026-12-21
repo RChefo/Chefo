@@ -24,7 +24,7 @@ for (const size of [16,32,128,256,512]) {
 run('iconutil','-c','icns',set);
 config.mac = {
     identity:null,icon:'resources/Chefo.icns',category:'public.app-category.developer-tools',
-    target:['dmg','zip'],artifactName:prefix+'.${ext}',hardenedRuntime:false,
+    target:['dmg'],artifactName:prefix+'.${ext}',hardenedRuntime:false,
     publish:{provider:'github',owner:'RChefo',repo:'Chefo'}
 };
 config.dmg = {title:'Chefo', contents:[{x:139,y:151,type:'file'},{x:405,y:151,type:'link',path:'/Applications'}]};
@@ -44,8 +44,9 @@ for(const f of fs.readdirSync(resources,{recursive:true})) {
 }
 run('codesign','--force','--deep','--sign','-',app);
 run('codesign','--verify','--deep','--strict',app);
-run('lipo','-verify_arch',process.arch==='arm64'?'arm64':'x86_64',executable);
-build('dmg','zip','--prepackaged',app);
+run('lipo',executable,'-verify_arch',process.arch==='arm64'?'arm64':'x86_64');
+build('dmg','--prepackaged',app);
+run('shasum','-a','256',...fs.readdirSync('dist').filter(f=>f.endsWith('.dmg')).map(f=>'dist/'+f));
 for (const name of fs.readdirSync('dist').filter(x=>x.endsWith('-mac.yml'))) {
     fs.renameSync('dist/'+name,'dist/'+name.replace('-mac.yml','-mac-'+process.arch+'.yml'));
 }

@@ -52,7 +52,6 @@ jobs:
           compression-level: 0
           path: |
             applications/electron/dist/*.dmg
-            applications/electron/dist/*.zip
             applications/electron/dist/*mac*.yml
             applications/electron/dist/*.blockmap
             artifacts/mac-*

@@ -18,6 +18,8 @@ module.exports=async ({page,dir,config,root,probe,sleep,edit,report,persist,arti
         await shots(k);
     };
     execFileSync('git',['init','-b','main',root]);
+    execFileSync('git',['-C',root,'fetch','--depth=1',require('node:url').pathToFileURL(process.cwd()).href,'HEAD'],{stdio:'pipe'});
+    execFileSync('git',['-C',root,'update-ref','refs/heads/main','FETCH_HEAD']);
     put('index.html','<h1>Chefo preview</h1>');
     put('recipe.ts','const value = 2;\n');
     await probe('open',{file:'recipe.ts',id:'typescript'});
@@ -36,21 +38,58 @@ module.exports=async ({page,dir,config,root,probe,sleep,edit,report,persist,arti
     await page.getByText('Publish',{exact:true}).last().click({timeout:1800}).catch(()=>page.keyboard.press('Escape'));
     await publishing;
     record('published',fs.existsSync(path.join(dir,'shared/chefo-profile.json')));
+    const shared=path.join(dir,'shared/chefo-profile.json');
+    if(report.published){
+        record('exported',JSON.parse(fs.readFileSync(shared)).settings['editor.fontSize']===17);
+        if(report.features.profileMatches && report.exported){
+            await settings({'editor.fontSize':14});
+            const applying=command('chefo.sync.apply');
+            await inspect('review');
+            if ((await page.locator('.quick-input-widget').innerText()).includes('0 Selected')) { await page.locator('.quick-input-widget .monaco-checkbox').first().click({timeout:2000}); }
+            await page.locator('.quick-input-widget').getByText('OK',{exact:true}).click({timeout:2000});
+            await inspect('choice');
+            await page.getByText('Use selected values',{exact:true}).last().click({timeout:1800}).catch(()=>page.keyboard.press('Escape'));
+            await applying;
+            record('restored',require('jsonc-parser').parse(fs.readFileSync(path.join(config,'settings.json'),'utf8'))['editor.fontSize']===17);
+        }
+    }
     const project=command('projectManager.saveProject');
     await inspect('project');
     await page.keyboard.press('Enter');
     await sleep(750);
     await page.keyboard.press('Escape');
     await project;
+    const projectFiles=fs.readdirSync(config,{recursive:true}).filter(x=>path.basename(x)==='projects.json');
+    record('savedProject',projectFiles.some(f=>fs.readFileSync(path.join(config,f),'utf8').includes('Sample')));
     const graph=command('git-graph.view');
     await inspect('graph');
     await graph;
+    record('graphText',await Promise.all(page.frames().slice(1).map(f=>f.locator('body').innerText({timeout:1200}).then(s=>s.slice(-210)).catch(()=>''))));
     await probe('open',{file:'index.html',id:'html'});
     const preview=command('livePreview.start.internalPreview.atFile','index.html');
     await sleep(1800);
     await inspect('preview');
     await preview;
     record('urls',page.frames().map(f=>f.url().slice(0,100)));
+    const content=async term=>{
+        for(let i=0;i<30;i++){
+            const frame=page.frames().find(f=>/^http:\/\/(localhost|127\.0\.0\.1):\d+\/index.html/.test(f.url()));
+            if(frame && (await frame.locator('h1').textContent({timeout:250}).catch(()=>''))===term) return true;
+            await sleep(250);
+        }
+        return false;
+    };
+    record('rendered',await content('Chefo preview'));
+    put('index.html','<h1>Updated page</h1>');
+    record('refreshed',await content('Updated page'));
     await command('livePreview.end');
+    const assert=require('node:assert/strict');
+    for (const [key,value] of Object.entries(report.features)) {
+        if(key!=='user') assert.equal(value,key!=='trackingLoaded',key);
+    }
+    for (const key of ['published','exported','restored','savedProject','rendered','refreshed']) assert.equal(report[key],true,key);
+    assert.ok(report.history>0);
+    assert.ok(report.graphText.some(text=>text.includes('main')));
+    assert.ok(report.diagnostics.some(([s])=>s==='cSpell') && report.diagnostics.some(([s])=>s==='ts'));
     persist();
 };

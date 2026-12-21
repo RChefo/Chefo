@@ -31,7 +31,7 @@ async function run(command) {
     const opts=Object.fromEntries(['settings','themes','shortcuts','extensions'].map(k=>[k,migration||pref('sync.'+k,true)]));
     if(command==='chefo.sync.publish') {
         const entries=v.extensions.all.filter(e=>!e.packageJSON.isBuiltin && e.extensionPath &&
-            path.relative(home,e.extensionPath).split(path.sep)[0]==='plugins');
+            ['deployedPlugins','extensions','plugins'].includes(path.relative(home,e.extensionPath).split(path.sep)[0]));
         const p=transfer.profile({settings:(await transfer.read(path.join(home,'settings.json'),{})).value,
             shortcuts:(await transfer.read(path.join(home,'keymaps.json'),[])).value,extensions:entries.map(e=>e.id)},opts);
         const previous=await transfer.read(file(folder),{});
