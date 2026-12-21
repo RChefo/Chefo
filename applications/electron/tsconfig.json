@@ -14,6 +14,9 @@
       },
       {
         "path": "../../theia-extensions/updater"
+      },
+      {
+        "path": "../../theia-extensions/discord"
       }
     ]
 }

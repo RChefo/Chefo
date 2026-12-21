@@ -4,13 +4,13 @@
 
 Chefo is an independent desktop IDE for Windows built on [Eclipse Theia](https://github.com/eclipse-theia/theia/tree/v1.78.0). Open a repository, follow a symbol through your code, run a task and pause in the debugger without leaving the editor.
 
-**[Download Chefo for Windows x64](https://github.com/RChefo/Chefo/releases/latest/download/Chefo-Setup-1.0.0-x64.exe)** · [Release notes and checksums](https://github.com/RChefo/Chefo/releases/latest) · [Report an issue](https://github.com/RChefo/Chefo/issues)
+**[Download Chefo for Windows x64](https://github.com/RChefo/Chefo/releases/download/v1.1.0/Chefo-Setup-1.1.0-x64.exe)** · [Release notes and checksums](https://github.com/RChefo/Chefo/releases/latest) · [Report an issue](https://github.com/RChefo/Chefo/issues)
 
 ![Chefo Ember welcome screen and workspace actions](docs/welcome.png)
 
 ## Install on Windows
 
-1. Download the setup executable from the release page. Version 1.0.0 is unsigned. Windows may show an unknown publisher warning. Check the published SHA-256 digest before running the file.
+1. Download the setup executable from the release page. Version 1.1.0 is unsigned. Windows may show an unknown publisher warning. Check the published SHA-256 digest before running the file.
 2. Run the installer, select the installation folder and finish setup. Launch **Chefo** from the Start menu or desktop.
 3. To remove Chefo, open **Settings → Apps → Installed apps**, find **Chefo** and select **Uninstall**. User settings and project files are kept separately.
 
@@ -34,6 +34,12 @@ The installer includes the Electron runtime, the editor backend, built-in extens
 ![Chefo debugging a small JavaScript program](docs/debug.png)
 
 Chefo keeps its application data separate from Theia IDE. The default user configuration folder is `%USERPROFILE%\.chefo`. Existing Theia and VS Code workspace metadata, extension IDs, command IDs and inter-process interfaces retain their upstream names for compatibility.
+
+## Discord Rich Presence
+
+The built-in integration is **off by default**. Each shareable field also starts off. Open **Settings → User → Discord Rich Presence** to choose your project, file, language, timer and activity options independently. Preview your choices locally without running Discord. When you enable sharing, Chefo connects to the Discord desktop client on Windows. The fallback Discord application is named **Visual Studio Code**. Chefo supplies its own activity artwork.
+
+Read the [privacy and setup guide](docs/discord.md) or browse the [Discord artwork and key manifest](discord-assets/manifest.json).
 
 ## Source and licensing
 

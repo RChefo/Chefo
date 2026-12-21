@@ -17,7 +17,10 @@ yarn build
 yarn dist
 yarn test
 yarn test:desktop
+yarn test:discord
 ```
+
+`yarn test` checks the transport against simulated Discord pipes and compares the asset manifest to the installed language contributions. `yarn test:discord` runs the offline profile and restart test in the packaged IDE. See [Discord Rich Presence](discord.md) for the separate, opt-in desktop client check.
 
 The production command bundles frontend, backend and Electron main with esbuild and creates `licenses/THIRD-PARTY.txt`. Packaging includes those notices, Electron and Chromium licenses, the framework license texts, native modules and the Windows Git distribution. The tests compare the plugins against [the shipped versions](../configs/extensions.json). The NSIS installer, block map and updater manifest are under `applications/electron/dist`. Packaging does not publish anything.
 

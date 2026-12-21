@@ -1,3 +1,16 @@
+# Chefo 1.1.0 Windows verification
+
+Tested on 21 December 2026 on Windows 11 x64. The three production bundles built successfully. All 15 product, packaging, privacy and protocol tests passed.
+
+- The unsigned NSIS installer installed the standalone application per user. The shortcut targets and uninstallation entry matched the installed version. The test uninstaller removed the executable, both shortcuts and the Windows registration.
+- The installed desktop suite passed welcome, themes, narrow layout, settings, AI configuration, extension discovery, workspace trust, Git, search, file editing and saving, terminal and Node debugging checks.
+- The Discord tests checked all 128 field combinations in three activity modes. Simulated pipes exercised reconnects, delayed replies, cancellation, idle clearing, fragmented frames, invalid input and privacy changes.
+- The isolated desktop profile showed the preview with sharing off. It ignored a workspace-level option. Restarting preserved the user choices. The Windows Discord desktop client acknowledged a synthetic activity, a change hiding the filename and an explicit clear. A duplicate editor selection did not produce a second acknowledgement. The final test changes a visible field to verify a distinct update.
+- All 92 public PNGs matched the exported bytes. The manifest test covered every language ID contributed by the bundled plugins. No check was made from a second Discord account, so external profile rendering and audience visibility remain unverified.
+- Five alternating fresh launches per application with the same Electron and extension set gave median welcome times of 4,039 ms for Chefo and 4,088 ms for Theia IDE. Chefo ranged from 3,995 to 5,939 ms. Sharing was off. This small sample does not rule out performance differences on other systems or in long sessions.
+
+The earlier [coverage limits](#coverage-limits) still apply. See the [build guide](build.md) and [Discord guide](discord.md) to reproduce the checks.
+
 # Chefo 1.0.0 Windows verification
 
 Tested on 21 December 2026 on one x64 Windows 11 machine, build 26200, with Electron 45.4.1, Node.js 24.19.0 for development and Eclipse Theia 1.78.0. The production build completed all three esbuild targets. The standalone NSIS installer is unsigned.

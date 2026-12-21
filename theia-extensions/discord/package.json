@@ -1,0 +1,31 @@
+{
+  "private": true,
+  "name": "chefo-discord-ext",
+  "version": "1.1.0",
+  "description": "Opt-in Discord Rich Presence for Chefo",
+  "license": "MIT",
+  "author": "RChefo",
+  "type": "module",
+  "dependencies": {
+    "@theia/core": "1.78.0",
+    "@theia/editor": "1.78.0",
+    "@theia/debug": "1.78.0",
+    "@theia/preferences": "1.78.0",
+    "@theia/workspace": "1.78.0"
+  },
+  "theiaExtensions": [
+    {
+      "frontendElectron": "lib/browser/frontend",
+      "electronMain": "lib/electron-main/main"
+    }
+  ],
+  "exports": {
+    "./package.json": "./package.json",
+    "./lib/*.js": "./lib/*.js",
+    "./lib/*": "./lib/*.js",
+    "./*": "./*"
+  },
+  "scripts": {
+    "build": "tsc -b"
+  }
+}

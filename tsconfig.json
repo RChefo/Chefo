@@ -17,6 +17,9 @@
     },
     {
       "path": "applications/electron"
+    },
+    {
+      "path": "theia-extensions/discord"
     }
   ]
 }
