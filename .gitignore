@@ -15,6 +15,7 @@ license-check-summary.txt*
 /vendor/
 /test-results/
 /artifacts/
+/rust/*/target/
 
 licenses/THIRD-PARTY.txt
 applications/electron/dist-verified/

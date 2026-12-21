@@ -1,7 +1,8 @@
 # Use on an empty per-user install profile. Refuse to overwrite an existing install.
-param([ValidateSet('Install', 'Uninstall')][string]$Action = 'Install')
+param([ValidateSet('Install', 'Uninstall')][string]$Action = 'Install', [switch]$SearchCandidate)
 $ErrorActionPreference = 'Stop'
 $dist = Join-Path $PSScriptRoot '..\applications\electron\dist'
+if ($SearchCandidate) { $dist = Join-Path $dist 'rust' }
 $target = Join-Path $env:LOCALAPPDATA 'Programs\Chefo'
 $exe = Join-Path $target 'Chefo.exe'
 $links = @([Environment]::GetFolderPath('DesktopDirectory'), [Environment]::GetFolderPath('Programs')) |

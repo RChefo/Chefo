@@ -25,6 +25,9 @@ jobs:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -32,6 +35,8 @@ jobs:
         run: |
           node -e "if(process.arch!==process.env.EXPECT_ARCH) process.exit(1)"
           npm install -g yarn@1.22.22 --force
+          rustup toolchain install 1.94.1 --profile minimal --target wasm32-unknown-unknown
+          echo "RUSTUP_TOOLCHAIN=1.94.1" >> "$GITHUB_ENV"
       - uses: actions/cache@v4
         with:
           path: |
@@ -39,6 +44,8 @@ jobs:
             ~/Library/Caches/electron
           key: chefo-${{ matrix.arch }}-${{ hashFiles('yarn.lock') }}
       - run: yarn install --frozen-lockfile --network-timeout 180000
+      - run: yarn test:search
+      - run: yarn bench:search
       - run: node scripts/mac-plugins.mjs
       - run: yarn build
       - if: ${{ !inputs.compile_only }}
@@ -55,3 +62,5 @@ jobs:
             applications/electron/dist/*mac*.yml
             applications/electron/dist/*.blockmap
             artifacts/mac-*
+            artifacts/search-*.json
+            artifacts/search-failed.png

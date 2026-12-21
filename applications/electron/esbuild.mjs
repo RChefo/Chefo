@@ -8,6 +8,9 @@ import { electronOptions } from './gen-esbuild.electron.mjs';
 import esbuild from 'esbuild';
 
 import { productCopy, notices } from './product-build.mjs';
+import { quickOpen } from './search-build.mjs';
+
+nodeOptions.plugins.unshift(quickOpen);
 
 for (const options of [browserOptions, nodeOptions, electronOptions]) {
     options.plugins.unshift(productCopy);

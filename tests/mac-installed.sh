@@ -30,6 +30,7 @@ stamp="$base/pre-launch"
 touch "$stamp"
 find "$app" -type f -print | LC_ALL=C sort > "$base/pre-launch-files"
 node tests/mac-desktop.cjs || status=1
+CHEFO_LAUNCH_ROUNDS=3 node tests/search-desktop.cjs || status=1
 CHEFO_REPORT=mac-productivity node tests/languages-desktop.cjs --features || status=1
 CHEFO_REPORT=mac-languages node tests/languages-desktop.cjs javascript typescript python go rust c html json css lua || status=1
 find "$app" -type f -print | LC_ALL=C sort > "$base/post-launch-files"
