@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { channel } from 'node:diagnostics_channel';
 import { createConnection, Socket } from 'node:net';
 import { applicationId, Presence, Status } from '../common/activity.js';
@@ -41,7 +43,9 @@ export class DiscordRpc {
 
     constructor(
         private readonly notify: (status: Status) => void,
-        private readonly connect = (index: number) => createConnection('\\\\.\\pipe\\discord-ipc-' + index)
+        private readonly connect = (index: number) => createConnection(process.platform === 'darwin'
+            ? join(process.env.XDG_RUNTIME_DIR || tmpdir(), 'discord-ipc-' + index)
+            : '\\\\.\\pipe\\discord-ipc-' + index)
     ) {}
 
     get status(): Status { return this.state; }

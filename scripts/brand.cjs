@@ -12,16 +12,21 @@ const frame = (w, h, art) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w
 </svg>`;
 const label = (x, y, size) => `<text x="${x}" y="${y}" text-anchor="middle" fill="#fff4de" font-family="Segoe UI" font-weight="700" font-size="${size}" letter-spacing="-1">Chefo</text>`;
 const place = (x, y, scale, art) => `<g transform="translate(${x} ${y}) scale(${scale})">${art}</g>`;
-const splash = frame(446, 276, place(43, 3, 1, studio) + label(223, 242, 40));
+// Preserve the vector master and the desk line. Only the welcome view uses the ornaments.
+const splash = studio.replace(/<pattern .*?<\/pattern>/, '')
+    .replace(/<circle .*?fill="url\(#dots\)"\/>/, '')
+    .replace(/M71 184[^"]+/, '')
+    .replace(/<path (?:fill="#ff965f"|stroke="#ffac76")[^>]+\/>/g, '')
+    .replace(/<path fill="#ffb66a"[^>]+\/>/, '').replace(/^[ \t]+$/gm, '');
 fs.writeFileSync(resources + 'splash.svg', splash);
 fs.writeFileSync(resources + 'preload.html', `<style>
-body .theia-preload { position:absolute; inset:0; display:grid; place-items:center; background:#18191e }
+body .theia-preload { position:absolute; inset:0; display:grid; place-items:center; background:transparent }
 body .theia-preload::after { content:none }
 @media (prefers-reduced-motion:no-preference) {
   .theia-preload svg { animation:pulse 1.5s cubic-bezier(.4,0,.6,1) alternate infinite }
 }
 @keyframes pulse { to { opacity:.6 } }
-</style><div role="status" aria-label="Starting Chefo">${logo}</div>`);
+</style><div role="status" aria-label="Starting Chefo">${splash}</div>`);
 
 // Windows ICO with PNG frames at the common desktop scaling factors.
 const sizes = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256];

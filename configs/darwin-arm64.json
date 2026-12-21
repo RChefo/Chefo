@@ -1,0 +1,46 @@
+{
+  "shfmt": {
+    "url": "https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_darwin_arm64",
+    "sha256": "f47c095e05b61181986ae2043ff5025b6b7232ac194a75f519ab3f8e364653a9"
+  },
+  "rust-lang.rust-analyzer": {
+    "url": "https://github.com/rust-lang/rust-analyzer/releases/download/2025-12-22/rust-analyzer-darwin-arm64.vsix",
+    "sha256": "b8f6363afbe084a630a8710b818820256182985a6ca0daf8b5063e62543918b5"
+  },
+  "clangd": {
+    "url": "https://github.com/clangd/clangd/releases/download/23.1.0/clangd-mac-23.1.0.zip",
+    "sha256": "1082e6638223b785ca2daf0939f13afcd0bb95c84ee9a4bbaff4745365159253"
+  },
+  "go-sdk": {
+    "url": "https://go.dev/dl/go1.27.5.darwin-arm64.tar.gz",
+    "sha256": "fc3e42ad253316ca380b8c79650e5949a2070035240bcba14020400eef19d2b0"
+  },
+  "rustfmt": {
+    "url": "https://static.rust-lang.org/dist/2026-11-27/rustfmt-1.100.1-aarch64-apple-darwin.tar.xz",
+    "sha256": "714c9d5f41eaaaf4b436b0880eec137a19daf98966514eeba435fdb040ea18e1"
+  },
+  "rustc": {
+    "url": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-aarch64-apple-darwin.tar.xz",
+    "sha256": "48a4996564c1abca4cc127fb6c4a074fa3f30a5a4e28541352410507dd994201"
+  },
+  "charliermarsh.ruff": {
+    "url": "https://open-vsx.org/api/charliermarsh/ruff/darwin-arm64/2026.102.0/file/charliermarsh.ruff-2026.102.0@darwin-arm64.vsix",
+    "sha256": "30ba351d2d23fea034cc6271da424b1760c070a917681090ad0c6d9f6732055d"
+  },
+  "redhat.java": {
+    "url": "https://open-vsx.org/api/redhat/java/darwin-arm64/1.60.2026121908/file/redhat.java-1.60.2026121908@darwin-arm64.vsix",
+    "sha256": "8eee2907d8f153bee5ef6f9c0d9091daac68ce472e75baa4913e2a6fbf7de890"
+  },
+  "sumneko.lua": {
+    "url": "https://open-vsx.org/api/sumneko/lua/darwin-arm64/3.19.4/file/sumneko.lua-3.19.4@darwin-arm64.vsix",
+    "sha256": "cca5ee682225dac434c9571c941abc1b9ec1172b3046e431558545fc642cc61c"
+  },
+  "redhat.vscode-xml": {
+    "url": "https://open-vsx.org/api/redhat/vscode-xml/darwin-arm64/0.31.0/file/redhat.vscode-xml-0.31.0@darwin-arm64.vsix",
+    "sha256": "c608649a3ad150cbce499ad025a7d3886e97b62f8502190602edda4a856d1713"
+  },
+  "git": {
+    "url": "https://github.com/desktop/dugite-native/releases/download/v2.56.1-1/dugite-native-v2.56.1-43cd244-macOS-arm64.tar.gz",
+    "sha256": "50d3cc0c2370304a137f52083912607b458fd05b2e1fed323379a8d264b5582a"
+  }
+}

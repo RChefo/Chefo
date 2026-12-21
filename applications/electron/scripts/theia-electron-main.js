@@ -47,11 +47,14 @@ process.env.CHEFO_MATERIAL_PROFILE = path.join(process.env.THEIA_CONFIG_DIR || p
     'builtin-themes', 'material-' + material.version);
 
 // Keep user toolchains first. Code services are shipped outside the read-only asar.
-if (process.platform === 'win32') {
+if (['win32','darwin'].includes(process.platform)) {
     const tools = isInsideAsar ? path.join(process.resourcesPath, 'app', 'language-tools')
         : path.resolve(__dirname, '../../../vendor/language-tools');
     const native = isInsideAsar ? path.join(process.resourcesPath, 'native')
         : path.resolve(__dirname, '../../../vendor/native');
+    if (process.platform === 'darwin' && isInsideAsar) {
+        process.env.PATH = [path.join(process.resourcesPath, 'git','bin'), process.env.PATH, '/opt/homebrew/bin', '/usr/local/bin'].join(':');
+    }
     if (fs.existsSync(tools)) {
         process.env.THEIA_DEFAULT_PLUGINS += ',local-dir:' + tools;
         process.env.PATH += path.delimiter + ['bin', 'go/bin', 'clangd_23.1.0/bin', 'rustfmt/bin']

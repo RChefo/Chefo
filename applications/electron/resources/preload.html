@@ -1,11 +1,23 @@
 <style>
-body .theia-preload { position:absolute; inset:0; display:grid; place-items:center; background:#18191e }
+body .theia-preload { position:absolute; inset:0; display:grid; place-items:center; background:transparent }
 body .theia-preload::after { content:none }
 @media (prefers-reduced-motion:no-preference) {
   .theia-preload svg { animation:pulse 1.5s cubic-bezier(.4,0,.6,1) alternate infinite }
 }
 @keyframes pulse { to { opacity:.6 } }
-</style><div role="status" aria-label="Starting Chefo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+</style><div role="status" aria-label="Starting Chefo"><svg xmlns="http://www.w3.org/2000/svg" width="360" height="200" viewBox="0 0 360 200">
+  <defs>
+
+    <linearGradient id="lid" x2=".2" y2="1"><stop stop-color="#51515e"/><stop offset="1" stop-color="#30303a"/></linearGradient>
+  </defs>
+
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#ed895c" stroke-width="2" d="M30 178H333"/>
+
+    <g stroke="#231e24" stroke-width="3">
+      <path fill="#fff1db" d="M155 177Q149 113 206 109Q268 102 269 177Z"/>
+      <path fill="#ed7044" d="M172 118l32 24 -11 15 -28 -32M225 110l-21 32 22 8 11 -33"/>
+      <g transform="translate(149 14) rotate(-8 64 64) scale(.91)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
   <defs>
     <linearGradient id="shell" x2="0.28" y2="1"><stop stop-color="#ffcc77"/><stop offset=".64" stop-color="#ff915c"/><stop offset="1" stop-color="#e65839"/></linearGradient>
     <linearGradient id="hat" x2="0.35" y2="1"><stop stop-color="#fffdf2"/><stop offset="1" stop-color="#ffe3bf"/></linearGradient>
@@ -17,5 +29,16 @@ body .theia-preload::after { content:none }
   </g>
   <path fill="none" stroke="#d29a71" stroke-linecap="round" stroke-width="4" d="M35 36Q35 43 39 46M93 36Q93 43 89 46M64 30V44"/>
   <path fill="none" stroke="#fff3dc" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" d="M45 76L57 86L45 96M70 95H85"/>
+</svg>
+</g>
+      <path fill="#ff905b" d="M223 174q-7 -16 14 -22q13 -11 24 3q12 21 -9 22Z"/>
+      <path fill="#fdf1de" d="M244 150q21 -7 26 10q8 21 -13 17q7 -20 -13 -27"/>
+      <path stroke="#ffcf9f" d="M73 170h166q-2 7 -10 7H90q-13 0 -17 -7Z" fill="#484853"/>
+      <path stroke="#ffc598" d="M93 169L74 115q-2 -8 7 -8h104q7 0 10 8l18 54Z" fill="url(#lid)"/>
+      <path stroke="#ff9466" stroke-width="4" d="M133 132l-6 6 9 6m10 -13 -3 14m9 -13 8 6 -5 6"/>
+
+
+    </g>
+  </g>
 </svg>
 </div>

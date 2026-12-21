@@ -1,0 +1,58 @@
+name: Native macOS
+on:
+  workflow_dispatch:
+    inputs:
+      compile_only:
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      NODE_OPTIONS: --max-old-space-size=8192
+      EXPECT_ARCH: ${{ matrix.arch }}
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check architecture and prepare Yarn
+        run: |
+          node -e "if(process.arch!==process.env.EXPECT_ARCH) process.exit(1)"
+          npm install -g yarn@1.22.22 --force
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/Yarn
+            ~/Library/Caches/electron
+          key: chefo-${{ matrix.arch }}-${{ hashFiles('yarn.lock') }}
+      - run: yarn install --frozen-lockfile --network-timeout 180000
+      - run: node scripts/mac-plugins.mjs
+      - run: yarn build
+      - if: ${{ !inputs.compile_only }}
+        run: node scripts/package-mac.mjs
+      - if: ${{ !inputs.compile_only }}
+        run: bash tests/mac-installed.sh
+      - uses: actions/upload-artifact@v4
+        if: always() && !inputs.compile_only
+        with:
+          name: Chefo-macOS-${{ matrix.arch }}
+          compression-level: 0
+          path: |
+            applications/electron/dist/*.dmg
+            applications/electron/dist/*.zip
+            applications/electron/dist/*mac*.yml
+            applications/electron/dist/*.blockmap
+            artifacts/mac-*
