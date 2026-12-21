@@ -119,11 +119,11 @@ jobs:
             $archive = Join-Path $dir.FullName $name
             curl.exe --retry 4 --max-time 120 -fLsS $pin.url -o $archive
             if ($LASTEXITCODE -or (Get-FileHash -LiteralPath $archive).Hash -ne $pin.sha256) { throw "Invalid $id archive" }
-            $tar = [IO.Path]::ChangeExtension($archive,$null)
+            $tar = $archive.Substring(0,$archive.Length-3)
             7z x -y -bso0 "-o$($dir.FullName)" $archive
             if ($LASTEXITCODE -or !(Test-Path -LiteralPath $tar)) { throw "Could not unpack $id XZ" }
             7z x -y -bso0 "-o$($dir.FullName)" $tar
-            if ($LASTEXITCODE -or !(Test-Path -LiteralPath (Join-Path ([IO.Path]::ChangeExtension($tar,$null)) 'LICENSE-MIT'))) { throw "Could not unpack $id TAR" }
+            if ($LASTEXITCODE -or !(Test-Path -LiteralPath (Join-Path ($tar.Substring(0,$tar.Length-4)) 'LICENSE-MIT'))) { throw "Could not unpack $id TAR" }
             Write-Output "Verified and unpacked $id"
           }
       - run: yarn install --frozen-lockfile --network-timeout 180000
