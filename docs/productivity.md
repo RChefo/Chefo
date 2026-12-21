@@ -1,12 +1,12 @@
-# Chefo 1.4 desktop tools
+# Chefo desktop tools
 
 Open Settings with Ctrl+, on Windows or Command+, on macOS. Search by the setting names below. The command palette opens with Ctrl+Shift+P or Command+Shift+P.
 
 ## Updates
 
-Use **Help → Check for Updates** for one request to GitHub. To schedule checks, enable `updates.checkForUpdates` in User settings. It starts off. The default interval is 60 minutes. Set `updates.checkInterval` between 1 and 10080 minutes and choose a stable or preview channel under `updates.channel`. With checks enabled, `updates.autoInstall` downloads scheduled Windows updates in the background and installs on exit. Turn it off for confirmation. A previously downloaded update may still install when you exit.
+Chefo 1.5 checks GitHub Releases after startup and then hourly. Disable `updates.checkForUpdates` for manual checks only. Use **Help → Check for Updates** at any time. Set `updates.checkInterval` to 15–10080 minutes. The stable channel skips all prereleases. Select **preview** in `updates.channel` to include them.
 
-On macOS the update prompt opens Releases so you can select the correct disk image. Unattended macOS installation needs Apple signing infrastructure. This build has only an ad hoc signature. See the [electron-updater requirements](https://www.electron.build/auto-update.html). Pre-release testing and stable distribution are separate.
+Review the version and signed change summary, then choose **Later** or **Update Now**. Later downloads nothing. Updates never install on exit and the old `updates.autoInstall` preference has no effect. Save dirty editors and close additional windows before approving. You can cancel during download. Chefo verifies the package and prepares recovery before requesting a normal restart. If macOS needs permission to replace the bundle, follow the directions shown with the verified disk image. See [release controls and limitations](releases.md).
 
 ## Transfer a profile
 

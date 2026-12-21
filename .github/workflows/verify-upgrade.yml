@@ -1,0 +1,78 @@
+name: Installed release upgrade
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: Installed version without v
+        required: true
+      to:
+        description: Expected newest version without v
+        required: true
+permissions:
+  contents: read
+jobs:
+  upgrade:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-2022, arch: x64}
+          - {os: macos-15, arch: arm64}
+          - {os: macos-15-intel, arch: x64}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    env:
+      FROM: ${{ inputs.from }}
+      TO: ${{ inputs.to }}
+      EXPECT_ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Authenticate baseline and expected release metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tests/upgrade-package.cjs
+      - name: Install test driver
+        shell: pwsh
+        run: |
+          npm install --ignore-scripts --prefix "$env:RUNNER_TEMP/qa" @playwright/test@1.66.1
+          "NODE_PATH=$env:RUNNER_TEMP/qa/node_modules" >> $env:GITHUB_ENV
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          node scripts/release-version.cjs "v$env:FROM"
+          if ($LASTEXITCODE) {exit 1}
+          ./tests/install.ps1 Install
+          "CHEFO_EXE=$env:LOCALAPPDATA\Programs\Chefo\Chefo.exe" >> $env:GITHUB_ENV
+      - if: runner.os == 'macOS'
+        run: |
+          mkdir -p "$HOME/Applications" "$RUNNER_TEMP/image"
+          app="$HOME/Applications/Chefo.app"
+          test ! -e "$app"
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/image" applications/electron/dist/*.dmg
+          ditto "$RUNNER_TEMP/image/Chefo.app" "$app"
+          hdiutil detach "$RUNNER_TEMP/image"
+          codesign --verify --deep --strict "$app"
+          echo "CHEFO_EXE=$app/Contents/MacOS/Chefo" >> "$GITHUB_ENV"
+      - name: Exercise the running desktop with no repository token
+        run: node tests/update-desktop.cjs
+      - if: runner.os == 'macOS'
+        run: |
+          codesign --verify --deep --strict "$HOME/Applications/Chefo.app"
+          if [[ "$EXPECT_ARCH" == x64 ]]; then lipo "$CHEFO_EXE" -verify_arch x86_64; else lipo "$CHEFO_EXE" -verify_arch arm64; fi
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -like 'Chefo*'
+          if ($entry.DisplayVersion -ne $env:TO) { throw 'Registry version mismatch' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: installed-upgrade-${{ matrix.os }}
+          path: artifacts/update-*
+          retention-days: 30

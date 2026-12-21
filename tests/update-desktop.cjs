@@ -1,0 +1,146 @@
+// SPDX-License-Identifier: MIT
+// Launch an installed application. Only CI can approve a real install.
+const {_electron,expect}=require('@playwright/test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {execFileSync}=require('node:child_process');
+const {CHEFO_EXE:exe,FROM,TO}=process.env;
+const checkOnly=process.argv.includes('--check-only');
+if(!checkOnly)assert.equal(process.env.GITHUB_ACTIONS,'true');
+const root=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'chefo-update-test-')));
+const config=path.join(root,'config'),project=path.join(root,'Kitchen'),profile=path.join(root,'profile');
+const plugins=path.join(root,'extensions'),fixture=path.join(plugins,'probe','extension');
+for(const dir of [config,project,profile,fixture,'artifacts'])fs.mkdirSync(dir,{recursive:true});
+const settings={'updates.channel':'preview','editor.fontSize':17,'files.autoSave':'off','security.workspace.trust.enabled':false};
+fs.writeFileSync(path.join(config,'settings.json'),JSON.stringify(settings));
+fs.writeFileSync(path.join(project,'Recipe.txt'),'untouched');
+fs.copyFileSync('tests/language-fixture/probe/extension.vsixmanifest',path.join(plugins,'probe','extension.vsixmanifest'));
+fs.copyFileSync('tests/language-fixture/probe/extension/package.json',path.join(fixture,'package.json'));
+const reportFile=path.join(root,'startup.jsonl');
+function activate(){
+    const v=require('vscode');
+    const fs=require('node:fs');
+    const path=require('node:path');
+    const report=()=>{
+        const folders=v.workspace.workspaceFolders||[];
+        const data={pid:process.pid,folders:folders.map(f=>f.uri.fsPath),size:v.workspace.getConfiguration('editor').get('fontSize'),
+            channel:v.workspace.getConfiguration('updates').get('channel'),extension:v.extensions.getExtension('test.language-probe')?.id};
+        fs.appendFileSync(process.env.CHEFO_STARTUP_LOG,JSON.stringify(data)+'\n');
+    };
+    report();
+    v.workspace.onDidChangeWorkspaceFolders(report);
+    v.workspace.onDidChangeConfiguration(report);
+    const timer=setInterval(async()=>{
+        const request=path.join(path.dirname(process.env.CHEFO_STARTUP_LOG),'config','edit');
+        if(!fs.existsSync(request))return;
+        fs.unlinkSync(request);
+        const doc=await v.workspace.openTextDocument(path.join(v.workspace.workspaceFolders[0].uri.fsPath,'Recipe.txt'));
+        const editor=await v.window.showTextDocument(doc);
+        await editor.edit(e=>e.insert(new v.Position(0,0),'unsaved '));
+        fs.writeFileSync(request+'-done',String(doc.isDirty));
+        clearInterval(timer);
+    },250);
+}
+fs.writeFileSync(path.join(fixture,'index.js'),'exports.activate='+activate.toString());
+const events=[];
+function reports(){
+    if(!fs.existsSync(reportFile))return [];
+    return fs.readFileSync(reportFile,'utf8').trim().split('\n').filter(Boolean).map(s=>JSON.parse(s));
+}
+const valid=r=>r.size===17&&r.channel==='preview'&&r.extension==='test.language-probe'&&r.folders.some(f=>path.resolve(f).toLowerCase()===project.toLowerCase());
+const stages=()=>fs.readdirSync(process.platform==='win32'?profile:path.resolve(exe,'../../../..')).filter(s=>s.startsWith('.chefo-update-'));
+const wait=async(fn,timeout=60000)=>expect.poll(fn,{timeout,intervals:[250,500,1000]}).toBeTruthy();
+async function run(){
+    const env={...process.env,THEIA_CONFIG_DIR:config,THEIA_PLUGINS:'local-dir:'+plugins,CHEFO_STARTUP_LOG:reportFile};
+    if(checkOnly)env.APPDATA=root;
+    const app=await _electron.launch({executablePath:exe,args:['--user-data-dir='+profile,'--electronUserData',profile,project],env,timeout:90000});
+    let page,closed=false;
+    app.on('close',()=>{closed=true;});
+    try{
+        const version=await app.evaluate(({app})=>app.getVersion());
+        console.log('Installed version',version);
+        assert.equal(version,FROM);
+        await wait(()=>Boolean(page=app.windows().find(w=>w.url().includes('index.html'))));
+        await (await app.browserWindow(page)).evaluate(w=>w.webContents.setBackgroundThrottling(false));
+        await page.exposeFunction('recordStep',value=>{if(!events.includes(value)){events.push(value);console.log(value);}});
+        await page.evaluate(()=>{
+            const seen=new Set();
+            new MutationObserver(()=>{
+                const s=document.body.innerText;
+                for(const token of ['Update Now','Later','Downloading','Verifying the signed package','Preparing installation','Restarting Chefo','Check your network','update canceled','Save all files','Unable to start the update','Could not stage','Package verification failed','download was interrupted']){
+                    if(s.includes(token)&&!seen.has(token)){seen.add(token);window.recordStep(token);}
+                }
+            }).observe(document.body,{childList:true,subtree:true,characterData:true});
+        });
+        await page.locator('.chef-home').first().waitFor({timeout:60000});
+        const trust=page.locator('.workspace-trust-dialog button.main');
+        if(await trust.isVisible())await trust.click();
+        const check=()=>page.evaluate(async()=>{
+            const c=window.theia.container;
+            const key=[...c._bindingDictionary._map.keys()].find(k=>k?.prototype?.executeCommand&&k.prototype.getCommand);
+            await c.get(key).executeCommand('electron-theia:check-for-updates');
+        });
+        await wait(()=>reports().some(valid));
+        console.log('Profile and user extension active in workspace');
+        if(checkOnly){
+            await check();
+            await page.getByText(/Chefo is up to date|is available|Could not check for a verified/).first().waitFor({timeout:45000});
+            console.log(await page.evaluate(()=>document.body.innerText.split('\n').filter(s=>/up to date|available|Could not check/.test(s))));
+            await page.evaluate(()=>{
+                const c=window.theia.container;
+                const key=[...c._bindingDictionary._map.keys()].find(k=>k?.prototype?.canRestart&&k.prototype.notifyProgress);
+                window.testUpdater=c.get(key);
+                window.testUpdater.updateAvailable(true,{version:'UI test',notes:'Offline notification check'});
+            });
+            await page.getByText('Later',{exact:true}).filter({visible:true}).first().click({timeout:12000});
+            await page.evaluate(()=>window.testUpdater.notifyProgress('Downloading UI test',12,true));
+            await wait(()=>events.includes('Downloading'),15000);
+            await page.evaluate(()=>window.testUpdater.reportCancelled());
+            fs.writeFileSync(path.join(config,'edit'),'');
+            await wait(()=>fs.existsSync(path.join(config,'edit-done')));
+            assert.equal(await page.evaluate(()=>window.testUpdater.canRestart()),false);
+            await page.keyboard.press(process.platform==='darwin'?'Meta+s':'Control+s');
+            await wait(()=>fs.readFileSync(path.join(project,'Recipe.txt'),'utf8').startsWith('unsaved untouched'));
+            await wait(()=>page.evaluate(()=>window.testUpdater.canRestart()));
+            return;
+        }
+        const button=text=>page.getByText(text,{exact:true}).filter({visible:true}).first();
+        const now=button('Update Now');
+        await now.waitFor({timeout:70000});
+        await expect(page.locator('body')).toContainText('Chefo '+TO+' is available');
+        await expect(page.locator('body')).toContainText(fs.readFileSync('artifacts/expected-notes.txt','utf8').trim().slice(0,50));
+        await page.screenshot({path:'artifacts/update-prompt.png'});
+        await button('Later').click();
+        await page.waitForTimeout(1500);
+        assert.deepEqual(stages(),[]);
+        fs.writeFileSync(path.join(config,'edit'),'');
+        await wait(()=>fs.existsSync(path.join(config,'edit-done')));
+        assert.equal(fs.readFileSync(path.join(config,'edit-done'),'utf8'),'true');
+        await check();
+        await now.click();
+        await wait(()=>events.includes('Save all files'),15000);
+        assert.deepEqual(stages(),[]);
+        await page.keyboard.press(process.platform==='darwin'?'Meta+s':'Control+s');
+        await wait(()=>fs.readFileSync(path.join(project,'Recipe.txt'),'utf8').startsWith('unsaved untouched'));
+        await check();
+        await now.click();
+        await wait(()=>events.includes('Downloading'),90000);
+        await page.screenshot({path:'artifacts/update-download.png'});
+        await wait(()=>closed||events.includes('Could not stage')||events.includes('Package verification failed')||events.includes('download was interrupted'),900000);
+        assert.ok(closed);
+        const first=reports().find(valid).pid;
+        await wait(()=>reports().some(r=>r.pid!==first&&valid(r)),360000);
+        assert.equal(execFileSync(exe,['--version'],{encoding:'utf8',timeout:30000}).trim().split(/\r?\n/).at(-1),TO);
+        assert.ok(!fs.existsSync(path.join(profile,'chefo-update-failed')));
+        for(const name of ['Downloading','Verifying the signed package','Preparing installation'])assert.ok(events.includes(name),name);
+        assert.equal(JSON.parse(fs.readFileSync(path.join(config,'settings.json')))['editor.fontSize'],17);
+        assert.ok(fs.readFileSync(path.join(project,'Recipe.txt'),'utf8').startsWith('unsaved untouched'));
+        console.log('PASS automatic offer, later, dirty veto, approval, download, verification, restart, version and restored state',FROM,TO);
+    }finally{
+        if(page&&!closed)await page.screenshot({path:'artifacts/update-final.png'}).catch(()=>{});
+        if(!closed)await app.close().catch(()=>{});
+        console.log('Observed stages',stages(),'startup observations',reports().slice(-3));
+        fs.writeFileSync('artifacts/update-report.json',JSON.stringify({FROM,TO,events,reports:reports()},null,2));
+    }
+}
+run().catch(e=>{console.error(e);process.exitCode=1;});

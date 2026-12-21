@@ -55,7 +55,7 @@ For a matched startup comparison, build the corresponding Theia IDE 1.78.0 deskt
 
 ## Release files
 
-Publish the installer, its matching block map, `latest.yml`, SHA-256 checksums and the source archive matching the bundled Git version together. Keep the installer filename identical to the updater manifest. The GitHub release tag must match the product version prefixed by v. Code signing requires a separately authorized Windows signing certificate.
+The [release workflow](releases.md) builds and validates the version identified by the tag. It publishes the signed Chefo manifest, checksums, installers, attribution and pinned sources. The 1.4 update format is retired. Installing a 1.5 baseline is required before the new flow can be used.
 
 ## Language services
 
@@ -76,7 +76,7 @@ export EXPECT_ARCH="$(node -p 'process.arch')"
 bash tests/mac-installed.sh
 ```
 
-The package script builds an icon set, packs Chefo.app, checks the local ad hoc signature and architecture, and generates a DMG. No signing account is used. The test verifies and mounts the image, copies the application to a temporary Applications folder and checks the copy. This does not simulate Gatekeeper quarantine on a downloaded image. Use disposable test machines. The production team needs its own Apple Developer ID signing and notarization process before enabling unattended Mac updates.
+The package script builds an icon set, packs Chefo.app, checks the local ad hoc signature and architecture, and generates a DMG. No signing account is used. The test verifies and mounts the image, copies the application to a temporary Applications folder and checks the copy. This does not simulate Gatekeeper quarantine on a downloaded image. Use disposable test machines. Distribution trusted by Gatekeeper requires Apple Developer ID signing and notarization. All updates require explicit user approval.
 
 To rerun the tests against exactly the same disk image, dispatch [Verify existing Chefo disk images](../.github/workflows/verify-mac.yml) with the Native macOS run ID and matching CPU. Dispatch from the same branch at the original commit or a descendant. The test prints a SHA-256 digest and verifies the copied app's signature again after the language tools have run. Native macOS can build either architecture separately and supports a second Apple Silicon runner pool when capacity is limited.
 

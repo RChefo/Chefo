@@ -8,6 +8,6 @@ if (!(Test-Path $zip) -or (Get-FileHash $zip).Hash -ne $expected) {
     curl.exe -fLsS --retry 3 https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/MinGit-2.56.1.2-64-bit.zip -o $zip
 }
 if ((Get-FileHash $zip).Hash -ne $expected) { throw 'MinGit checksum mismatch' }
-tar.exe -xf $zip -C $target
+& "$env:SystemRoot\System32\tar.exe" -xf $zip -C $target
 if ($LASTEXITCODE) { throw 'MinGit extraction failed' }
 & (Join-Path $target 'cmd\git.exe') --version

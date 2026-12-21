@@ -58,18 +58,25 @@ jobs:
           yarn test:search
           yarn bench:search
       - if: runner.os == 'Windows'
+        shell: pwsh
         run: yarn prepare:desktop
       - if: runner.os == 'macOS'
         run: node scripts/mac-plugins.mjs
-      - run: RUSTUP_TOOLCHAIN=1.94.1 yarn build
+      - name: Build native desktop with platform archive tools
+        shell: pwsh
+        env:
+          RUSTUP_TOOLCHAIN: '1.94.1'
+        run: yarn build
       - name: Check integrity, recovery and native adapters
         run: |
           node --test tests/updates.test.cjs tests/native.test.cjs
           node tests/native-bench.cjs
           node tests/history-bench.cjs
       - if: runner.os == 'Windows'
+        shell: pwsh
         run: |
           yarn dist
+          if ($LASTEXITCODE) {exit 1}
           yarn test
       - if: runner.os == 'Windows'
         shell: pwsh
@@ -93,7 +100,7 @@ jobs:
           path: |
             artifacts/*.json
             artifacts/mac-*.log
-            artifacts/*failed*.png
+            artifacts/*fail*.png
       - name: Stage only release files
         run: |
           mkdir outgoing

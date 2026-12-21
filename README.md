@@ -8,11 +8,11 @@ Chefo is an independent desktop IDE for Windows and macOS built on [Eclipse Thei
 
 ![Chefo Ember welcome screen and workspace actions](docs/welcome.png)
 
-## Desktop tools in 1.4
+## Desktop tools
 
 Use Project Manager to organize workspaces, inspect commits with Git Graph and preview HTML in the editor. Error Lens shows diagnostics beside code, Code Spell Checker checks words, and Local History keeps save-time snapshots. The startup illustration shows Ember at the desk on a transparent background.
 
-Transfer selected settings and shortcuts from VS Code or another Chefo installation. Scheduled updates, shared profile transfer, WakaTime and Discord start off. See [settings, privacy and extension choices](docs/productivity.md) and the [release changes](docs/changelog-1.4.md).
+Transfer selected settings and shortcuts from VS Code or another Chefo installation. Shared profile transfer, WakaTime and Discord start off. Chefo 1.5 checks for signed release notices automatically. Only **Update Now** authorizes a download and restart. See [settings, privacy and extension choices](docs/productivity.md) and the [release changes](docs/changelog-1.4.md).
 
 ## Code assistance
 
@@ -34,7 +34,7 @@ Compare all 64 digits of the hash with the line for the same filename in [SHA256
 
 ## Install on macOS
 
-Select the arm64 disk image for Apple Silicon or x64 for Intel. Open the disk image, drag Chefo into Applications and launch from there. The builds have an ad hoc signature only. They lack Developer ID signing and Apple notarization. Gatekeeper can prevent launch. Check the release notes before installing. Updates on macOS currently require replacing the application from a new disk image.
+Select the arm64 disk image for Apple Silicon or x64 for Intel. Open the disk image, drag Chefo into Applications and launch from there. The builds have an ad hoc signature only. They lack Developer ID signing and Apple notarization. Gatekeeper can prevent launch. Check the release notes before installing. Chefo 1.5 verifies and stages the matching disk image after approval. If macOS requires permission, Chefo opens the verified image and guides you through replacement.
 
 ## Install on Windows
 
@@ -57,7 +57,7 @@ The installer includes the Electron runtime, the editor backend, built-in extens
 | Add language support | Search [Open VSX](https://open-vsx.org/) in Extensions or use **Install from VSIX**. Compatibility depends on the APIs each extension needs. |
 | Configure AI | Open **AI Configuration** from Welcome. Choose the providers and models you want to enable. Hosted models may require credentials, and local providers need their own services. |
 | Change shortcuts | Choose **Keyboard Shortcuts** on Welcome. Right-click the toolbar to customize its controls. |
-| Update | Choose **Help → Check for Updates**. The Windows updater reads Chefo releases on GitHub. |
+| Update | Choose **Help → Check for Updates**. See [signed desktop updates and releases](docs/releases.md). |
 
 ![Chefo debugging a small JavaScript program](docs/debug.png)
 
@@ -75,7 +75,7 @@ Read the [privacy and setup guide](docs/discord.md) or browse the [Discord artwo
 
 ## Source and licensing
 
-The [Rust architecture audit](docs/rust-architecture.md) covers the Quick Open optimization on the development branch, measurements and proposed follow-up work. The 1.4.0 installers predate the optimization.
+The [Rust architecture audit](docs/rust-architecture.md) covers Quick Open and the [background processing changes](docs/releases.md#native-work). The 1.4.0 installers predate the optimization.
 
 The [build guide](docs/build.md) covers production packaging, the test suite and native build prerequisites. See the [design notes](docs/design.md) and [verification record](docs/verification-1.4.md) for the development of this release.
 
