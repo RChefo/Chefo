@@ -43,6 +43,23 @@ fn swap(a: &Path, b: &Path) -> io::Result<()> {
     }
 }
 
+// Check the installed executable, not just the installer's exit code. The
+// version path in cli-usage.js exits before opening a user profile or window.
+fn installed_version(exe: &Path, stage: &Path) -> io::Result<()> {
+    let expected = fs::read_to_string(stage.join("prepared"))?;
+    let output = Command::new(exe)
+        .arg("--version")
+        .env_remove("NODE_OPTIONS")
+        .env_remove("ELECTRON_RUN_AS_NODE")
+        .output()?;
+    if output.status.success() && String::from_utf8_lossy(&output.stdout).trim() == expected.trim()
+    {
+        Ok(())
+    } else {
+        Err(io::Error::other("Installed version mismatch"))
+    }
+}
+
 fn launch(exe: &Path, profile: &Path) -> io::Result<()> {
     let mut cmd = Command::new(exe);
     cmd.arg("--electronUserData")
@@ -84,6 +101,7 @@ fn apply(target: &Path, profile: &Path, stage: &Path) -> io::Result<()> {
         if status.is_ok_and(|s| s.success())
             && exe.is_file()
             && target.join("resources/app.asar").is_file()
+            && installed_version(&exe, stage).is_ok()
             && launch(&exe, profile).is_ok()
         {
             let _ = fs::remove_dir_all(&backup);
@@ -102,10 +120,12 @@ fn apply(target: &Path, profile: &Path, stage: &Path) -> io::Result<()> {
         let incoming = stage.join("Chefo.app");
         let exe = target.join("Contents/MacOS/Chefo");
         let success = swap(target, &incoming).and_then(|_| {
-            launch(&exe, profile).or_else(|err| {
-                swap(target, &incoming)?;
-                Err(err)
-            })
+            installed_version(&exe, stage)
+                .and_then(|_| launch(&exe, profile))
+                .or_else(|err| {
+                    swap(target, &incoming)?;
+                    Err(err)
+                })
         });
         if success.is_err() {
             fs::write(

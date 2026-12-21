@@ -32,12 +32,16 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - id: proof
+        env:
+          BUILT_REF: ${{ github.event.workflow_run.head_branch }}
         run: |
           tag=$(printf '%s' "$TITLE" | cut -d' ' -f2-)
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]]
           test "$TITLE" = "Chefo $tag"
+          test "$BUILT_REF" = "$tag"
           test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$SOURCE"
           git merge-base --is-ancestor "$SOURCE" HEAD
+          git diff --exit-code "$SOURCE" HEAD -- "releases/${tag#v}.md" configs/release-sources.txt
           git diff --exit-code "$SOURCE" HEAD -- .github/workflows/release-build.yml theia-extensions/updater/src/electron-main/update/publisher.json
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093

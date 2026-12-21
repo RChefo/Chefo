@@ -25,7 +25,7 @@ const mac = process.platform === 'darwin';
 const arch = mac && app.runningUnderARM64Translation ? 'arm64' : process.arch;
 
 async function metadata(url: string) {
-    const response = await net.fetch(url,{cache:'no-store',signal:AbortSignal.timeout(30000)});
+    const response = await net.fetch(url,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(30000)});
     if (!response.ok) { throw Error('GitHub unavailable'); }
     return response.json();
 }
@@ -109,6 +109,7 @@ export class TheiaUpdaterImpl implements TheiaUpdater, ElectronMainApplicationCo
         if (this.busy || !this.clients.length || !app.isPackaged) { return; }
         const id=this.generation;
         this.busy=true;
+        this.offer=undefined;
         try {
             const release=select(await metadata(catalogue),app.getVersion(),this.settings?.channel==='preview');
             if (!release) {
@@ -116,8 +117,9 @@ export class TheiaUpdaterImpl implements TheiaUpdater, ElectronMainApplicationCo
                 return;
             }
             const offer=authenticate(await metadata(assetUrl(release,'chefo-update.json')),release,process.platform,arch);
-            if (id!==this.generation || (!manual && this.lastNotice===offer.version)) { return; }
+            if (id!==this.generation) { return; }
             this.offer=offer;
+            if (!manual && this.lastNotice===offer.version) { return; }
             this.lastNotice=offer.version;
             this.clients.forEach(c=>c.updateAvailable(true,{version:offer.version,notes:offer.notes}));
         } catch {
@@ -140,7 +142,12 @@ export class TheiaUpdaterImpl implements TheiaUpdater, ElectronMainApplicationCo
 
     async downloadUpdate(version:string):Promise<void> {
         const offer=this.offer;
-        if (!offer || offer.version!==version || this.busy || !app.isPackaged) { return; }
+        if (this.busy || !app.isPackaged) { return; }
+        if (!offer || offer.version!==version) {
+            this.error('This update notice is no longer current. Check for updates again.');
+            return;
+        }
+        this.offer=undefined;
         this.busy=true;
         const control=this.active=new AbortController();
         const signal=control.signal;
@@ -165,7 +172,7 @@ export class TheiaUpdaterImpl implements TheiaUpdater, ElectronMainApplicationCo
             this.report('Connecting to GitHub Releases',0);
             failure='The download was interrupted. Retry from Help → Check for Updates.';
             const timeout=AbortSignal.any([signal,AbortSignal.timeout(3600000)]);
-            const response=await net.fetch(offer.url,{signal:timeout,cache:'no-store'});
+            const response=await net.fetch(offer.url,{signal:timeout,credentials:'omit',cache:'no-store'});
             await download(response,pkg,offer,timeout,p=>this.report('Downloading '+version+' · '+p+'%',Math.floor(p*0.85)));
             failure='Package verification failed. The update was discarded.';
             this.report('Verifying the signed package',86);

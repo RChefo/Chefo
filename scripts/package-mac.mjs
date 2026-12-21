@@ -22,9 +22,18 @@ for (const size of [16,32,128,256,512]) {
     }
 }
 run('iconutil','-c','icns',set);
+const developerID=process.env.CHEFO_MAC_IDENTITY?.trim();
+const notarize=process.env.CHEFO_NOTARIZE==='1';
+if (notarize && (!developerID || !process.env.APPLE_KEYCHAIN_PROFILE)) {
+    throw Error('Notarization needs an explicit Developer ID and notarytool keychain profile');
+}
+if (developerID) {
+    config.forceCodeSigning=true;
+    config.afterPack=path.resolve('../../scripts/mac-permissions.cjs');
+}
 config.mac = {
-    identity:null,bundleShortVersion:JSON.parse(fs.readFileSync('package.json')).version,icon:'resources/Chefo.icns',category:'public.app-category.developer-tools',
-    target:['dmg'],artifactName:prefix+'.${ext}',hardenedRuntime:false,
+    identity:developerID || null,notarize,bundleShortVersion:JSON.parse(fs.readFileSync('package.json')).version,icon:'resources/Chefo.icns',category:'public.app-category.developer-tools',
+    target:['dmg'],artifactName:prefix+'.${ext}',hardenedRuntime:Boolean(developerID),
     publish:{provider:'github',owner:'RChefo',repo:'Chefo'}
 };
 config.dmg = {title:'Chefo', contents:[{x:139,y:151,type:'file'},{x:405,y:151,type:'link',path:'/Applications'}]};
@@ -36,13 +45,14 @@ const app = path.resolve('dist',process.arch==='x64'?'mac':'mac-arm64','Chefo.ap
 const resources=path.join(app,'Contents/Resources');
 const executable=path.join(app,'Contents/MacOS/Chefo');
 if (!fs.existsSync(executable)) { throw Error('No packaged executable at '+executable); }
-for(const f of fs.readdirSync(resources,{recursive:true})) {
-    if (/\/(?:chefo-helper|java|javac|jspawnhelper|ruff|rust-analyzer|lua-language-server|lemminx[^/]*|shfmt|vscgo|gopls|rustfmt|go|gofmt|clangd|rg)$/.test(f)) {
-        const target=path.join(resources,f);
-        if(fs.statSync(target).isFile()) { fs.chmodSync(target,0o755); }
-    }
+if (!developerID) {
+    const {permissions}=await import('./mac-permissions.cjs');
+    permissions(resources);
+    run('codesign','--force','--deep','--sign','-',app);
+} else {
+    run('codesign','--verify','-R=anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists',app);
+    if(notarize)run('xcrun','stapler','validate',app);
 }
-run('codesign','--force','--deep','--sign','-',app);
 run('codesign','--verify','--deep','--strict',app);
 run('lipo',executable,'-verify_arch',process.arch==='arm64'?'arm64':'x86_64');
 build('dmg','--prepackaged',app);

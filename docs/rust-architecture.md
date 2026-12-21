@@ -20,7 +20,7 @@ The [desktop package](../applications/electron/package.json) selects 73 direct T
 
 ## Service decisions
 
-The priorities below describe follow-up measurements. Only the first row changes production behavior. Source references to Theia use the 1.78.0 tag.
+The priorities below describe follow-up measurements. The initial revision implemented the first row. The [release notes on native work](releases.md#native-work) describe subsequent changes to Local History, Git Graph, workspace indexing and update handoff. Source references to Theia use the 1.78.0 tag.
 
 | Priority and area | Finding, alternatives and decision | Evidence needed for further migration |
 | --- | --- | --- |

@@ -13,8 +13,9 @@ function copy(source, target, timeout) {
         if (timeout?.isTimedOut()) { throw Error('Snapshot timed out'); }
         fs.renameSync(tmp,target);
         return true;
-    } finally {
+    } catch (error) {
         try { fs.unlinkSync(tmp); } catch (e) { if (e.code!=='ENOENT') { throw e; } }
+        throw error;
     }
 }
 
@@ -71,16 +72,17 @@ function schedule(controller, settings, pattern) {
         const files = await controller.getHistoryFiles(pattern,settings,true);
         if (files?.length && settings.daysLimit>0) { await purge(files,Date.now()-settings.daysLimit*86400000); }
     };
-    if (jobs.has(pattern)) { jobs.set(pattern,run); return; }
-    jobs.set(pattern,run);
+    const key=JSON.stringify([settings.historyPath,pattern]);
+    if (jobs.has(key)) { jobs.set(key,run); return; }
+    jobs.set(key,run);
     setImmediate(async ()=>{
         try {
-            while (jobs.get(pattern)) {
-                const work = jobs.get(pattern);
-                jobs.set(pattern,null);
+            while (jobs.get(key)) {
+                const work = jobs.get(key);
+                jobs.set(key,null);
                 try { await work(); } catch { console.warn('Local History cleanup deferred until the next save.'); }
             }
-        } finally { jobs.delete(pattern); }
+        } finally { jobs.delete(key); }
     });
 }
 module.exports = { copy, scan, native, purge, schedule };
