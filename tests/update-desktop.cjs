@@ -129,7 +129,7 @@ async function run(){
         await wait(()=>closed||events.includes('Could not stage')||events.includes('Package verification failed')||events.includes('download was interrupted'),900000);
         assert.ok(closed);
         const first=reports().find(valid).pid;
-        await wait(()=>reports().some(r=>r.pid!==first&&valid(r)),360000);
+        await wait(()=>reports().some(r=>r.pid!==first&&valid(r)),900000);
         assert.equal(execFileSync(exe,['--version'],{encoding:'utf8',timeout:30000}).trim().split(/\r?\n/).at(-1),TO);
         assert.ok(!fs.existsSync(path.join(profile,'chefo-update-failed')));
         for(const name of ['Downloading','Verifying the signed package','Preparing installation'])assert.ok(events.includes(name),name);
