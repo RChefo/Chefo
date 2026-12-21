@@ -4,7 +4,7 @@
 
 Chefo is an independent desktop IDE for Windows and macOS built on [Eclipse Theia](https://github.com/eclipse-theia/theia/tree/v1.78.0). Open a repository, follow a symbol through your code, run a task and pause in the debugger without leaving the editor.
 
-**[Windows and macOS downloads](https://github.com/RChefo/Chefo/releases)** · [Verification and limitations](docs/verification-1.4.md) · [Report an issue](https://github.com/RChefo/Chefo/issues)
+**[Chefo 1.4.0 pre-release for Windows and macOS](https://github.com/RChefo/Chefo/releases/tag/v1.4.0)** · [All releases](https://github.com/RChefo/Chefo/releases) · [Verification and limitations](docs/verification-1.4.md) · [Report an issue](https://github.com/RChefo/Chefo/issues)
 
 ![Chefo Ember welcome screen and workspace actions](docs/welcome.png)
 
@@ -20,13 +20,25 @@ Chefo includes Prettier, ESLint, Python analysis with BasedPyright and Ruff, Go 
 
 See the [editor and language service guide](docs/language-tools.md) and the [installed Windows results by language](docs/language-compatibility.md) before choosing a toolchain. The latest public release may predate this build.
 
+## Download and verify Chefo 1.4.0
+
+Choose the installer for your computer. Before opening it, run the matching command in the download folder. Use PowerShell on Windows or Terminal on macOS.
+
+| Platform | Installer | SHA-256 command |
+| --- | --- | --- |
+| Windows x64 | [Setup](https://github.com/RChefo/Chefo/releases/download/v1.4.0/Chefo-Setup-1.4.0-x64.exe) | `Get-FileHash -Algorithm SHA256 .\Chefo-Setup-1.4.0-x64.exe` |
+| macOS on Apple Silicon | [Arm64 disk image](https://github.com/RChefo/Chefo/releases/download/v1.4.0/Chefo-1.4.0-mac-arm64.dmg) | `shasum -a 256 Chefo-1.4.0-mac-arm64.dmg` |
+| macOS on Intel | [x64 disk image](https://github.com/RChefo/Chefo/releases/download/v1.4.0/Chefo-1.4.0-mac-x64.dmg) | `shasum -a 256 Chefo-1.4.0-mac-x64.dmg` |
+
+Compare all 64 digits of the hash with the line for the same filename in [SHA256SUMS.txt](https://github.com/RChefo/Chefo/releases/download/v1.4.0/SHA256SUMS.txt). Uppercase and lowercase letters are equivalent. If the hashes differ, do not open the file.
+
 ## Install on macOS
 
 Select the arm64 disk image for Apple Silicon or x64 for Intel. Open the disk image, drag Chefo into Applications and launch from there. The builds have an ad hoc signature only. They lack Developer ID signing and Apple notarization. Gatekeeper can prevent launch. Check the release notes before installing. Updates on macOS currently require replacing the application from a new disk image.
 
 ## Install on Windows
 
-1. Download the setup executable from the release page. The Windows builds are unsigned. Windows may show an unknown publisher warning. Check the published SHA-256 digest before running the file.
+1. [Download and verify the installer](#download-and-verify-chefo-140). The Windows build is unsigned. Windows may show an unknown publisher warning.
 2. Run the installer, select the installation folder and finish setup. Launch **Chefo** from the Start menu or desktop.
 3. To remove Chefo, open **Settings → Apps → Installed apps**, find **Chefo** and select **Uninstall**. User settings and project files are kept separately.
 
