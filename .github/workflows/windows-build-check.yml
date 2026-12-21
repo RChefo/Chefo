@@ -34,6 +34,26 @@ jobs:
             $result = Start-Process "$installer\setup.exe" -ArgumentList "modify --installPath ""$vs"" --add $component --quiet --norestart --noUpdateInstaller" -WindowStyle Hidden -PassThru -Wait
             if ($result.ExitCode -notin 0,3010) { throw "Visual Studio installer returned $($result.ExitCode)" }
           }
+      - name: Verify and extract the MSVC Rust archives without Windows Server tar XZ detection
+        if: runner.os == 'Windows'
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          $pins = Get-Content configs/language-tools.json -Raw | ConvertFrom-Json
+          $dir = New-Item -ItemType Directory -Force vendor/language-cache
+          foreach ($id in 'rustfmt','rustc') {
+            $pin = $pins.$id
+            $name = [IO.Path]::GetFileName(([uri]$pin.url).AbsolutePath)
+            $archive = Join-Path $dir.FullName $name
+            curl.exe --retry 4 --max-time 120 -fLsS $pin.url -o $archive
+            if ($LASTEXITCODE -or (Get-FileHash -LiteralPath $archive).Hash -ne $pin.sha256) { throw "Invalid $id archive" }
+            $tar = $archive.Substring(0,$archive.Length-3)
+            7z x -y -bso0 "-o$($dir.FullName)" $archive
+            if ($LASTEXITCODE -or !(Test-Path -LiteralPath $tar)) { throw "Could not unpack $id XZ" }
+            7z x -y -bso0 "-o$($dir.FullName)" $tar
+            if ($LASTEXITCODE -or !(Test-Path -LiteralPath (Join-Path ($tar.Substring(0,$tar.Length-4)) 'LICENSE-MIT'))) { throw "Could not unpack $id TAR" }
+            Write-Output "Verified and unpacked $id"
+          }
       - run: yarn install --frozen-lockfile --network-timeout 180000
         timeout-minutes: 17
       - shell: powershell
@@ -50,6 +70,20 @@ jobs:
       - run: yarn brand
       - run: yarn build:extensions
       - run: node scripts/discord-art.mjs
+      - name: Resolve the hoisted Electron rebuild CLI directly on Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs');
+          const path=require('node:path');
+          const launcher=path.resolve('node_modules/@theia/application-manager/lib/rebuild.js');
+          const cli=path.resolve('node_modules/@electron/rebuild/lib/cli.js').replaceAll('\\','/');
+          const original=fs.readFileSync(launcher,'utf8');
+          const shim='npx --no-install electron-rebuild';
+          if(!fs.existsSync(cli)||original.split(shim).length!==2)throw Error('Review the installed Theia CLI');
+          fs.writeFileSync(launcher,original.replace(shim,'node "' +cli+ '"'));
+          NODE
       - run: yarn electron rebuild
         timeout-minutes: 15
       - run: yarn electron theia build --app-target=electron

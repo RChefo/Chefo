@@ -150,6 +150,20 @@ jobs:
         shell: pwsh
       - run: yarn brand && yarn build:extensions && node scripts/discord-art.mjs
         shell: pwsh
+      - name: Resolve the hoisted Electron rebuild CLI directly on Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs');
+          const path=require('node:path');
+          const launcher=path.resolve('node_modules/@theia/application-manager/lib/rebuild.js');
+          const cli=path.resolve('node_modules/@electron/rebuild/lib/cli.js').replaceAll('\\','/');
+          const original=fs.readFileSync(launcher,'utf8');
+          const shim='npx --no-install electron-rebuild';
+          if(!fs.existsSync(cli)||original.split(shim).length!==2)throw Error('Review the installed Theia CLI');
+          fs.writeFileSync(launcher,original.replace(shim,'node "' +cli+ '"'));
+          NODE
       - run: yarn electron build:prod
         shell: pwsh
         env:
