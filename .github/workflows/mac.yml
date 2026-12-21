@@ -42,7 +42,6 @@ jobs:
           node -e "if(process.arch!==process.env.EXPECT_ARCH) process.exit(1)"
           npm install -g yarn@1.22.22 --force
           rustup toolchain install 1.94.1 --profile minimal --target wasm32-unknown-unknown
-          echo "RUSTUP_TOOLCHAIN=1.94.1" >> "$GITHUB_ENV"
       - uses: actions/cache@v4
         with:
           path: |
@@ -50,10 +49,11 @@ jobs:
             ~/Library/Caches/electron
           key: chefo-${{ matrix.arch }}-${{ hashFiles('yarn.lock') }}
       - run: yarn install --frozen-lockfile --network-timeout 180000
-      - run: yarn test:search
-      - run: yarn bench:search
+      # Never export a minimal build-only toolchain to tests of the installed IDE.
+      - run: RUSTUP_TOOLCHAIN=1.94.1 yarn test:search
+      - run: RUSTUP_TOOLCHAIN=1.94.1 yarn bench:search
       - run: node scripts/mac-plugins.mjs
-      - run: yarn build
+      - run: RUSTUP_TOOLCHAIN=1.94.1 yarn build
       - if: ${{ !inputs.compile_only }}
         run: node scripts/package-mac.mjs
       - if: ${{ !inputs.compile_only }}

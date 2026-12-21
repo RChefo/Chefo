@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       build_id:
-        description: Native macOS workflow run ID on main
+        description: Native macOS workflow run ID from this branch
         required: true
         type: string
       arch:
@@ -32,7 +32,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" | jq -e --arg repo "$GITHUB_REPOSITORY" '.head_repository.full_name == $repo and .event == "workflow_dispatch" and .head_branch == "main" and .path == ".github/workflows/mac.yml"'
+          source_sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" | jq -er --arg repo "$GITHUB_REPOSITORY" --arg branch "$GITHUB_REF_NAME" 'select(.head_repository.full_name == $repo and .event == "workflow_dispatch" and .head_branch == $branch and .path == ".github/workflows/mac.yml") | .head_sha')
+          [[ "$source_sha" =~ ^[0-9a-f]{40}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/compare/$source_sha...$GITHUB_SHA" --jq .status | grep -Ex 'identical|ahead'
           node -e "if(process.arch!==process.env.EXPECT_ARCH)process.exit(1)"
       - uses: actions/download-artifact@v4
         with:
@@ -48,8 +50,12 @@ jobs:
           cp image/applications/electron/dist/*.dmg applications/electron/dist/
           shasum -a 256 applications/electron/dist/*.dmg
       - run: bash tests/mac-installed.sh
+        env:
+          CHEFO_LAUNCH_ROUNDS: '1'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: Chefo-tests-${{ inputs.arch }}
-          path: artifacts/mac-*
+          path: |
+            artifacts/mac-*
+            artifacts/search-*.json
