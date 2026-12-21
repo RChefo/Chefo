@@ -13,7 +13,7 @@ Changes include the workbench, branding, default themes, installer, packaging an
 
 ## Discord artwork
 
-Chefo uses Devicon 2.18.0 and Bootstrap Icons 1.13.1 under their MIT licenses, Simple Icons 16.41.0 under CC0, the original dotenv mark under its BSD license, and Larry Wall's Camelia mark under Artistic License 2.0. The [manifest](discord-assets/manifest.json) identifies the images, the source for each technology mark and the associated library license. [Notices and license texts](discord-assets/licenses) are also installed in `resources/licenses/discord`. Technology trademarks and marks remain the property of their respective owners. Their use identifies editor modes and does not imply endorsement.
+Chefo's Rich Presence includes artwork by [ChakornK](https://github.com/ChakornK/vscode-rpc), [Catppuccin Icons](https://github.com/catppuccin/vscode-icons), [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme), [vscode-icons](https://github.com/vscode-icons/vscode-icons) and [Bootstrap Icons](https://icons.getbootstrap.com/), distributed under their MIT licenses. The [manifest](discord-assets/manifest.json) identifies the images, the source for each technology mark and the associated library license. [Notices and license texts](discord-assets/licenses) are also installed in `resources/licenses/discord`. Technology trademarks and marks remain the property of their respective owners. Their use identifies editor modes and does not imply endorsement.
 
 # Notices for Eclipse Theia
 

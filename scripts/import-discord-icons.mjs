@@ -1,81 +1,92 @@
 // SPDX-License-Identifier: MIT
-// Maintainer tool. Normal builds use the checked-in SVGs and need no network.
+// Optional maintenance tool. See docs/discord.md for the pinned source directories.
+// Render the reference author's vector artboards, avoiding any upsampling of the thumbnails.
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { languages } from '../theia-extensions/discord/lib/common/activity.js';
-const modules = process.argv[2];
-if (!modules) { throw Error('Pass a node_modules directory containing the pinned sources in docs/discord.md'); }
-const output = 'brand/languages/';
+
+if (!process.argv[2]) { throw Error('Supply the theme source directory described in docs/discord.md'); }
+const root = path.resolve(process.argv[2]);
+const requireTool = createRequire(path.join(root, 'package.json'));
+const pdf = await import(pathToFileURL(requireTool.resolve('pdfjs-dist/legacy/build/pdf.mjs')).href);
+const { createCanvas } = requireTool('@napi-rs/canvas');
+const base = 'brand/languages/';
 const notices = 'discord-assets/licenses/';
-fs.mkdirSync(output, { recursive: true });
+fs.mkdirSync(base, { recursive: true });
 fs.mkdirSync(notices, { recursive: true });
-const versions = { devicon: '2.18.0', 'simple-icons': '16.41.0', 'bootstrap-icons': '1.13.1' };
-for (const [lib, expected] of Object.entries(versions)) {
-    const dir = path.join(modules, lib);
-    if (JSON.parse(fs.readFileSync(path.join(dir, 'package.json'))).version !== expected) { throw Error(lib); }
-    fs.copyFileSync(path.join(dir, lib === 'simple-icons' ? 'LICENSE.md' : 'LICENSE'), notices + lib + '.txt');
+const ref = '4ea709c2aa7b31f8578c780ed734ceaa1f2455e4';
+const ai = fs.readFileSync(path.join(root, 'rpc/assets/icons.ai'));
+if (createHash('sha256').update(ai).digest('hex') !== 'dd9e550797c48b1b6a8fd18fdb288cac297bde54e2effad3118febf99524069e') {
+    throw Error('Unexpected Illustrator source');
 }
-fs.copyFileSync(path.join(modules, 'simple-icons/DISCLAIMER.md'), notices + 'simple-icons-disclaimer.md');
-const camelia = 'https://raw.githubusercontent.com/Raku/mu/955caf36c4387c2f39cff15552f7f69bca47f6d4/misc/camelia';
-async function download(url, dest) {
-    const response = await fetch(url);
-    if (!response.ok) { throw Error(url); }
-    fs.writeFileSync(dest, Buffer.from(await response.arrayBuffer()));
-}
-await download(camelia + '.txt', notices + 'camelia.txt');
-await download(camelia + '.svg', output + 'camelia.svg');
-await download('https://raw.githubusercontent.com/spdx/license-list-data/main/text/Artistic-2.0.txt', notices + 'Artistic-2.0.txt');
-const formats = {
-    sql: 'filetype-sql', bat: 'terminal', chatagent: 'chat-square-text', diff: 'file-earmark-diff',
-    hlsl: 'file-earmark-code', ignore: 'file-earmark-minus', ini: 'gear',
-    instructions: 'file-earmark-text', log: 'journal-text', makefile: 'tools',
-    prompt: 'chat-left-text', properties: 'sliders', restructuredtext: 'file-earmark-richtext',
-    'search-result': 'search', snippets: 'code-square', plaintext: 'filetype-txt', code: 'file-earmark-code'
+const boards = {
+    javascript: 7, typescript: 8, html: 9, css: 10, c: 11, cpp: 12, csharp: 13, fsharp: 15,
+    python: 16, java: 17, go: 18, rust: 19, dart: 20, kotlin: 21, react: 22, swift: 23,
+    php: 24, julia: 25, ruby: 26, coffeescript: 27, powershell: 30, scala: 31, clojure: 32,
+    wasm: 35, json: 60, yaml: 61, text: 64, markdown: 65, xml: 66, git: 67, sass: 71,
+    vue: 73, docker: 83, lua: 89
 };
 const aliases = {
-    cpp: 'cplusplus', html: 'html5', scss: 'sass', shellscript: 'bash', vue: 'vuejs', dockerfile: 'docker',
-    javascriptreact: 'react', typescriptreact: 'react', bibtex: 'tex', cpp_embedded_latex: 'cplusplus',
-    dockercompose: 'docker', 'git-commit': 'git', 'git-rebase': 'git', 'gradle-build': 'gradle',
-    'gradle-kotlin-dsl': 'gradle', jade: 'pug', 'java-properties': 'java', jsonc: 'json', jsonl: 'json',
-    'jsx-tags': 'react', juliamarkdown: 'julia', 'markdown-math': 'markdown', markdown_latex_combined: 'markdown',
-    'objective-c': 'objectivec', 'objective-cpp': 'cplusplus', razor: 'dotnetcore', shaderlab: 'unity',
-    vb: 'visualbasic', wat: 'wasm', xsl: 'xml'
+    javascriptreact: 'react', typescriptreact: 'react', 'jsx-tags': 'react', wat: 'wasm',
+    scss: 'sass', plaintext: 'text', dockerfile: 'docker', dockercompose: 'docker',
+    cpp_embedded_latex: 'cpp', 'git-commit': 'git', 'git-rebase': 'git', 'java-properties': 'java',
+    jsonc: 'json', jsonl: 'json', juliamarkdown: 'julia', 'markdown-math': 'markdown',
+    markdown_latex_combined: 'markdown', xsl: 'xml'
 };
-const simple = JSON.parse(fs.readFileSync(path.join(modules, 'simple-icons/data/simple-icons.json')));
+const libraries = {
+    catppuccin: ['catppuccin/vscode-icons', '1.26.0', 'dist/mocha/icons/'],
+    material: ['material-extensions/vscode-material-icon-theme', '5.41.0', 'icons/'],
+    'vscode-icons': ['vscode-icons/vscode-icons', '13.0.0', 'icons/']
+};
+const material = {
+    chatagent: 'agent', instructions: 'instructions.clone', 'objective-c': 'objective-c',
+    'objective-cpp': 'objective-cpp', prompt: 'prompt', tex: 'tex', bibtex: 'bibtex-style'
+};
+const vscode = { vb: 'file_type_vb', raku: 'file_type_raku' };
+const mocha = {
+    shellscript: 'bash', sql: 'database', bat: 'batch', 'cuda-cpp': 'cuda', dotenv: 'env',
+    'gradle-build': 'gradle', 'gradle-kotlin-dsl': 'gradle', hlsl: 'shader', ignore: 'vscode-ignore',
+    ini: 'config', jade: 'pug', restructuredtext: 'readme', 'search-result': 'search', shaderlab: 'unity'
+};
+for (const [lib, [, version]] of Object.entries(libraries)) {
+    const dir = path.join(root, lib, 'extension');
+    if (JSON.parse(fs.readFileSync(path.join(dir, 'package.json'))).version !== version) { throw Error(lib); }
+    fs.copyFileSync(path.join(dir, 'LICENSE.txt'), notices + lib + '.txt');
+}
+fs.copyFileSync(path.join(root, 'rpc/LICENSE'), notices + 'vscode-rpc.txt');
+const doc = await pdf.getDocument({ data: new Uint8Array(ai), isEvalSupported: false }).promise;
 const index = {};
 for (const id of Object.keys(languages)) {
-    const technology = aliases[id] || id;
-    if (id === 'dotenv') {
-        const base = 'https://raw.githubusercontent.com/motdotla/dotenv/40e75440337d1de2345dc8326d6108331f583fd8/';
-        await download(base + 'dotenv.svg', output + 'dotenv.svg');
-        await download(base + 'LICENSE', notices + 'dotenv.txt');
-        index[id] = { file: 'dotenv.svg', source: base + 'dotenv.svg', library: 'dotenv', license: 'BSD-2-Clause', mark: '.env' };
-        continue;
+    const mark = aliases[id] || id;
+    const board = boards[mark];
+    if (board) {
+        const file = 'rpc-' + mark + '.png';
+        const page = await doc.getPage(board);
+        const canvas = createCanvas(1024, 1024);
+        const viewport = page.getViewport({ scale: 8 });
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+        fs.writeFileSync(base + file, canvas.toBuffer('image/png'));
+        index[id] = { file, source: 'https://github.com/ChakornK/vscode-rpc/blob/' + ref + '/assets/icons.ai',
+            library: 'vscode-rpc', license: 'MIT', mark, board };
+    } else if (id === 'snippets' || id === 'code') {
+        const name = id === 'snippets' ? 'code-square' : 'file-earmark-code';
+        const file = name + '.svg';
+        fs.copyFileSync(path.join(root, 'node_modules/bootstrap-icons/icons', file), base + file);
+        fs.copyFileSync(path.join(root, 'node_modules/bootstrap-icons/LICENSE'), notices + 'bootstrap-icons.txt');
+        index[id] = { file, source: 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/' + file,
+            library: 'bootstrap-icons', license: 'MIT', mark: name, color: '#9bcaf1' };
+    } else {
+        const library = material[id] ? 'material' : vscode[id] ? 'vscode-icons' : 'catppuccin';
+        const [repo, version, folder] = libraries[library];
+        const name = material[id] || vscode[id] || mocha[id] || id;
+        const file = library + '-' + name + '.svg';
+        fs.copyFileSync(path.join(root, library, 'extension', folder, name + '.svg'), base + file);
+        index[id] = { file, source: 'https://github.com/' + repo + '/releases/tag/v' + version,
+            library, license: 'MIT', mark: name, path: folder + name + '.svg' };
     }
-    if (id === 'raku') {
-        index[id] = { file: 'camelia.svg', source: camelia + '.svg', library: 'Raku', license: 'Artistic-2.0', mark: 'Camelia' };
-        continue;
-    }
-    let library = 'devicon', license = 'MIT', mark = technology;
-    let variant = technology === 'less' ? 'plain-wordmark' : technology === 'objectivec' ? 'plain' : 'original';
-    let sourceFile = 'icons/' + technology + '/' + technology + '-' + variant + '.svg';
-    let color, origin;
-    if (formats[id]) {
-        library = 'bootstrap-icons';
-        mark = formats[id];
-        sourceFile = 'icons/' + mark + '.svg';
-    } else if (id === 'cuda-cpp') {
-        library = 'simple-icons';
-        license = 'CC0-1.0';
-        mark = 'nvidia';
-        const info = simple.find(icon => icon.slug === mark);
-        origin = info.source;
-        color = '#' + info.hex;
-        sourceFile = 'icons/' + mark + '.svg';
-    }
-    const file = path.basename(sourceFile);
-    fs.copyFileSync(path.join(modules, library, sourceFile), output + file);
-    index[id] = { file, source: 'https://cdn.jsdelivr.net/npm/' + library + '@' + versions[library] + '/' + sourceFile,
-        library, license, mark, color, origin };
 }
-fs.writeFileSync(output + 'sources.json', JSON.stringify(index, null, 2) + '\n');
+await doc.destroy();
+fs.writeFileSync(base + 'sources.json', JSON.stringify(index, null, 2) + '\n');

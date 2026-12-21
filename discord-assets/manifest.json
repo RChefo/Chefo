@@ -63,10 +63,11 @@
     "height": 1024,
     "languageId": "javascript",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/javascript/javascript-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "javascript"
+      "mark": "javascript",
+      "board": 7
     }
   },
   {
@@ -77,10 +78,11 @@
     "height": 1024,
     "languageId": "typescript",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/typescript/typescript-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "typescript"
+      "mark": "typescript",
+      "board": 8
     }
   },
   {
@@ -91,10 +93,11 @@
     "height": 1024,
     "languageId": "python",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/python/python-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "python"
+      "mark": "python",
+      "board": 16
     }
   },
   {
@@ -105,10 +108,11 @@
     "height": 1024,
     "languageId": "rust",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/rust/rust-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "rust"
+      "mark": "rust",
+      "board": 19
     }
   },
   {
@@ -119,10 +123,11 @@
     "height": 1024,
     "languageId": "java",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/java/java-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "java"
+      "mark": "java",
+      "board": 17
     }
   },
   {
@@ -133,10 +138,11 @@
     "height": 1024,
     "languageId": "kotlin",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/kotlin/kotlin-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "kotlin"
+      "mark": "kotlin",
+      "board": 21
     }
   },
   {
@@ -147,10 +153,11 @@
     "height": 1024,
     "languageId": "go",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/go/go-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "go"
+      "mark": "go",
+      "board": 18
     }
   },
   {
@@ -161,10 +168,11 @@
     "height": 1024,
     "languageId": "ruby",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/ruby/ruby-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "ruby"
+      "mark": "ruby",
+      "board": 26
     }
   },
   {
@@ -175,10 +183,11 @@
     "height": 1024,
     "languageId": "c",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/c/c-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "c"
+      "mark": "c",
+      "board": 11
     }
   },
   {
@@ -189,10 +198,11 @@
     "height": 1024,
     "languageId": "cpp",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/cplusplus/cplusplus-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "cplusplus"
+      "mark": "cpp",
+      "board": 12
     }
   },
   {
@@ -203,10 +213,11 @@
     "height": 1024,
     "languageId": "csharp",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/csharp/csharp-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "csharp"
+      "mark": "csharp",
+      "board": 13
     }
   },
   {
@@ -217,10 +228,11 @@
     "height": 1024,
     "languageId": "php",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/php/php-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "php"
+      "mark": "php",
+      "board": 24
     }
   },
   {
@@ -231,10 +243,11 @@
     "height": 1024,
     "languageId": "swift",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/swift/swift-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "swift"
+      "mark": "swift",
+      "board": 23
     }
   },
   {
@@ -245,10 +258,11 @@
     "height": 1024,
     "languageId": "dart",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/dart/dart-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "dart"
+      "mark": "dart",
+      "board": 20
     }
   },
   {
@@ -259,10 +273,11 @@
     "height": 1024,
     "languageId": "lua",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/lua/lua-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "lua"
+      "mark": "lua",
+      "board": 89
     }
   },
   {
@@ -273,10 +288,11 @@
     "height": 1024,
     "languageId": "scala",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/scala/scala-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "scala"
+      "mark": "scala",
+      "board": 31
     }
   },
   {
@@ -287,10 +303,11 @@
     "height": 1024,
     "languageId": "r",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/r/r-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "r"
+      "mark": "r",
+      "path": "dist/mocha/icons/r.svg"
     }
   },
   {
@@ -301,10 +318,11 @@
     "height": 1024,
     "languageId": "html",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/html5/html5-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "html5"
+      "mark": "html",
+      "board": 9
     }
   },
   {
@@ -315,10 +333,11 @@
     "height": 1024,
     "languageId": "css",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/css/css-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "css"
+      "mark": "css",
+      "board": 10
     }
   },
   {
@@ -329,10 +348,11 @@
     "height": 1024,
     "languageId": "scss",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/sass/sass-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "sass"
+      "mark": "sass",
+      "board": 71
     }
   },
   {
@@ -343,10 +363,11 @@
     "height": 1024,
     "languageId": "json",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/json/json-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "json"
+      "mark": "json",
+      "board": 60
     }
   },
   {
@@ -357,10 +378,11 @@
     "height": 1024,
     "languageId": "markdown",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/markdown/markdown-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "markdown"
+      "mark": "markdown",
+      "board": 65
     }
   },
   {
@@ -371,10 +393,11 @@
     "height": 1024,
     "languageId": "shellscript",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/bash/bash-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "bash"
+      "mark": "bash",
+      "path": "dist/mocha/icons/bash.svg"
     }
   },
   {
@@ -385,10 +408,11 @@
     "height": 1024,
     "languageId": "powershell",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/powershell/powershell-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "powershell"
+      "mark": "powershell",
+      "board": 30
     }
   },
   {
@@ -399,10 +423,11 @@
     "height": 1024,
     "languageId": "sql",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/filetype-sql.svg",
-      "library": "bootstrap-icons",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "filetype-sql"
+      "mark": "database",
+      "path": "dist/mocha/icons/database.svg"
     }
   },
   {
@@ -413,10 +438,11 @@
     "height": 1024,
     "languageId": "yaml",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/yaml/yaml-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "yaml"
+      "mark": "yaml",
+      "board": 61
     }
   },
   {
@@ -427,10 +453,11 @@
     "height": 1024,
     "languageId": "xml",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/xml/xml-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "xml"
+      "mark": "xml",
+      "board": 66
     }
   },
   {
@@ -441,10 +468,11 @@
     "height": 1024,
     "languageId": "vue",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/vuejs/vuejs-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "vuejs"
+      "mark": "vue",
+      "board": 73
     }
   },
   {
@@ -455,10 +483,11 @@
     "height": 1024,
     "languageId": "svelte",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/svelte/svelte-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "svelte"
+      "mark": "svelte",
+      "path": "dist/mocha/icons/svelte.svg"
     }
   },
   {
@@ -469,10 +498,11 @@
     "height": 1024,
     "languageId": "dockerfile",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/docker/docker-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "docker"
+      "mark": "docker",
+      "board": 83
     }
   },
   {
@@ -483,10 +513,11 @@
     "height": 1024,
     "languageId": "javascriptreact",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/react/react-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "react"
+      "mark": "react",
+      "board": 22
     }
   },
   {
@@ -497,10 +528,11 @@
     "height": 1024,
     "languageId": "typescriptreact",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/react/react-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "react"
+      "mark": "react",
+      "board": 22
     }
   },
   {
@@ -511,10 +543,11 @@
     "height": 1024,
     "languageId": "bat",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/terminal.svg",
-      "library": "bootstrap-icons",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "terminal"
+      "mark": "batch",
+      "path": "dist/mocha/icons/batch.svg"
     }
   },
   {
@@ -525,10 +558,11 @@
     "height": 1024,
     "languageId": "bibtex",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/tex/tex-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/material-extensions/vscode-material-icon-theme/releases/tag/v5.41.0",
+      "library": "material",
       "license": "MIT",
-      "mark": "tex"
+      "mark": "bibtex-style",
+      "path": "icons/bibtex-style.svg"
     }
   },
   {
@@ -539,10 +573,11 @@
     "height": 1024,
     "languageId": "chatagent",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/chat-square-text.svg",
-      "library": "bootstrap-icons",
+      "source": "https://github.com/material-extensions/vscode-material-icon-theme/releases/tag/v5.41.0",
+      "library": "material",
       "license": "MIT",
-      "mark": "chat-square-text"
+      "mark": "agent",
+      "path": "icons/agent.svg"
     }
   },
   {
@@ -553,10 +588,11 @@
     "height": 1024,
     "languageId": "clojure",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/clojure/clojure-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "clojure"
+      "mark": "clojure",
+      "board": 32
     }
   },
   {
@@ -567,10 +603,11 @@
     "height": 1024,
     "languageId": "coffeescript",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/coffeescript/coffeescript-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "coffeescript"
+      "mark": "coffeescript",
+      "board": 27
     }
   },
   {
@@ -581,10 +618,11 @@
     "height": 1024,
     "languageId": "cpp_embedded_latex",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/cplusplus/cplusplus-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "cplusplus"
+      "mark": "cpp",
+      "board": 12
     }
   },
   {
@@ -595,12 +633,11 @@
     "height": 1024,
     "languageId": "cuda-cpp",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/nvidia.svg",
-      "library": "simple-icons",
-      "license": "CC0-1.0",
-      "mark": "nvidia",
-      "color": "#76B900",
-      "origin": "https://www.nvidia.com/en-us"
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
+      "license": "MIT",
+      "mark": "cuda",
+      "path": "dist/mocha/icons/cuda.svg"
     }
   },
   {
@@ -611,10 +648,11 @@
     "height": 1024,
     "languageId": "diff",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/file-earmark-diff.svg",
-      "library": "bootstrap-icons",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "file-earmark-diff"
+      "mark": "diff",
+      "path": "dist/mocha/icons/diff.svg"
     }
   },
   {
@@ -625,10 +663,11 @@
     "height": 1024,
     "languageId": "dockercompose",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/docker/docker-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "docker"
+      "mark": "docker",
+      "board": 83
     }
   },
   {
@@ -639,10 +678,11 @@
     "height": 1024,
     "languageId": "dotenv",
     "credit": {
-      "source": "https://raw.githubusercontent.com/motdotla/dotenv/40e75440337d1de2345dc8326d6108331f583fd8/dotenv.svg",
-      "library": "dotenv",
-      "license": "BSD-2-Clause",
-      "mark": ".env"
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
+      "license": "MIT",
+      "mark": "env",
+      "path": "dist/mocha/icons/env.svg"
     }
   },
   {
@@ -653,10 +693,11 @@
     "height": 1024,
     "languageId": "fsharp",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/fsharp/fsharp-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "fsharp"
+      "mark": "fsharp",
+      "board": 15
     }
   },
   {
@@ -667,10 +708,11 @@
     "height": 1024,
     "languageId": "git-commit",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/git/git-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "git"
+      "mark": "git",
+      "board": 67
     }
   },
   {
@@ -681,10 +723,11 @@
     "height": 1024,
     "languageId": "git-rebase",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/git/git-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "git"
+      "mark": "git",
+      "board": 67
     }
   },
   {
@@ -695,10 +738,11 @@
     "height": 1024,
     "languageId": "gradle",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/gradle/gradle-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "gradle"
+      "mark": "gradle",
+      "path": "dist/mocha/icons/gradle.svg"
     }
   },
   {
@@ -709,10 +753,11 @@
     "height": 1024,
     "languageId": "gradle-build",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/gradle/gradle-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "gradle"
+      "mark": "gradle",
+      "path": "dist/mocha/icons/gradle.svg"
     }
   },
   {
@@ -723,10 +768,11 @@
     "height": 1024,
     "languageId": "gradle-kotlin-dsl",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/gradle/gradle-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "gradle"
+      "mark": "gradle",
+      "path": "dist/mocha/icons/gradle.svg"
     }
   },
   {
@@ -737,10 +783,11 @@
     "height": 1024,
     "languageId": "groovy",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/groovy/groovy-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "groovy"
+      "mark": "groovy",
+      "path": "dist/mocha/icons/groovy.svg"
     }
   },
   {
@@ -751,10 +798,11 @@
     "height": 1024,
     "languageId": "handlebars",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/handlebars/handlebars-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "handlebars"
+      "mark": "handlebars",
+      "path": "dist/mocha/icons/handlebars.svg"
     }
   },
   {
@@ -765,10 +813,11 @@
     "height": 1024,
     "languageId": "hlsl",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/file-earmark-code.svg",
-      "library": "bootstrap-icons",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "file-earmark-code"
+      "mark": "shader",
+      "path": "dist/mocha/icons/shader.svg"
     }
   },
   {
@@ -779,10 +828,11 @@
     "height": 1024,
     "languageId": "ignore",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/file-earmark-minus.svg",
-      "library": "bootstrap-icons",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "file-earmark-minus"
+      "mark": "vscode-ignore",
+      "path": "dist/mocha/icons/vscode-ignore.svg"
     }
   },
   {
@@ -793,10 +843,11 @@
     "height": 1024,
     "languageId": "ini",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/gear.svg",
-      "library": "bootstrap-icons",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "gear"
+      "mark": "config",
+      "path": "dist/mocha/icons/config.svg"
     }
   },
   {
@@ -807,10 +858,11 @@
     "height": 1024,
     "languageId": "instructions",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/file-earmark-text.svg",
-      "library": "bootstrap-icons",
+      "source": "https://github.com/material-extensions/vscode-material-icon-theme/releases/tag/v5.41.0",
+      "library": "material",
       "license": "MIT",
-      "mark": "file-earmark-text"
+      "mark": "instructions.clone",
+      "path": "icons/instructions.clone.svg"
     }
   },
   {
@@ -821,10 +873,11 @@
     "height": 1024,
     "languageId": "jade",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/pug/pug-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "pug"
+      "mark": "pug",
+      "path": "dist/mocha/icons/pug.svg"
     }
   },
   {
@@ -835,10 +888,11 @@
     "height": 1024,
     "languageId": "java-properties",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/java/java-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "java"
+      "mark": "java",
+      "board": 17
     }
   },
   {
@@ -849,10 +903,11 @@
     "height": 1024,
     "languageId": "jsonc",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/json/json-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "json"
+      "mark": "json",
+      "board": 60
     }
   },
   {
@@ -863,10 +918,11 @@
     "height": 1024,
     "languageId": "jsonl",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/json/json-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "json"
+      "mark": "json",
+      "board": 60
     }
   },
   {
@@ -877,10 +933,11 @@
     "height": 1024,
     "languageId": "jsx-tags",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/react/react-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "react"
+      "mark": "react",
+      "board": 22
     }
   },
   {
@@ -891,10 +948,11 @@
     "height": 1024,
     "languageId": "julia",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/julia/julia-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "julia"
+      "mark": "julia",
+      "board": 25
     }
   },
   {
@@ -905,10 +963,11 @@
     "height": 1024,
     "languageId": "juliamarkdown",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/julia/julia-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "julia"
+      "mark": "julia",
+      "board": 25
     }
   },
   {
@@ -919,10 +978,11 @@
     "height": 1024,
     "languageId": "latex",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/latex/latex-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "latex"
+      "mark": "latex",
+      "path": "dist/mocha/icons/latex.svg"
     }
   },
   {
@@ -933,10 +993,11 @@
     "height": 1024,
     "languageId": "less",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/less/less-plain-wordmark.svg",
-      "library": "devicon",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "less"
+      "mark": "less",
+      "path": "dist/mocha/icons/less.svg"
     }
   },
   {
@@ -947,10 +1008,11 @@
     "height": 1024,
     "languageId": "log",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/journal-text.svg",
-      "library": "bootstrap-icons",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "journal-text"
+      "mark": "log",
+      "path": "dist/mocha/icons/log.svg"
     }
   },
   {
@@ -961,10 +1023,11 @@
     "height": 1024,
     "languageId": "makefile",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/tools.svg",
-      "library": "bootstrap-icons",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "tools"
+      "mark": "makefile",
+      "path": "dist/mocha/icons/makefile.svg"
     }
   },
   {
@@ -975,10 +1038,11 @@
     "height": 1024,
     "languageId": "markdown-math",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/markdown/markdown-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "markdown"
+      "mark": "markdown",
+      "board": 65
     }
   },
   {
@@ -989,10 +1053,11 @@
     "height": 1024,
     "languageId": "markdown_latex_combined",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/markdown/markdown-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "markdown"
+      "mark": "markdown",
+      "board": 65
     }
   },
   {
@@ -1003,10 +1068,11 @@
     "height": 1024,
     "languageId": "objective-c",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/objectivec/objectivec-plain.svg",
-      "library": "devicon",
+      "source": "https://github.com/material-extensions/vscode-material-icon-theme/releases/tag/v5.41.0",
+      "library": "material",
       "license": "MIT",
-      "mark": "objectivec"
+      "mark": "objective-c",
+      "path": "icons/objective-c.svg"
     }
   },
   {
@@ -1017,10 +1083,11 @@
     "height": 1024,
     "languageId": "objective-cpp",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/cplusplus/cplusplus-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/material-extensions/vscode-material-icon-theme/releases/tag/v5.41.0",
+      "library": "material",
       "license": "MIT",
-      "mark": "cplusplus"
+      "mark": "objective-cpp",
+      "path": "icons/objective-cpp.svg"
     }
   },
   {
@@ -1031,10 +1098,11 @@
     "height": 1024,
     "languageId": "perl",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/perl/perl-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "perl"
+      "mark": "perl",
+      "path": "dist/mocha/icons/perl.svg"
     }
   },
   {
@@ -1045,10 +1113,11 @@
     "height": 1024,
     "languageId": "prompt",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/chat-left-text.svg",
-      "library": "bootstrap-icons",
+      "source": "https://github.com/material-extensions/vscode-material-icon-theme/releases/tag/v5.41.0",
+      "library": "material",
       "license": "MIT",
-      "mark": "chat-left-text"
+      "mark": "prompt",
+      "path": "icons/prompt.svg"
     }
   },
   {
@@ -1059,10 +1128,11 @@
     "height": 1024,
     "languageId": "properties",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/sliders.svg",
-      "library": "bootstrap-icons",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "sliders"
+      "mark": "properties",
+      "path": "dist/mocha/icons/properties.svg"
     }
   },
   {
@@ -1073,10 +1143,11 @@
     "height": 1024,
     "languageId": "raku",
     "credit": {
-      "source": "https://raw.githubusercontent.com/Raku/mu/955caf36c4387c2f39cff15552f7f69bca47f6d4/misc/camelia.svg",
-      "library": "Raku",
-      "license": "Artistic-2.0",
-      "mark": "Camelia"
+      "source": "https://github.com/vscode-icons/vscode-icons/releases/tag/v13.0.0",
+      "library": "vscode-icons",
+      "license": "MIT",
+      "mark": "file_type_raku",
+      "path": "icons/file_type_raku.svg"
     }
   },
   {
@@ -1087,10 +1158,11 @@
     "height": 1024,
     "languageId": "razor",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/dotnetcore/dotnetcore-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "dotnetcore"
+      "mark": "razor",
+      "path": "dist/mocha/icons/razor.svg"
     }
   },
   {
@@ -1101,10 +1173,11 @@
     "height": 1024,
     "languageId": "restructuredtext",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/file-earmark-richtext.svg",
-      "library": "bootstrap-icons",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "file-earmark-richtext"
+      "mark": "readme",
+      "path": "dist/mocha/icons/readme.svg"
     }
   },
   {
@@ -1115,10 +1188,11 @@
     "height": 1024,
     "languageId": "search-result",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/search.svg",
-      "library": "bootstrap-icons",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "search"
+      "mark": "search",
+      "path": "dist/mocha/icons/search.svg"
     }
   },
   {
@@ -1129,10 +1203,11 @@
     "height": 1024,
     "languageId": "shaderlab",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/unity/unity-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/catppuccin/vscode-icons/releases/tag/v1.26.0",
+      "library": "catppuccin",
       "license": "MIT",
-      "mark": "unity"
+      "mark": "unity",
+      "path": "dist/mocha/icons/unity.svg"
     }
   },
   {
@@ -1146,7 +1221,8 @@
       "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/code-square.svg",
       "library": "bootstrap-icons",
       "license": "MIT",
-      "mark": "code-square"
+      "mark": "code-square",
+      "color": "#9bcaf1"
     }
   },
   {
@@ -1157,10 +1233,11 @@
     "height": 1024,
     "languageId": "tex",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/tex/tex-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/material-extensions/vscode-material-icon-theme/releases/tag/v5.41.0",
+      "library": "material",
       "license": "MIT",
-      "mark": "tex"
+      "mark": "tex",
+      "path": "icons/tex.svg"
     }
   },
   {
@@ -1171,10 +1248,11 @@
     "height": 1024,
     "languageId": "vb",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/visualbasic/visualbasic-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/vscode-icons/vscode-icons/releases/tag/v13.0.0",
+      "library": "vscode-icons",
       "license": "MIT",
-      "mark": "visualbasic"
+      "mark": "file_type_vb",
+      "path": "icons/file_type_vb.svg"
     }
   },
   {
@@ -1185,10 +1263,11 @@
     "height": 1024,
     "languageId": "wat",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/wasm/wasm-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "wasm"
+      "mark": "wasm",
+      "board": 35
     }
   },
   {
@@ -1199,10 +1278,11 @@
     "height": 1024,
     "languageId": "xsl",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/xml/xml-original.svg",
-      "library": "devicon",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "xml"
+      "mark": "xml",
+      "board": 66
     }
   },
   {
@@ -1213,10 +1293,11 @@
     "height": 1024,
     "languageId": "plaintext",
     "credit": {
-      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/filetype-txt.svg",
-      "library": "bootstrap-icons",
+      "source": "https://github.com/ChakornK/vscode-rpc/blob/4ea709c2aa7b31f8578c780ed734ceaa1f2455e4/assets/icons.ai",
+      "library": "vscode-rpc",
       "license": "MIT",
-      "mark": "filetype-txt"
+      "mark": "text",
+      "board": 64
     }
   },
   {
@@ -1230,7 +1311,8 @@
       "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/file-earmark-code.svg",
       "library": "bootstrap-icons",
       "license": "MIT",
-      "mark": "file-earmark-code"
+      "mark": "file-earmark-code",
+      "color": "#9bcaf1"
     }
   }
 ]
