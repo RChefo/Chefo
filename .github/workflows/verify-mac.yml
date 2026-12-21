@@ -1,0 +1,55 @@
+name: Verify existing Chefo disk images
+on:
+  workflow_dispatch:
+    inputs:
+      build_id:
+        description: Native macOS workflow run ID on main
+        required: true
+        type: string
+      arch:
+        type: choice
+        required: true
+        options: [arm64, x64]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  installed:
+    runs-on: ${{ inputs.arch == 'arm64' && 'macos-15' || 'macos-15-intel' }}
+    timeout-minutes: 25
+    env:
+      EXPECT_ARCH: ${{ inputs.arch }}
+      SOURCE_RUN: ${{ inputs.build_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Confirm build provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" | jq -e --arg repo "$GITHUB_REPOSITORY" '.head_repository.full_name == $repo and .event == "workflow_dispatch" and .head_branch == "main" and .path == ".github/workflows/mac.yml"'
+          node -e "if(process.arch!==process.env.EXPECT_ARCH)process.exit(1)"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_id }}
+          name: Chefo-macOS-${{ inputs.arch }}
+          path: image
+      - name: Prepare isolated test runner
+        run: |
+          npm install --ignore-scripts --prefix "$RUNNER_TEMP/qa" @playwright/test@1.66.1 jsonc-parser@3.3.1
+          echo "NODE_PATH=$RUNNER_TEMP/qa/node_modules" >> "$GITHUB_ENV"
+          mkdir -p applications/electron/dist
+          cp image/applications/electron/dist/*.dmg applications/electron/dist/
+          shasum -a 256 applications/electron/dist/*.dmg
+      - run: bash tests/mac-installed.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Chefo-tests-${{ inputs.arch }}
+          path: artifacts/mac-*

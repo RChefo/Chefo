@@ -73,7 +73,7 @@ module.exports=async ({page,dir,config,root,probe,sleep,edit,report,persist,arti
     record('urls',page.frames().map(f=>f.url().slice(0,100)));
     const content=async term=>{
         for(let i=0;i<30;i++){
-            const frame=page.frames().find(f=>/^http:\/\/(localhost|127\.0\.0\.1):\d+\/index.html/.test(f.url()));
+            const frame=page.frames().find(f=>/^http:\/\/(localhost|127\.0\.0\.1):\d+\/(?:[^?#]+\/)?index\.html(?:[?#]|$)/.test(f.url()));
             if(frame && (await frame.locator('h1').textContent({timeout:250}).catch(()=>''))===term) return true;
             await sleep(250);
         }
@@ -82,12 +82,14 @@ module.exports=async ({page,dir,config,root,probe,sleep,edit,report,persist,arti
     record('rendered',await content('Chefo preview'));
     put('index.html','<h1>Updated page</h1>');
     record('refreshed',await content('Updated page'));
+    record('rootWarning',report.preview.text.includes('not a child of the server root'));
     await command('livePreview.end');
     const assert=require('node:assert/strict');
     for (const [key,value] of Object.entries(report.features)) {
         if(key!=='user') assert.equal(value,key!=='trackingLoaded',key);
     }
     for (const key of ['published','exported','restored','savedProject','rendered','refreshed']) assert.equal(report[key],true,key);
+    assert.equal(report.rootWarning,false);
     assert.ok(report.history>0);
     assert.ok(report.graphText.some(text=>text.includes('main')));
     assert.ok(report.diagnostics.some(([s])=>s==='cSpell') && report.diagnostics.some(([s])=>s==='ts'));

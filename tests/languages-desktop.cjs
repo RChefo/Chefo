@@ -6,7 +6,7 @@ const path = require('node:path');
 const executablePath = process.env.CHEFO_EXE;
 if (!executablePath || !fs.existsSync(executablePath)) { throw Error('Set CHEFO_EXE to the installed Windows executable'); }
 const clean = process.env.CHEFO_CLEAN_PATH === '1';
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'chefo-languages-'));
+const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'chefo-languages-'));
 const config = path.join(dir, 'config');
 const root = path.join(dir, 'Sample');
 const artifact = path.resolve('artifacts', process.env.CHEFO_REPORT || 'languages');
