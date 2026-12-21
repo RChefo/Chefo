@@ -7,20 +7,65 @@ on:
         description: Rebuild an existing protected v tag from main
         required: true
         type: string
+      mac_run:
+        description: Optional previous trusted main dispatch with both Mac tests passed for this tag
+        type: string
   push:
     tags: ['v*']
 permissions:
   contents: read
 jobs:
+  reuse-tested-mac:
+    if: inputs.mac_run && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    strategy:
+      matrix:
+        os: [macos-15, macos-15-intel]
+    env:
+      PRIOR: ${{ inputs.mac_run }}
+      TAG: ${{ inputs.tag }}
+      OS: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require the matching tag, trusted workflow and successful native test job
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$PRIOR" =~ ^[0-9]+$ ]]
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]]
+          git merge-base --is-ancestor "refs/tags/$TAG^{commit}" HEAD
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PRIOR" > prior.json
+          sha=$(jq -er --arg repo "$GITHUB_REPOSITORY" --arg title "Chefo $TAG" 'select(.head_repository.full_name==$repo and .event=="workflow_dispatch" and .head_branch=="main" and .display_title==$title and .path==".github/workflows/release-build.yml") | .head_sha' prior.json)
+          git merge-base --is-ancestor "$sha" HEAD
+          git merge-base --is-ancestor "refs/tags/$TAG^{commit}" "$sha"
+          # Only a previously reviewed version that checked out the exact tag.
+          git diff --exit-code d14e778feb5480c482a1ca45beeeb94058792bb1 "$sha" -- .github/workflows/release-build.yml
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PRIOR/jobs" | jq -e --arg job "build ($OS," '.jobs[] | select((.name|startswith($job)) and .conclusion=="success") | .id'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.mac_run }}
+          name: chefo-${{ matrix.os }}
+          path: image
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chefo-${{ matrix.os }}
+          path: image/*.dmg
+          if-no-files-found: error
+          retention-days: 5
+          compression-level: 0
   build:
     if: github.event_name == 'push' || github.ref == 'refs/heads/main'
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {os: windows-2022, arch: x64}
-          - {os: macos-15, arch: arm64}
-          - {os: macos-15-intel, arch: x64}
+        include: ${{ fromJSON(inputs.mac_run && '[{"os":"windows-2022","arch":"x64"}]' || '[{"os":"windows-2022","arch":"x64"},{"os":"macos-15","arch":"arm64"},{"os":"macos-15-intel","arch":"x64"}]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 100
     defaults:
@@ -61,6 +106,26 @@ jobs:
             $result = Start-Process "$installer\setup.exe" -ArgumentList "modify --installPath ""$vs"" --add $component --quiet --norestart --noUpdateInstaller" -WindowStyle Hidden -PassThru -Wait
             if ($result.ExitCode -notin 0,3010) { throw "Visual Studio installer returned $($result.ExitCode)" }
           }
+      - name: Verify and extract the MSVC Rust archives without Windows Server tar XZ detection
+        if: runner.os == 'Windows'
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          $pins = Get-Content configs/language-tools.json -Raw | ConvertFrom-Json
+          $dir = New-Item -ItemType Directory -Force vendor/language-cache
+          foreach ($id in 'rustfmt','rustc') {
+            $pin = $pins.$id
+            $name = [IO.Path]::GetFileName(([uri]$pin.url).AbsolutePath)
+            $archive = Join-Path $dir.FullName $name
+            curl.exe --retry 4 --max-time 120 -fLsS $pin.url -o $archive
+            if ($LASTEXITCODE -or (Get-FileHash -LiteralPath $archive).Hash -ne $pin.sha256) { throw "Invalid $id archive" }
+            $tar = [IO.Path]::ChangeExtension($archive,$null)
+            7z x -y -bso0 "-o$($dir.FullName)" $archive
+            if ($LASTEXITCODE -or !(Test-Path -LiteralPath $tar)) { throw "Could not unpack $id XZ" }
+            7z x -y -bso0 "-o$($dir.FullName)" $tar
+            if ($LASTEXITCODE -or !(Test-Path -LiteralPath (Join-Path ([IO.Path]::ChangeExtension($tar,$null)) 'LICENSE-MIT'))) { throw "Could not unpack $id TAR" }
+            Write-Output "Verified and unpacked $id"
+          }
       - run: yarn install --frozen-lockfile --network-timeout 180000
       - run: |
           export RUSTUP_TOOLCHAIN=1.94.1
@@ -74,11 +139,21 @@ jobs:
           yarn prepare:desktop
       - if: runner.os == 'macOS'
         run: node scripts/mac-plugins.mjs
-      - name: Build native desktop with platform archive tools
+      - run: node scripts/productivity.mjs
         shell: pwsh
         env:
           RUSTUP_TOOLCHAIN: '1.94.1'
-        run: yarn build
+      - run: yarn fetch:languages
+        shell: pwsh
+        timeout-minutes: 18
+      - run: yarn fetch:material
+        shell: pwsh
+      - run: yarn brand && yarn build:extensions && node scripts/discord-art.mjs
+        shell: pwsh
+      - run: yarn electron build:prod
+        shell: pwsh
+        env:
+          RUSTUP_TOOLCHAIN: '1.94.1'
       - name: Check integrity, recovery and native adapters
         run: |
           node --test tests/updates.test.cjs tests/native.test.cjs
