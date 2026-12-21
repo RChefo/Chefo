@@ -134,6 +134,16 @@ async function run(){
         await now.click();
         await wait(()=>events.includes('Downloading'),90000);
         await page.screenshot({path:'artifacts/update-download.png'});
+        if(process.env.TEST_CANCEL==='true'){
+            await button('Cancel').click();
+            await wait(()=>events.includes('update canceled')&&!stages().length,60000);
+            assert.equal(await app.evaluate(({app})=>app.getVersion()),FROM);
+            assert.ok(fs.readFileSync(path.join(project,'Recipe.txt'),'utf8').startsWith('unsaved untouched'));
+            await check();
+            await now.click();
+            await page.getByText(/Downloading/).first().waitFor({timeout:90000});
+            console.log('PASS canceled live download, cleaned staging and retried');
+        }
         await wait(()=>closed||events.includes('Could not stage')||events.includes('Package verification failed')||events.includes('download was interrupted'),900000);
         assert.ok(closed);
         const first=reports().find(valid).pid;
@@ -143,6 +153,10 @@ async function run(){
         for(const name of ['Downloading','Verifying the signed package','Preparing installation'])assert.ok(events.includes(name),name);
         assert.equal(JSON.parse(fs.readFileSync(path.join(config,'settings.json')))['editor.fontSize'],17);
         assert.ok(fs.readFileSync(path.join(project,'Recipe.txt'),'utf8').startsWith('unsaved untouched'));
+        if(process.env.TEST_CLEANUP==='true'){
+            await wait(()=>stages().length===0,150000);
+            console.log('PASS completed staging cleanup');
+        }
         console.log('PASS automatic offer, later, dirty veto, approval, download, verification, restart, version and restored state',FROM,TO);
     }finally{
         if(page&&!closed)await page.screenshot({path:'artifacts/update-final.png'}).catch(()=>{});

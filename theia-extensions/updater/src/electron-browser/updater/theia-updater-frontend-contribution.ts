@@ -121,7 +121,11 @@ export class TheiaUpdaterFrontendContribution implements CommandContribution, Me
         });
         this.updaterClient.onError(({message})=>{
             this.stopProgress();
-            void this.messageService.error(message);
+            if (message.startsWith('Save all files')) {
+                void this.messageService.warn(message, { timeout: 4000 });
+            } else {
+                void this.messageService.error(message);
+            }
         });
         this.updaterClient.onCancel(()=>{
             this.stopProgress();
@@ -154,7 +158,7 @@ export class TheiaUpdaterFrontendContribution implements CommandContribution, Me
     }
 
     private async showOffer(info:UpdateInfo): Promise<void> {
-        const action=await this.messageService.info('Chefo '+info.version+' is available\n'+info.notes+
+        const action=await this.messageService.info('Chefo '+info.version+' is available.\n'+info.notes+
             '\nChefo will restart after installation.', {timeout:0},'Update Now','Later');
         if (action==='Update Now') { void this.updater.downloadUpdate(info.version); }
     }

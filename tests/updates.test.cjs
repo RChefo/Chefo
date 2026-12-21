@@ -60,3 +60,25 @@ test('real HTTP interruption, cancellation, HTTP error, corruption and clean ret
     for(const name of ['drop','cancel','short','large','404','corrupt'])await assert.rejects(get(name));
     await get('retry');
 });
+
+test('cleanup removes completed control files but keeps live jobs, mounted images, backups and unrelated data',async t=>{
+    const parent=fs.mkdtempSync(path.join(os.tmpdir(),'chefo-stage-'));
+    t.after(()=>fs.rmSync(parent,{recursive:true,force:true,maxRetries:5}));
+    const stages=['abc123','def456','uvw000','aaa000','bbb001','ccc002'].map(suffix=>path.join(parent,'.chefo-update-'+suffix));
+    for(const stage of stages){
+        fs.mkdirSync(stage);
+        fs.writeFileSync(path.join(stage,'approved'),'');
+        fs.writeFileSync(path.join(stage,'prepared'),version);
+        fs.writeFileSync(path.join(stage,'finished'),'done');
+    }
+    fs.writeFileSync(path.join(stages[0],'chefo-helper.exe'),'worker');
+    fs.mkdirSync(path.join(stages[1],'image'));
+    fs.mkdirSync(path.join(stages[2],'previous'));
+    fs.unlinkSync(path.join(stages[3],'finished'));
+    fs.mkdirSync(path.join(stages[4],'image'));
+    fs.writeFileSync(path.join(stages[4],'image','mounted'),'keep');
+    fs.writeFileSync(path.join(stages[5],'file'),'keep');
+    await api.cleanupFinished(parent);
+    assert.deepEqual(stages.map(p=>fs.existsSync(p)),[false,false,true,true,true,true]);
+    for(const dir of stages.slice(2))assert.ok(fs.existsSync(path.join(dir,'approved')));
+});

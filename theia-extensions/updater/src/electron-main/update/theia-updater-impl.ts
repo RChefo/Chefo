@@ -19,7 +19,7 @@ import { dirname, join, resolve } from 'node:path';
 import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import { once } from 'node:events';
-import { Offer, select, catalogue, assetUrl, authenticate, download, verifyPackage } from './release.js';
+import { cleanupFinished, Offer, select, catalogue, assetUrl, authenticate, download, verifyPackage } from './release.js';
 const run = promisify(execFile);
 const mac = process.platform === 'darwin';
 const arch = mac && app.runningUnderARM64Translation ? 'arm64' : process.arch;
@@ -64,6 +64,10 @@ export class TheiaUpdaterImpl implements TheiaUpdater, ElectronMainApplicationCo
 
     onStart(application: ElectronMainApplication): void {
         this.application=application;
+        if (app.isPackaged) {
+            const parent = mac ? resolve(process.execPath, '../../../..') : app.getPath('userData');
+            setTimeout(() => void cleanupFinished(parent).catch(() => undefined), 60000).unref();
+        }
     }
     onStop(): void {
         clearInterval(this.timer);
@@ -142,7 +146,8 @@ export class TheiaUpdaterImpl implements TheiaUpdater, ElectronMainApplicationCo
 
     async downloadUpdate(version:string):Promise<void> {
         const offer=this.offer;
-        if (this.busy || !app.isPackaged) { return; }
+        if (!app.isPackaged) { return; }
+        if (this.busy) { return; }
         if (!offer || offer.version!==version) {
             this.error('This update notice is no longer current. Check for updates again.');
             return;

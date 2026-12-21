@@ -2,6 +2,14 @@ name: Installed release upgrade
 on:
   workflow_dispatch:
     inputs:
+      cancel:
+        description: Cancel the first real download and retry
+        type: boolean
+        default: false
+      cleanup:
+        description: Require the target version to clean the completed staging directory
+        type: boolean
+        default: false
       target:
         type: choice
         description: Installed application to verify
@@ -25,6 +33,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
+      TEST_CANCEL: ${{ inputs.cancel }}
+      TEST_CLEANUP: ${{ inputs.cleanup }}
       FROM: ${{ inputs.from }}
       TO: ${{ inputs.to }}
       EXPECT_ARCH: ${{ matrix.os == 'macos-15' && 'arm64' || 'x64' }}

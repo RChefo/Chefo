@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { createHash, createPublicKey, verify } from 'node:crypto';
-import { open } from 'node:fs/promises';
+import { open, readdir, readFile, rmdir, unlink } from 'node:fs/promises';
+import { join } from 'node:path';
 import { createReadStream } from 'node:fs';
 import semver from 'semver';
 import publisher from './publisher.json' with { type: 'json' };
@@ -82,4 +83,27 @@ export async function verifyPackage(file: string, offer: Offer, signal: AbortSig
     const hash=createHash('sha256');
     for await (const bytes of createReadStream(file,{signal})) { hash.update(bytes); }
     if (hash.digest('hex') !== offer.sha256) { throw Error('Package verification failed'); }
+}
+
+// A running Windows helper cannot delete itself. Retire completed handoffs
+// after the restart, never traversing a recovery tree or an active mount.
+export async function cleanupFinished(parent: string): Promise<void> {
+    const allowed = new Set(['prepared', 'approved', 'finished', 'chefo-helper.exe']);
+    for (const item of await readdir(parent, { withFileTypes: true })) {
+        if (!item.isDirectory() || !/^\.chefo-update-[a-zA-Z0-9]{6}$/.test(item.name)) { continue; }
+        const folder = join(parent, item.name);
+        try {
+            const entries = await readdir(folder, { withFileTypes: true });
+            if (!entries.every(e => (e.isFile() && allowed.has(e.name)) || (e.isDirectory() && e.name === 'image'))) { continue; }
+            const names = new Set(entries.map(e => e.name));
+            if (!['approved', 'prepared', 'finished'].every(name => names.has(name))) { continue; }
+            if (await readFile(join(folder, 'finished'), 'utf8') !== 'done' ||
+                !semver.valid(await readFile(join(folder, 'prepared'), 'utf8'))) { continue; }
+            if (names.has('image')) { await rmdir(join(folder, 'image')); }
+            for (const name of ['chefo-helper.exe', 'approved', 'prepared', 'finished']) {
+                if (names.has(name)) { await unlink(join(folder, name)); }
+            }
+            await rmdir(folder);
+        } catch { /* Locked files or another instance can delay cleanup. */ }
+    }
 }
