@@ -24,6 +24,16 @@ async function probe({ op, file, id, code, apply }) {
             } catch (e) { result[name] = String(e); }
         }
         result.trackingLoaded = Object.keys(require.cache).some(key => /vscode-wakatime[\\/]extension[\\/]dist/i.test(key));
+        if (id==='switches') {
+            const files=Object.keys(require.cache);
+            result.entries={};
+            for(const name of ['WakaTime.vscode-wakatime','alefragnani.project-manager','mhutchie.git-graph','ms-vscode.live-server']){
+                const ext=v.extensions.getExtension(name);
+                const main=require(path.join(ext.extensionPath,'package.json')).chefo.main;
+                const prefix=path.resolve(ext.extensionPath,main).toLowerCase();
+                result.entries[name]=files.some(file=>file.toLowerCase().startsWith(prefix));
+            }
+        }
         result.profileMatches = process.env.CHEFO_PROFILE_DIR === path.join(process.env.CHEFO_FIXTURE,'config');
         result.user = v.workspace.getConfiguration('chefo').inspect('sync.enabled');
         return result;

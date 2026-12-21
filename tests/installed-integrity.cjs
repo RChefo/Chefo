@@ -27,8 +27,17 @@ async function compare() {
         result.bytes += fs.statSync(src).size;
         if (!fs.existsSync(dest) || await hash(src) !== await hash(dest)) { result.mismatches.push(relative); }
     }
+    result.unexpected=[];
+    for (const item of fs.readdirSync(installation,{recursive:true,withFileTypes:true})) {
+        if (!item.isFile()) { continue; }
+        const relative=path.relative(installation,path.join(item.parentPath,item.name));
+        if (!['Uninstall Chefo.exe','uninstallerIcon.ico'].includes(relative) && !fs.existsSync(path.join(reference,relative))) {
+            result.unexpected.push(relative);
+        }
+    }
     fs.writeFileSync('artifacts/installed-integrity.json',JSON.stringify(result,null,2));
     console.log(result.files,'files',result.bytes,'bytes',result.mismatches.length,'mismatches');
     assert.deepEqual(result.mismatches,[]);
+    assert.deepEqual(result.unexpected,[]);
 }
 compare().catch(e=>{console.error(e);process.exitCode=1;});

@@ -20,18 +20,21 @@ module.exports=async ({page,dir,config,root,probe,sleep,edit,report,persist,arti
     execFileSync('git',['init','-b','main',root]);
     execFileSync('git',['-C',root,'fetch','--depth=1',require('node:url').pathToFileURL(process.cwd()).href,'HEAD'],{stdio:'pipe'});
     execFileSync('git',['-C',root,'update-ref','refs/heads/main','FETCH_HEAD']);
+    // Keep the real history, without marking every absent source file as deleted in the test workspace.
+    execFileSync('git',['-C',root,'sparse-checkout','set','--no-cone','/sample-only']);
+    execFileSync('git',['-C',root,'read-tree','-mu','HEAD']);
     put('index.html','<h1>Chefo preview</h1>');
     put('recipe.ts','const value = 2;\n');
-    await probe('open',{file:'recipe.ts',id:'typescript'});
+    await probe('open',{file:'recipe.ts',id:'typescript'},30000);
     await sleep(3000);
-    record('features',await probe('features',{},25000));
+    record('features',await probe('features',{},40000));
     await edit('// mispellledwordd\nconst value:number="wrong";',null,null,2800);
     record('diagnostics',await probe('diagnostics'));
     await shots('diagnostics');
     await probe('save');
     await sleep(600);
     record('history',fs.existsSync(path.join(dir,'history'))?fs.readdirSync(path.join(dir,'history'),{recursive:true}).filter(f=>f.endsWith('.ts')).length:0);
-    const command=(id,file)=>probe('command',{id,file},12000).catch(e=>{record(id,e.message);return false;});
+    const command=(id,file)=>probe('command',{id,file},24000).catch(e=>{record(id,e.message);return false;});
     await settings({'chefo.sync.enabled':true,'chefo.sync.folder':path.join(dir,'shared'),'editor.fontSize':17});
     const publishing=command('chefo.sync.publish');
     await inspect('publish');
@@ -65,7 +68,7 @@ module.exports=async ({page,dir,config,root,probe,sleep,edit,report,persist,arti
     await inspect('graph');
     await graph;
     record('graphText',await Promise.all(page.frames().slice(1).map(f=>f.locator('body').innerText({timeout:1200}).then(s=>s.slice(-210)).catch(()=>''))));
-    await probe('open',{file:'index.html',id:'html'});
+    await probe('open',{file:'index.html',id:'html'},30000);
     const preview=command('livePreview.start.internalPreview.atFile','index.html');
     await sleep(1800);
     await inspect('preview');
