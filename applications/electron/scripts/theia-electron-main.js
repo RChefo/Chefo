@@ -39,6 +39,13 @@ if (isAppImage) {
     process.env.THEIA_DEFAULT_PLUGINS = `local-dir:${bundledPluginsDir}`;
 }
 
+// The plugin deployer initializes the original theme's writable profile directory.
+const material = require('./material-theme');
+process.env.CHEFO_MATERIAL_SOURCE = isInsideAsar ? path.join(process.resourcesPath, 'app', 'icon-themes')
+    : path.resolve(__dirname, '../../../vendor', 'material-' + material.version);
+process.env.CHEFO_MATERIAL_PROFILE = path.join(process.env.THEIA_CONFIG_DIR || path.join(os.homedir(), '.chefo'),
+    'builtin-themes', 'material-' + material.version);
+
 // Prefer a configured Git installation, with a self-contained fallback on clean PCs.
 if (process.platform === 'win32' && isInsideAsar) {
     process.env.PATH += path.delimiter + path.join(process.resourcesPath, 'git', 'cmd');

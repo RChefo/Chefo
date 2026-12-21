@@ -11,6 +11,10 @@ Changes include the workbench, branding, default themes, installer, packaging an
 
 ---
 
+## Material Icon Theme
+
+Chefo includes [Material Icon Theme 5.41.0](https://github.com/material-extensions/vscode-material-icon-theme/tree/v5.41.0) by Material Extensions. Copyright (c) 2025 Material Extensions. The unmodified upstream VSIX contents, including the [MIT license](licenses/material-icon-theme.txt), are bundled in `resources/app/icon-themes/PKief.material-icon-theme/extension`. Individual marks remain the property of their owners. Theia loads the extension as a system plugin. Chefo adapts the host selector and breadcrumb behavior in `theia-extensions/product/src/browser/material-theme-adapter.ts`.
+
 ## Discord artwork
 
 Chefo's Rich Presence includes artwork by [ChakornK](https://github.com/ChakornK/vscode-rpc), [Catppuccin Icons](https://github.com/catppuccin/vscode-icons), [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme), [vscode-icons](https://github.com/vscode-icons/vscode-icons) and [Bootstrap Icons](https://icons.getbootstrap.com/), distributed under their MIT licenses. The [manifest](discord-assets/manifest.json) identifies the images, the source for each technology mark and the associated library license. [Notices and license texts](discord-assets/licenses) are also installed in `resources/licenses/discord`. Technology trademarks and marks remain the property of their respective owners. Their use identifies editor modes and does not imply endorsement.

@@ -23,6 +23,8 @@ files:
 extraResources:
   - from: ../../plugins
     to: app/plugins
+  - from: ../../vendor/material-5.41.0
+    to: app/icon-themes
   - from: ../../vendor/MinGit
     to: git
   - from: ../../discord-assets/licenses

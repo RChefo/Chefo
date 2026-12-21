@@ -32,9 +32,10 @@ test('all 73 Theia packages match the desktop baseline', () => {
 });
 
 test('bundled extension identities and versions', () => {
-    assert.equal(Object.keys(expected).length, 97);
+    assert.equal(Object.keys(expected).length, 98);
     for (const [id, version] of Object.entries(expected)) {
-        const manifest = require('../plugins/' + id + '/extension/package.json');
+        const base = id === 'PKief.material-icon-theme' ? '../vendor/material-' + version : '../plugins';
+        const manifest = require(base + '/' + id + '/extension/package.json');
         assert.equal((manifest.publisher + '.' + manifest.name).toLowerCase(), id.toLowerCase());
         assert.equal(manifest.version, version, id);
     }
@@ -66,7 +67,7 @@ test('accessibility and product styling are included', () => {
 test('packaged runtime includes native components, Git, notices and extensions', () => {
     const resources = path.join(dist, 'win-unpacked/resources');
     for (const id of Object.keys(expected)) {
-        assert.ok(fs.existsSync(path.join(resources, 'app/plugins', id, 'extension/package.json')), id);
+        assert.ok(fs.existsSync(path.join(resources, id === 'PKief.material-icon-theme' ? 'app/icon-themes' : 'app/plugins', id, 'extension/package.json')), id);
     }
     for (const name of ['rg.exe','keymapping.node','watcher.node','keytar.node','drivelist.node','crypt32.node']) {
         assert.ok(fs.existsSync(path.join(resources, 'app.asar.unpacked/lib/backend/native', name)), name);

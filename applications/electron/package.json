@@ -3,7 +3,7 @@
   "name": "chefo",
   "description": "Chefo desktop code editor",
   "productName": "Chefo",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "main": "scripts/theia-electron-main.js",
   "license": "MIT",
   "author": "RChefo",
@@ -37,7 +37,8 @@
             "width": 446
           }
         },
-        "defaultTheme": "chefo-ember"
+        "defaultTheme": "chefo-ember",
+        "defaultIconTheme": "material-icon-theme"
       }
     },
     "backend": {
@@ -131,10 +132,10 @@
     "fs-extra": "^9.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "chefo-launcher-ext": "1.1.1",
-    "chefo-product-ext": "1.1.1",
-    "chefo-updater-ext": "1.1.1",
-    "chefo-discord-ext": "1.1.1"
+    "chefo-launcher-ext": "1.2.0",
+    "chefo-product-ext": "1.2.0",
+    "chefo-updater-ext": "1.2.0",
+    "chefo-discord-ext": "1.2.0"
   },
   "devDependencies": {
     "@theia/bundle-plugin": "1.78.0",

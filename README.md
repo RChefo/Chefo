@@ -35,6 +35,10 @@ The installer includes the Electron runtime, the editor backend, built-in extens
 
 Chefo keeps its application data separate from Theia IDE. The default user configuration folder is `%USERPROFILE%\.chefo`. Existing Theia and VS Code workspace metadata, extension IDs, command IDs and inter-process interfaces retain their upstream names for compatibility.
 
+## Material Icon Theme
+
+The 1.2 desktop build includes the original [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) extension and selects it by default. Existing icon theme choices take priority. Search Settings for `workbench.iconTheme` to choose a different theme or None. Search for `material-icon-theme` to change folder styles, icon packs, associations and colors. No separate download is needed. See [icon settings and tests](docs/material-icons.md).
+
 ## Discord Rich Presence
 
 The built-in integration is **off by default**. Each shareable field also starts off. Open **Settings → User → Discord Rich Presence** to choose your project, file, cursor line, language icon, timer and activity options independently. Preview your choices locally without running Discord. When you enable sharing, Chefo connects to the Discord desktop client on Windows. This development version uses Chefo’s dedicated Discord application and displays **Visual Studio Code** as the activity name. With language sharing on, the language logo fills the main image and Ember appears as a small transparent overlay. See the [verification report](docs/discord-verification.md) for coverage and remaining work.

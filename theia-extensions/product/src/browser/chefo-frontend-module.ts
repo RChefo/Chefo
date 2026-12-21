@@ -13,6 +13,9 @@ import { AIRegistryConfiguration } from '@theia/ai-registry/lib/common/ai-regist
 import { WidgetFactory } from '@theia/core/lib/browser';
 import { AboutDialog } from '@theia/core/lib/browser/about-dialog';
 import { FrontendApplicationContribution } from '@theia/core/lib/browser/frontend-application-contribution';
+import { PluginIconTheme, PluginIconThemeDefinition, PluginIconThemeFactory } from '@theia/plugin-ext/lib/main/browser/plugin-icon-theme-service';
+import { FilepathBreadcrumbsContribution } from '@theia/filesystem/lib/browser/breadcrumbs/filepath-breadcrumbs-contribution';
+import { MaterialBreadcrumbs, MaterialThemeAdapter } from './material-theme-adapter.js';
 import { ChefoThemes } from './themes.js';
 import { CommandContribution } from '@theia/core/lib/common/command';
 import { ContainerModule } from '@theia/core/shared/inversify';
@@ -28,6 +31,13 @@ import { ToolbarContribution } from '@theia/toolbar/lib/browser/toolbar-interfac
 import { FindControl, chefoToolbar } from './toolbar.js';
 
 export default new ContainerModule((bind, _unbind, isBound, rebind) => {
+    rebind(FilepathBreadcrumbsContribution).to(MaterialBreadcrumbs).inSingletonScope();
+    rebind(PluginIconThemeFactory).toFactory<PluginIconTheme>(({ container }) => (definition: PluginIconThemeDefinition) => {
+        const child = container.createChild();
+        child.bind(PluginIconThemeDefinition).toConstantValue(definition);
+        child.bind(PluginIconTheme).to(definition.id === 'material-icon-theme' ? MaterialThemeAdapter : PluginIconTheme).inSingletonScope();
+        return child.get(PluginIconTheme);
+    });
     rebind(ToolbarDefaultsFactory).toConstantValue(chefoToolbar);
     bind(ToolbarContribution).to(FindControl).inSingletonScope();
     bind(FrontendApplicationContribution).to(ChefoThemes).inSingletonScope();

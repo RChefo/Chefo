@@ -18,7 +18,11 @@ yarn dist
 yarn test
 yarn test:desktop
 yarn test:discord
+yarn test:material
+yarn test:material --projects
 ```
+
+The build fetches the pinned [Material Icon Theme VSIX](https://github.com/material-extensions/vscode-material-icon-theme/releases/tag/v5.41.0). The VSIX digest is checked before extraction by `yarn fetch:material`, which runs at build time. The Windows build uses the system `tar` command. See [Material Icon Theme verification](material-icons.md) for test coverage.
 
 `yarn test` checks the transport against simulated Discord pipes and compares the asset manifest to the installed language contributions. `yarn test:discord` runs the offline profile and restart test in the packaged IDE. See [Discord Rich Presence](discord.md) for the separate, opt-in desktop client check.
 
