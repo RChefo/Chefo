@@ -178,17 +178,8 @@ jobs:
         run: |
           yarn dist
           if ($LASTEXITCODE) {exit 1}
+          $env:RUSTUP_TOOLCHAIN='1.94.1'
           yarn test
-      - if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          ./tests/install.ps1 Install
-          $env:CHEFO_EXE = Join-Path $env:LOCALAPPDATA 'Programs\Chefo\Chefo.exe'
-          node tests/desktop.cjs
-          if ($LASTEXITCODE) { exit 1 }
-          node tests/search-desktop.cjs
-          if ($LASTEXITCODE) { exit 1 }
-          ./tests/install.ps1 Uninstall
       - if: runner.os == 'macOS'
         run: |
           node scripts/package-mac.mjs
@@ -217,3 +208,40 @@ jobs:
           compression-level: 0
           retention-days: 5
           path: outgoing/
+  installed-windows:
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 35
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: chefo-windows-2022
+          path: applications/electron/dist
+      - name: Test installation and shortcuts on a clean runner
+        run: |
+          node scripts/release-version.cjs "$env:RELEASE_TAG"
+          if ($LASTEXITCODE) {exit 1}
+          npm install --ignore-scripts --prefix "$env:RUNNER_TEMP/qa" @playwright/test@1.66.1
+          if ($LASTEXITCODE) {exit 1}
+          "NODE_PATH=$env:RUNNER_TEMP/qa/node_modules" >> $env:GITHUB_ENV
+          ./tests/install.ps1 Install
+          "CHEFO_EXE=$env:LOCALAPPDATA\Programs\Chefo\Chefo.exe" >> $env:GITHUB_ENV
+      - run: node tests/desktop.cjs
+      - run: node tests/search-desktop.cjs
+      - run: ./tests/install.ps1 Uninstall
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: windows-installation-checks
+          path: |
+            artifacts/*.png
+            artifacts/*.json
+          retention-days: 14

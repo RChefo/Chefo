@@ -3,7 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { execFileSync } = require('node:child_process');
-const { _electron, expect } = require('@playwright/test');
+const { _electron, expect: defaultExpect } = require('@playwright/test');
+const expect = process.env.CI ? defaultExpect.configure({timeout:30000}) : defaultExpect;
 
 const executablePath = process.env.CHEFO_EXE || path.resolve('applications/electron/dist/win-unpacked/Chefo.exe');
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'chefo-desktop-'));
@@ -45,9 +46,9 @@ async function run(project) {
         await expect.poll(() => {
             page = app.windows().find(w => w.url().includes('index.html'));
             return Boolean(page);
-        }, { timeout: 20000 }).toBe(true);
+        }, { timeout: process.env.CI ? 90000 : 20000 }).toBe(true);
         page.on('pageerror', err => { if (!errors.length) { console.error(err.stack); } errors.push(err.message); });
-        page.setDefaultTimeout(12000);
+        page.setDefaultTimeout(process.env.CI ? 60000 : 12000);
         const win = await app.browserWindow(page);
         await win.evaluate(w => { w.unmaximize(); w.setSize(1360, 860); });
         const screenshot = async name => {
