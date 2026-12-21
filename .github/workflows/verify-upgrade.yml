@@ -2,6 +2,11 @@ name: Installed release upgrade
 on:
   workflow_dispatch:
     inputs:
+      target:
+        type: choice
+        description: Installed application to verify
+        default: all
+        options: [all, windows-2022, macos-15, macos-15-intel]
       from:
         description: Installed version without v
         required: true
@@ -16,16 +21,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {os: windows-2022, arch: x64}
-          - {os: macos-15, arch: arm64}
-          - {os: macos-15-intel, arch: x64}
+        os: ${{ inputs.target == 'all' && fromJSON('["windows-2022","macos-15","macos-15-intel"]') || fromJSON(format('["{0}"]',inputs.target)) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
       FROM: ${{ inputs.from }}
       TO: ${{ inputs.to }}
-      EXPECT_ARCH: ${{ matrix.arch }}
+      EXPECT_ARCH: ${{ matrix.os == 'macos-15' && 'arm64' || 'x64' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:

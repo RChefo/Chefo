@@ -7,7 +7,7 @@ const {execFileSync}=require('node:child_process');
 const {CHEFO_EXE:exe,FROM,TO}=process.env;
 const checkOnly=process.argv.includes('--check-only');
 if(!checkOnly)assert.equal(process.env.GITHUB_ACTIONS,'true');
-const root=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'chefo-update-test-')));
+const root=fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(),'chefo-update-test-')));
 const config=path.join(root,'config'),project=path.join(root,'Kitchen'),profile=path.join(root,'profile');
 const plugins=path.join(root,'extensions'),fixture=path.join(plugins,'probe','extension');
 for(const dir of [config,project,profile,fixture,'artifacts'])fs.mkdirSync(dir,{recursive:true});
@@ -47,7 +47,15 @@ function reports(){
     if(!fs.existsSync(reportFile))return [];
     return fs.readFileSync(reportFile,'utf8').trim().split('\n').filter(Boolean).map(s=>JSON.parse(s));
 }
-const valid=r=>r.size===17&&r.channel==='preview'&&r.extension==='test.language-probe'&&r.folders.some(f=>path.resolve(f).toLowerCase()===project.toLowerCase());
+// On hosted Windows, %TEMP% can use a short (8.3) name while Theia
+// reports the expanded workspace path. Compare the filesystem identities.
+function sameWorkspace(folder){
+    if(!fs.existsSync(folder))return false;
+    const identity=file=>fs.realpathSync.native(file);
+    return path.relative(identity(folder),identity(project))==='';
+}
+console.log('Expected workspace',project);
+const valid=r=>r.size===17&&r.channel==='preview'&&r.extension==='test.language-probe'&&r.folders.some(sameWorkspace);
 const stages=()=>fs.readdirSync(process.platform==='win32'?profile:path.resolve(exe,'../../../..')).filter(s=>s.startsWith('.chefo-update-'));
 const wait=async(fn,timeout=60000)=>expect.poll(fn,{timeout,intervals:[250,500,1000]}).toBeTruthy();
 async function run(){
@@ -139,6 +147,10 @@ async function run(){
     }finally{
         if(page&&!closed)await page.screenshot({path:'artifacts/update-final.png'}).catch(()=>{});
         if(!closed)await app.close().catch(()=>{});
+        for(const name of stages()){
+            const dir=path.join(process.platform==='win32'?profile:path.resolve(exe,'../../../..'),name);
+            if(fs.existsSync(dir))console.log('Staging files',fs.readdirSync(dir));
+        }
         console.log('Observed stages',stages(),'startup observations',reports().slice(-3));
         fs.writeFileSync('artifacts/update-report.json',JSON.stringify({FROM,TO,events,reports:reports()},null,2));
     }
