@@ -4,7 +4,7 @@
 
 Chefo is an independent desktop IDE for Windows and macOS built on [Eclipse Theia](https://github.com/eclipse-theia/theia/tree/v1.78.0). Open a repository, follow a symbol through your code, run a task and pause in the debugger without leaving the editor.
 
-**[Chefo 1.4.0 pre-release for Windows and macOS](https://github.com/RChefo/Chefo/releases/tag/v1.4.0)** · [All releases](https://github.com/RChefo/Chefo/releases) · [Verification and limitations](docs/verification-1.4.md) · [Report an issue](https://github.com/RChefo/Chefo/issues)
+**[Chefo 1.5.0-beta.4 pre-release for Windows and macOS](https://github.com/RChefo/Chefo/releases/tag/v1.5.0-beta.4)** · [All releases](https://github.com/RChefo/Chefo/releases) · [Verification and limitations](docs/verification-1.5.md) · [Report an issue](https://github.com/RChefo/Chefo/issues)
 
 ![Chefo Ember welcome screen and workspace actions](docs/welcome.png)
 
@@ -14,7 +14,7 @@ The [1.5 preview verification report](docs/verification-1.5.md) covers the signe
 
 Use Project Manager to organize workspaces, inspect commits with Git Graph and preview HTML in the editor. Error Lens shows diagnostics beside code, Code Spell Checker checks words, and Local History keeps save-time snapshots. The startup illustration shows Ember at the desk on a transparent background.
 
-Transfer selected settings and shortcuts from VS Code or another Chefo installation. Shared profile transfer, WakaTime and Discord start off. Chefo 1.5 checks for signed release notices automatically. Only **Update Now** authorizes a download and restart. See [settings, privacy and extension choices](docs/productivity.md) and the [release changes](docs/changelog-1.4.md).
+Transfer selected settings and shortcuts from VS Code or another Chefo installation. Shared profile transfer, WakaTime and Discord start off. Chefo 1.5 checks for signed release notices automatically. Only **Update Now** authorizes a download and restart. See [settings, privacy and extension choices](docs/productivity.md) and the [release changes](docs/changelog-1.5.md).
 
 ## Code assistance
 
@@ -22,17 +22,19 @@ Chefo includes Prettier, ESLint, Python analysis with BasedPyright and Ruff, Go 
 
 See the [editor and language service guide](docs/language-tools.md) and the [installed Windows results by language](docs/language-compatibility.md) before choosing a toolchain. The latest public release may predate this build.
 
-## Download and verify Chefo 1.4.0
+## Download and verify Chefo 1.5.0-beta.4
 
-Choose the installer for your computer. Before opening it, run the matching command in the download folder. Use PowerShell on Windows or Terminal on macOS.
+**Already running a 1.5 preview?** Choose **preview** under **Settings → Updates**, then **Help → Check for Updates**. Review the signed notes and choose **Update Now** or **Later**. The default stable channel skips prereleases.
+
+For a first install or an upgrade from 1.4, choose the installer for your computer. Before opening it, run the matching command in the download folder. Use PowerShell on Windows or Terminal on macOS.
 
 | Platform | Installer | SHA-256 command |
 | --- | --- | --- |
-| Windows x64 | [Setup](https://github.com/RChefo/Chefo/releases/download/v1.4.0/Chefo-Setup-1.4.0-x64.exe) | `Get-FileHash -Algorithm SHA256 .\Chefo-Setup-1.4.0-x64.exe` |
-| macOS on Apple Silicon | [Arm64 disk image](https://github.com/RChefo/Chefo/releases/download/v1.4.0/Chefo-1.4.0-mac-arm64.dmg) | `shasum -a 256 Chefo-1.4.0-mac-arm64.dmg` |
-| macOS on Intel | [x64 disk image](https://github.com/RChefo/Chefo/releases/download/v1.4.0/Chefo-1.4.0-mac-x64.dmg) | `shasum -a 256 Chefo-1.4.0-mac-x64.dmg` |
+| Windows x64 | [Setup](https://github.com/RChefo/Chefo/releases/download/v1.5.0-beta.4/Chefo-Setup-1.5.0-beta.4-x64.exe) | `Get-FileHash -Algorithm SHA256 .\Chefo-Setup-1.5.0-beta.4-x64.exe` |
+| macOS on Apple Silicon | [Arm64 disk image](https://github.com/RChefo/Chefo/releases/download/v1.5.0-beta.4/Chefo-1.5.0-beta.4-mac-arm64.dmg) | `shasum -a 256 Chefo-1.5.0-beta.4-mac-arm64.dmg` |
+| macOS on Intel | [x64 disk image](https://github.com/RChefo/Chefo/releases/download/v1.5.0-beta.4/Chefo-1.5.0-beta.4-mac-x64.dmg) | `shasum -a 256 Chefo-1.5.0-beta.4-mac-x64.dmg` |
 
-Compare all 64 digits of the hash with the line for the same filename in [SHA256SUMS.txt](https://github.com/RChefo/Chefo/releases/download/v1.4.0/SHA256SUMS.txt). Uppercase and lowercase letters are equivalent. If the hashes differ, do not open the file.
+Compare all 64 digits of the hash with the line for the same filename in [SHA256SUMS.txt](https://github.com/RChefo/Chefo/releases/download/v1.5.0-beta.4/SHA256SUMS.txt). Uppercase and lowercase letters are equivalent. If the hashes differ, do not open the file.
 
 ## Install on macOS
 
@@ -77,9 +79,9 @@ Read the [privacy and setup guide](docs/discord.md) or browse the [Discord artwo
 
 ## Source and licensing
 
-The [Rust architecture audit](docs/rust-architecture.md) covers Quick Open and the [background processing changes](docs/releases.md#native-work). The 1.4.0 installers predate the optimization.
+The [Rust architecture audit](docs/rust-architecture.md) covers Quick Open and the [background processing changes](docs/releases.md#native-work). The preview installers include the Rust search module and the native maintenance helper.
 
-The [build guide](docs/build.md) covers production packaging, the test suite and native build prerequisites. See the [design notes](docs/design.md) and [verification record](docs/verification-1.4.md) for the development of this release.
+The [build guide](docs/build.md) covers production packaging, the test suite and native build prerequisites. See the [design notes](docs/design.md) and [verification record](docs/verification-1.4.md) for the earlier [1.4.0 release](https://github.com/RChefo/Chefo/releases/tag/v1.4.0).
 
 Chefo uses the [MIT-licensed desktop assembly](https://github.com/eclipse-theia/theia-ide/tree/e85b3df9daabcbf9bd41430a46c81b4a7e629072) and all 73 of its direct Theia runtime packages. The [framework submodule](framework) pins the corresponding source. The product uses the published 1.78.0 packages from that project. Its build-time changes to upstream display text and theme picker handling are in [product-build.mjs](applications/electron/product-build.mjs).
 

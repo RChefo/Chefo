@@ -1,0 +1,20 @@
+{
+  "before": [
+    {
+      "welcomeMs": 7625,
+      "processes": 4,
+      "workingSetKiB": 1105408,
+      "cpuSeconds": 12.700032,
+      "firstQueryMs": 108
+    }
+  ],
+  "after": [
+    {
+      "welcomeMs": 7301,
+      "processes": 4,
+      "workingSetKiB": 1077584,
+      "cpuSeconds": 12.591341,
+      "firstQueryMs": 102
+    }
+  ]
+}

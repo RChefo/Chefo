@@ -1,5 +1,49 @@
 # Chefo 1.5 preview verification
 
+## December 21, 2026 results
+
+Installed copies upgraded from **1.5.0-beta.3 to 1.5.0-beta.4** through the desktop on all three platforms. The test canceled the first live transfer, verified removal of partial files and preservation of the baseline, then approved a second download. Each application shut down normally, restarted into beta 4, loaded the same synthetic workspace and user extension, and removed the completed update files.
+
+| Installed application | Update result | Additional checks | UI captured in beta 3 |
+| --- | --- | --- | --- |
+| Windows x64 | [Passed](https://github.com/RChefo/Chefo/actions/runs/50902141003/job/157125061949) | Current-user NSIS setup and uninstall registration version | [Offer](upgrade-1.5/offer-win32.png) |
+| Apple Silicon | [Passed on retry](https://github.com/RChefo/Chefo/actions/runs/50903031206/job/157128105375) | Native arm64 and ad hoc signature after replacement | [Offer](upgrade-1.5/offer-arm64.png) |
+| Intel Mac | [Passed](https://github.com/RChefo/Chefo/actions/runs/50902141003/job/157125061858) | Native x86_64 and ad hoc signature after replacement | [Download](upgrade-1.5/download-intel.png) |
+
+The [recorded events and observations](upgrade-1.5/results.json) include UTC timestamps and extension host IDs. Temporary directory prefixes were removed. The [first Apple Silicon run](https://github.com/RChefo/Chefo/actions/runs/50902141003/job/157125061287) received no automatic notice within 70 seconds. No download started. The same versions passed on a fresh runner without code changes. The cause of the missed notice remains unknown.
+
+These are prereleases on the preview channel. The test used writable per-user locations and synthetic files. It established that unsaved edits block the update until saved. It did not test every third-party extension, unsaved state inside arbitrary webviews, in-progress terminal jobs or the protected Applications folder confirmation path. The progress UI covers download, verification, preparation and handoff. After shutdown, silent Windows setup and the native Mac swap run outside the editor without a live percentage.
+
+The [release guide](releases.md) covers key custody, rotation and recovery. The update manifest is signed independently of OS trust. Windows Authenticode, Apple Developer ID and notarization were unavailable. The Mac jobs validate the bundle's ad hoc signature. These results do not establish that first launch will pass SmartScreen or Gatekeeper on another device.
+
+## Published upgrades
+
+The first two published builds used the protected workflow's recovery dispatch after Windows provisioning failed. Both retained the original tag commits. The dispatch reused successful native Mac artifacts for the matching tag, rebuilt Windows and ran a clean Windows installation test.
+
+| Preview | Tagged source | Build | Manifest signing and publication |
+| --- | --- | --- | --- |
+| [Beta 2](https://github.com/RChefo/Chefo/releases/tag/v1.5.0-beta.2) | `b4e19b6` | [Build](https://github.com/RChefo/Chefo/actions/runs/50885140049) | [Publish](https://github.com/RChefo/Chefo/actions/runs/50889544512) |
+| [Beta 3](https://github.com/RChefo/Chefo/releases/tag/v1.5.0-beta.3) | `00a2738` | [Build](https://github.com/RChefo/Chefo/actions/runs/50885146946) | [Publish](https://github.com/RChefo/Chefo/actions/runs/50889803017) |
+| [Beta 4](https://github.com/RChefo/Chefo/releases/tag/v1.5.0-beta.4) | `4e860dc` | [Tag build](https://github.com/RChefo/Chefo/actions/runs/50893292317) | [Publish](https://github.com/RChefo/Chefo/actions/runs/50901209463) |
+
+The beta 4 tag push completed without a recovery dispatch. The isolated signing job used the protected environment, and publication checked the assets while the release was still a draft. A separate check against the public catalogue authenticated the signed offer for each platform and matched all 11 public digests, including the checksum file itself. With beta 3 installed, the preview selector offered beta 4 and the stable selector skipped it. Beta 4 did not offer itself.
+
+The [installed upgrade test](../tests/update-desktop.cjs) uses an isolated profile and a small user extension. The driver authenticates the baseline, installs it and starts the editor. Chefo itself checks GitHub without a repository token, shows the target version and signed notes, and handles the download after approval. The test dismisses the first offer with **Later**, creates an unsaved change and verifies that **Update Now** is blocked. It checks that neither action creates a staging directory. After saving, it approves the update and watches the actual progress UI. It checks the new extension host, installed version, workspace, preview preference, 17-point editor setting, extension activation and saved file contents.
+
+Beta 2 upgraded to beta 3 on [Apple Silicon](https://github.com/RChefo/Chefo/actions/runs/50890719083/job/157085988823) and [Intel](https://github.com/RChefo/Chefo/actions/runs/50890719083/job/157085988843). Both passed post-install signature and CPU checks.
+
+The same upgrade passed locally on Windows x64 with a real per-user installation. The test verified the published beta 2 installer before launching it, canceled the first in-app download and retried. Chefo downloaded the 726,846,655-byte beta 3 installer, verified it, prepared a recovery copy and launched setup after shutdown. The reopened application showed Recipe.txt in the Kitchen workspace. Both the installed executable and the Windows uninstall registration reported 1.5.0-beta.3. The probe confirmed the changed extension host, saved text, workspace and preferences before closing that test window. Uninstallation then removed the registration and shortcuts.
+
+The first Windows runner test stopped before approval because Windows reported the expanded workspace path while the test expected a short temporary path. A second issue was that Playwright's close event could wait for the *restarted* application to exit. The test now compares resolved paths and checks the original Electron process directly. The corrected [Windows runner test](https://github.com/RChefo/Chefo/actions/runs/50899713722/job/157116781758) passed the beta 2 to beta 3 upgrade independently.
+
+## Beta 4 build checks
+
+The [clean Windows runner](https://github.com/RChefo/Chefo/actions/runs/50893292317/job/157117529950) installed the NSIS package and checked registration, shortcuts, desktop workflows, search and uninstallation. See [beta 4 benchmarks](benchmarks/1.5/beta4) for all three platforms, including first use, repeated time, CPU, memory and the slower Mac results.
+
+The [Windows build](https://github.com/RChefo/Chefo/actions/runs/50893292317/job/157094758690) passed 47 Node tests. The [Apple Silicon](https://github.com/RChefo/Chefo/actions/runs/50893292317/job/157094757990) and [Intel](https://github.com/RChefo/Chefo/actions/runs/50893292317/job/157094758700) jobs installed their own native disk images, launched the apps, ran desktop checks and verified the ad hoc bundle signatures.
+
+Both Mac language samples detected all ten modes and observed bracket pairing, quote pairing, indentation, format edits and formatted saves in each. These are smoke tests. The on-type sample changed text only for JavaScript and TypeScript. Paste formatting was observed for Python, C and HTML on both and CSS on Intel. The Intel probe recorded no Python or Go completion, and neither probe recorded a JSON completion. An Apple Silicon inlay-hint request reported cancellation. The results do not establish full language parity.
+
 ## Desktop checks
 
 The local Windows x64 build of beta 3 passed 46 Node tests. Its NSIS installer registered 1.5.0-beta.3 and created Start Menu and desktop shortcuts targeting the installed executable. The [payload check](benchmarks/1.5/installed-integrity.json) matched all 40,321 files and 2,260,630,349 bytes. No unexpected files were present beyond the normal uninstaller files. Uninstall removed the executable, registration and shortcuts.
