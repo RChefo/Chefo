@@ -355,3 +355,16 @@ We strongly recommend downstream consumers verify the type of FFmpeg support
 configured and modify as required.  More information on instructions to verify
 can be found here
 https://electronjs.org/docs/development/upgrading-chromium#verify-ffmpeg-support
+
+### Chefo 1.4 desktop additions
+
+Chefo distributes Error Lens (MIT), Live Preview (MIT), Git Graph (MIT),
+Local History by xyz (MIT), Project Manager and Code Spell Checker (GPLv3),
+and WakaTime (BSD). Their upstream notices remain in the extension folders.
+Chefo adds activation controls to selected manifests and entry points.
+See configs/productivity.json and scripts/productivity.mjs for exact versions,
+source locations and changes. Source archives for Project Manager and Code
+Spell Checker accompany the application under licenses/source. The profiles
+adapter uses Microsoft's jsonc-parser (MIT), with its original license.
+macOS distributions include Git from desktop/dugite-native (Git, GPLv2).
+https://github.com/desktop/dugite-native/releases/tag/v2.56.1-1

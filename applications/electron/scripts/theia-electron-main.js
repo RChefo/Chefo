@@ -43,7 +43,8 @@ if (isAppImage) {
 const material = require('./material-theme');
 process.env.CHEFO_MATERIAL_SOURCE = isInsideAsar ? path.join(process.resourcesPath, 'app', 'icon-themes')
     : path.resolve(__dirname, '../../../vendor', 'material-' + material.version);
-process.env.CHEFO_MATERIAL_PROFILE = path.join(process.env.THEIA_CONFIG_DIR || path.join(os.homedir(), '.chefo'),
+process.env.CHEFO_PROFILE_DIR = process.env.THEIA_CONFIG_DIR || path.join(os.homedir(), '.chefo');
+process.env.CHEFO_MATERIAL_PROFILE = path.join(process.env.CHEFO_PROFILE_DIR,
     'builtin-themes', 'material-' + material.version);
 
 // Keep user toolchains first. Code services are shipped outside the read-only asar.
@@ -56,7 +57,9 @@ if (['win32','darwin'].includes(process.platform)) {
         process.env.PATH = [path.join(process.resourcesPath, 'git','bin'), process.env.PATH, '/opt/homebrew/bin', '/usr/local/bin'].join(':');
     }
     if (fs.existsSync(tools)) {
+        const productivity = path.join(path.dirname(tools), 'productivity');
         process.env.THEIA_DEFAULT_PLUGINS += ',local-dir:' + tools;
+        if (fs.existsSync(productivity)) { process.env.THEIA_DEFAULT_PLUGINS += ',local-dir:' + productivity; }
         process.env.PATH += path.delimiter + ['bin', 'go/bin', 'clangd_23.1.0/bin', 'rustfmt/bin']
             .map(dir => path.join(native, dir)).join(path.delimiter);
     }

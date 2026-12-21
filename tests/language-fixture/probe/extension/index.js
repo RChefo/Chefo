@@ -8,6 +8,27 @@ const exec = (...args) => v.commands.executeCommand(...args);
 const options = { insertSpaces: true, tabSize: 2 };
 const diag = () => v.languages.getDiagnostics(doc.uri);
 async function probe({ op, file, id, code, apply }) {
+    if (op === 'features') {
+        const result = {};
+        for (const name of ['usernamehw.errorlens','xyz.local-history','streetsidesoftware.code-spell-checker',
+            'alefragnani.project-manager','mhutchie.git-graph','ms-vscode.live-server','chefo.profiles']) {
+            try {
+                const ext = v.extensions.getExtension(name);
+                await ext.activate();
+                result[name]=ext.isActive;
+            } catch (e) { result[name] = String(e); }
+        }
+        result.trackingLoaded = Object.keys(require.cache).some(key => /vscode-wakatime[\\/]extension[\\/]dist/i.test(key));
+        result.user = v.workspace.getConfiguration('chefo').inspect('sync.enabled');
+        return result;
+    }
+    if (op === 'command') {
+        const commands = ['git-graph.view','projectManager.saveProject','livePreview.start.internalPreview.atFile',
+            'livePreview.end','chefo.sync.publish','chefo.sync.apply','chefo.importVSCode','projectManager.listProjects','local-history.showCurrent'];
+        if (!commands.includes(id)) { throw Error('Unexpected test command'); }
+        await exec(id,...(file ? [v.Uri.file(path.join(process.env.CHEFO_FIXTURE,'Sample',file))] : []));
+        return true;
+    }
     if (op === 'open') {
         const uri = v.Uri.file(path.join(process.env.CHEFO_FIXTURE, 'Sample', file));
         doc = await v.workspace.openTextDocument(uri);

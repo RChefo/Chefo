@@ -28,6 +28,11 @@ extraResources:
   - from: ../../vendor/language-tools
     to: app/language-tools
     filter: ["**/*", "**/node_modules/**/*"]
+  - from: ../../vendor/productivity
+    to: app/productivity
+    filter: ["**/*", "**/node_modules/**/*"]
+  - from: ../../vendor/sources
+    to: licenses/source
   - from: ../../vendor/native
     to: native
   - from: ../../vendor/MinGit

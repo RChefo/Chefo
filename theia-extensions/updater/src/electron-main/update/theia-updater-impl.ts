@@ -26,7 +26,8 @@ export class TheiaUpdaterImpl implements TheiaUpdater, ElectronMainApplicationCo
 
     protected clients: Array<TheiaUpdaterClient> = [];
     protected settings: UpdaterSettings = {
-        checkForUpdates: true,
+        checkForUpdates: false,
+        autoInstall: true,
         checkInterval: 60,
         channel: 'stable'
     };
@@ -39,8 +40,14 @@ export class TheiaUpdaterImpl implements TheiaUpdater, ElectronMainApplicationCo
 
     constructor() {
         autoUpdater.autoDownload = false;
+        autoUpdater.autoInstallOnAppQuit = true;
         autoUpdater.on('update-available', (info: { version: string }) => {
+            const automatic = !this.notifyIfNoUpdate && this.settings.checkForUpdates && this.settings.autoInstall;
             this.notifyIfNoUpdate = false;
+            if (automatic && process.platform === 'win32') {
+                this.downloadUpdate();
+                return;
+            }
             if (this.initialCheck) {
                 this.initialCheck = false;
                 if (this.clients.length === 0) {
@@ -83,6 +90,7 @@ export class TheiaUpdaterImpl implements TheiaUpdater, ElectronMainApplicationCo
 
     setUpdaterSettings(settings: UpdaterSettings): void {
         const settingsChanged = this.settings.checkForUpdates !== settings.checkForUpdates ||
+            this.settings.autoInstall !== settings.autoInstall ||
             this.settings.checkInterval !== settings.checkInterval ||
             this.settings.channel !== settings.channel;
         this.settings = settings;
@@ -104,7 +112,7 @@ export class TheiaUpdaterImpl implements TheiaUpdater, ElectronMainApplicationCo
     downloadUpdate(): void {
         log.info('Downloading update');
         this.cancellationToken = new CancellationToken();
-        autoUpdater.downloadUpdate(this.cancellationToken);
+        void autoUpdater.downloadUpdate(this.cancellationToken).catch(error => log.error(error));
 
     }
 
@@ -124,7 +132,7 @@ export class TheiaUpdaterImpl implements TheiaUpdater, ElectronMainApplicationCo
 
         this.checkForUpdates(false);
 
-        const intervalMs = Math.max(this.settings.checkInterval, 1) * 60 * 1000;
+        const intervalMs = Math.min(10080, Math.max(this.settings.checkInterval || 60, 1)) * 60 * 1000;
 
         this.updateCheckTimer = setInterval(() => {
             if (this.settings.checkForUpdates) {

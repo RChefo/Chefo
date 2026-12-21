@@ -1,0 +1,52 @@
+{
+  "usernamehw.errorlens": {
+    "url": "https://open-vsx.org/api/usernamehw/errorlens/3.30.0/file/usernamehw.errorlens-3.30.0.vsix",
+    "version": "3.30.0",
+    "license": "MIT",
+    "sha256": "b236000f50998b992289b2d354dcbd4fc99b64c75850eebcbb986f7a210c34f4"
+  },
+  "alefragnani.project-manager": {
+    "url": "https://open-vsx.org/api/alefragnani/project-manager/13.2.0/file/alefragnani.project-manager-13.2.0.vsix",
+    "version": "13.2.0",
+    "license": "SEE LICENSE IN LICENSE.md",
+    "sha256": "a3d96c3f95a4a81f02ba06b917e9c8e13110ff48ea0182821e2fc40b2869cf53",
+    "source": {
+      "url": "https://codeload.github.com/alefragnani/vscode-project-manager/tar.gz/refs/tags/v13.2.0",
+      "sha256": "12c1c753416fc17627f1cebfd80e88ef0deab8d2f578da4a841b91b34cb2fb3c"
+    }
+  },
+  "streetsidesoftware.code-spell-checker": {
+    "version": "4.3.2",
+    "url": "https://open-vsx.org/api/streetsidesoftware/code-spell-checker/4.3.2/file/streetsidesoftware.code-spell-checker-4.3.2.vsix",
+    "license": "GPL-3.0-or-later",
+    "sha256": "6340b254804947c68476882d4eb2ff6bd7e3ecdaa4daf521706684f4ae877119",
+    "source": {
+      "url": "https://codeload.github.com/streetsidesoftware/vscode-spell-checker/tar.gz/refs/tags/v4.3.2",
+      "sha256": "c31a8d565ba9ccd2fc5dc7c07c3e9e7976743a36b0f3179d883d24dd3f01adec"
+    }
+  },
+  "mhutchie.git-graph": {
+    "url": "https://open-vsx.org/api/mhutchie/git-graph/1.30.0/file/mhutchie.git-graph-1.30.0.vsix",
+    "version": "1.30.0",
+    "sha256": "a6baa3d5b6231035431d6338286e4de7e25ee214b58edee1c7e2c9423bdb552f",
+    "license": "MIT"
+  },
+  "ms-vscode.live-server": {
+    "url": "https://open-vsx.org/api/ms-vscode/live-server/0.4.20/file/ms-vscode.live-server-0.4.20.vsix",
+    "version": "0.4.20",
+    "sha256": "672ff5bbed08a3d2387a63837c0087ba95108db1ca3f4656837cace48884a133",
+    "license": "MIT"
+  },
+  "WakaTime.vscode-wakatime": {
+    "url": "https://open-vsx.org/api/WakaTime/vscode-wakatime/30.2.1/file/WakaTime.vscode-wakatime-30.2.1.vsix",
+    "version": "30.2.1",
+    "license": "BSD-3-Clause",
+    "sha256": "6d355e79890454a2ed4295e2baffa9d5a11a650c23e91193236c912aa3808ed7"
+  },
+  "xyz.local-history": {
+    "url": "https://open-vsx.org/api/xyz/local-history/1.8.1/file/xyz.local-history-1.8.1.vsix",
+    "version": "1.8.1",
+    "license": "MIT",
+    "sha256": "9c61904c7f7660fba7a48e305e561fa57e5f6b3550a69f18a69a6ad7e48fcc37"
+  }
+}

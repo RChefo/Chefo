@@ -3,7 +3,7 @@
   "name": "chefo",
   "description": "Chefo desktop code editor",
   "productName": "Chefo",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "main": "scripts/theia-electron-main.js",
   "license": "MIT",
   "author": "RChefo",
@@ -160,15 +160,33 @@
           },
           "[snippets]": {
             "editor.defaultFormatter": "vscode.json-language-features"
-          }
+          },
+          "local-history.path": "~/.chefo/history",
+          "local-history.absolute": true,
+          "local-history.daysLimit": 30,
+          "local-history.exclude": [
+            "**/.history/**",
+            "**/node_modules/**",
+            "**/.git/**",
+            "**/.env*",
+            "**/*.pem",
+            "**/*.key",
+            "**/.chefo/**",
+            "**/Code/User/**"
+          ],
+          "git-graph.repository.commits.fetchAvatars": false,
+          "git.blame.editorDecoration.enabled": false,
+          "livePreview.hostIP": "127.0.0.1",
+          "telemetry.telemetryLevel": "off",
+          "projectManager.showProjectNameInStatusBar": false
         },
         "electron": {
           "appUserModelId": "com.rchefo.chefo",
           "showWindowEarly": false,
           "splashScreenOptions": {
             "content": "resources/splash.svg",
-            "height": 276,
-            "width": 446
+            "height": 200,
+            "width": 360
           }
         },
         "defaultTheme": "chefo-ember",
@@ -266,10 +284,10 @@
     "fs-extra": "^9.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "chefo-launcher-ext": "1.3.0",
-    "chefo-product-ext": "1.3.0",
-    "chefo-updater-ext": "1.3.0",
-    "chefo-discord-ext": "1.3.0"
+    "chefo-launcher-ext": "1.4.0",
+    "chefo-product-ext": "1.4.0",
+    "chefo-updater-ext": "1.4.0",
+    "chefo-discord-ext": "1.4.0"
   },
   "devDependencies": {
     "@theia/bundle-plugin": "1.78.0",

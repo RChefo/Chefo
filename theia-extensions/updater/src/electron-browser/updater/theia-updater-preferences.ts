@@ -26,11 +26,19 @@ export const theiaUpdaterPreferenceSchema: PreferenceSchema = {
         'updates.checkForUpdates': {
             type: 'boolean',
             description: 'Automatically check for updates.',
+            default: false,
+            scope: PreferenceScope.User
+        },
+        'updates.autoInstall': {
+            type: 'boolean',
+            description: 'Download automatic Windows updates in the background and install them when Chefo exits. Requires automatic checks.',
             default: true,
             scope: PreferenceScope.User
         },
         'updates.checkInterval': {
-            type: 'number',
+            type: 'integer',
+            minimum: 1,
+            maximum: 10080,
             description: 'Interval in minutes between automatic update checks.',
             default: 60,
             scope: PreferenceScope.User

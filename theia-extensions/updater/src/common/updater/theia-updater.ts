@@ -14,6 +14,7 @@ export const TheiaUpdater = Symbol('TheiaUpdater');
 export interface UpdaterSettings {
     checkForUpdates: boolean;
     checkInterval: number;
+    autoInstall: boolean;
     channel: 'stable' | 'preview' | 'next';
 }
 

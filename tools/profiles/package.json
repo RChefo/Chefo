@@ -1,0 +1,82 @@
+{
+  "name": "profiles",
+  "publisher": "chefo",
+  "displayName": "Chefo Profiles",
+  "version": "1.4.0",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "activationEvents": [
+    "onCommand:chefo.sync.publish",
+    "onCommand:chefo.sync.apply",
+    "onCommand:chefo.importVSCode"
+  ],
+  "main": "./index.js",
+  "contributes": {
+    "commands": [
+      {
+        "category": "Chefo",
+        "title": "Publish Settings to Sync Folder",
+        "command": "chefo.sync.publish"
+      },
+      {
+        "category": "Chefo",
+        "title": "Apply Settings from Sync Folder",
+        "command": "chefo.sync.apply"
+      },
+      {
+        "category": "Chefo",
+        "title": "Import from Visual Studio Code",
+        "command": "chefo.importVSCode"
+      }
+    ],
+    "configuration": {
+      "title": "Chefo Profiles",
+      "properties": {
+        "chefo.sync.enabled": {
+          "scope": "application",
+          "type": "boolean",
+          "default": false,
+          "description": "Allow explicit sharing of editor preferences through a folder you control."
+        },
+        "chefo.sync.folder": {
+          "scope": "application",
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to a shared folder, such as a mounted drive or a synchronized folder."
+        },
+        "chefo.sync.settings": {
+          "scope": "application",
+          "type": "boolean",
+          "default": true,
+          "description": "Include supported editor, formatting and display preferences."
+        },
+        "chefo.sync.themes": {
+          "scope": "application",
+          "type": "boolean",
+          "default": true,
+          "description": "Include color and icon theme selections."
+        },
+        "chefo.sync.shortcuts": {
+          "scope": "application",
+          "type": "boolean",
+          "default": true,
+          "description": "Include keyboard shortcuts without command arguments."
+        },
+        "chefo.sync.extensions": {
+          "scope": "application",
+          "type": "boolean",
+          "default": true,
+          "description": "Include user-installed extension IDs for review."
+        },
+        "chefo.migration.enabled": {
+          "scope": "application",
+          "type": "boolean",
+          "default": true,
+          "description": "Offer an interactive VS Code profile import."
+        }
+      }
+    }
+  }
+}

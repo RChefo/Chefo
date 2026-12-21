@@ -13,13 +13,14 @@ const artifact = path.resolve('artifacts', process.env.CHEFO_REPORT || 'language
 fs.mkdirSync(config);
 fs.mkdirSync(root);
 fs.writeFileSync(path.join(dir, '.fixture'), '');
-fs.writeFileSync(path.join(config, 'settings.json'), JSON.stringify({ 'updates.checkForUpdates': false }));
+fs.writeFileSync(path.join(config, 'settings.json'), JSON.stringify({ 'updates.checkForUpdates': false, 'local-history.path':path.join(dir,'history') }));
 fs.writeFileSync(path.join(root, 'go.mod'), 'module example.org/sample\n\ngo 1.25\n');
 fs.writeFileSync(path.join(root, 'tsconfig.json'), '{"compilerOptions":{"strict":true,"allowJs":true,"checkJs":true,"noEmit":true}}');
+const appResources = process.platform === 'darwin' ? path.resolve(path.dirname(executablePath),'../Resources') : path.join(path.dirname(executablePath),'resources');
 const ids = { plaintext: '.txt' };
 const sources = { plaintext: 'Monaco' };
 for (const folder of ['plugins','language-tools']) {
-    const base = path.join(path.dirname(executablePath),'resources/app',folder);
+    const base = path.join(appResources,'app',folder);
     for (const name of fs.readdirSync(base)) {
         const file = path.join(base, name, 'extension/package.json');
         if (!fs.existsSync(file)) { continue; }
@@ -100,6 +101,10 @@ async function run() {
         if (!ok) { throw Error('No editor manager'); }
         const list = process.argv.slice(2);
         report.catalog = Object.keys(ids).sort();
+        if (list[0] === '--features') {
+            await require('./productivity-desktop.cjs')({page,dir,config,root,probe,sleep,edit,executablePath,report,persist,artifact});
+            return;
+        }
         if (list[0] === '--providers') {
             await require('./language-projects.cjs')({page,dir,config,root,probe,sleep,edit,executablePath,report,persist});
             return;

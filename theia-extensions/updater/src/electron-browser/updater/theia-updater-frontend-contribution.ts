@@ -23,6 +23,7 @@ import { TheiaUpdater, TheiaUpdaterClient, UpdaterError, UpdateInfo, UpdateAvail
 import { inject, injectable, postConstruct } from '@theia/core/shared/inversify';
 import { CommonMenus, OpenerService } from '@theia/core/lib/browser';
 import { ElectronMainMenuFactory } from '@theia/core/lib/electron-browser/menu/electron-main-menu-factory';
+import { isOSX } from '@theia/core/lib/common/os';
 import URI from '@theia/core/lib/common/uri';
 import { URI as VSCodeURI } from '@theia/core/shared/vscode-uri';
 
@@ -159,7 +160,7 @@ export class TheiaUpdaterFrontendContribution implements CommandContribution, Me
         this.preferenceService.onPreferenceChanged(e => {
             if (e.preferenceName === 'updates.checkForUpdates' ||
                 e.preferenceName === 'updates.checkInterval' ||
-                e.preferenceName === 'updates.channel') {
+                e.preferenceName === 'updates.autoInstall' || e.preferenceName === 'updates.channel') {
                 this.syncUpdaterSettings();
             }
         });
@@ -167,7 +168,8 @@ export class TheiaUpdaterFrontendContribution implements CommandContribution, Me
 
     protected syncUpdaterSettings(): void {
         const settings: UpdaterSettings = {
-            checkForUpdates: this.preferenceService.get<boolean>('updates.checkForUpdates', true),
+            checkForUpdates: this.preferenceService.get<boolean>('updates.checkForUpdates', false),
+            autoInstall: this.preferenceService.get<boolean>('updates.autoInstall', true),
             checkInterval: this.preferenceService.get<number>('updates.checkInterval', 60),
             channel: this.preferenceService.get<'stable' | 'preview' | 'next'>('updates.channel', 'stable')
         };
@@ -202,11 +204,20 @@ export class TheiaUpdaterFrontendContribution implements CommandContribution, Me
     }
 
     protected async handleDownloadUpdate(updateInfo?: UpdateInfo): Promise<void> {
+        if (isOSX) {
+            const answer = await this.messageService.info('A macOS update is available. Install the disk image for your Mac from GitHub Releases.', 'Open Releases', 'Later');
+            if (answer === 'Open Releases') {
+                const uri = new URI('https://github.com/RChefo/Chefo/releases');
+                const opener = await this.openerService.getOpener(uri);
+                await opener.open(uri);
+            }
+            return;
+        }
         const message = updateInfo
             ? `Update to version ${updateInfo.version} found, do you want to update?`
             : 'Updates found, do you want to update?';
         const actions = ['Not now', 'Yes'];
-        const checkForUpdates = this.preferenceService.get<boolean>('updates.checkForUpdates', true);
+        const checkForUpdates = this.preferenceService.get<boolean>('updates.checkForUpdates', false);
         if (checkForUpdates) {
             actions.push('Never');
         }
