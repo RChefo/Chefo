@@ -1,0 +1,592 @@
+{
+  "javascript": {
+    "file": "javascript-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/javascript/javascript-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "javascript"
+  },
+  "typescript": {
+    "file": "typescript-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/typescript/typescript-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "typescript"
+  },
+  "python": {
+    "file": "python-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/python/python-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "python"
+  },
+  "rust": {
+    "file": "rust-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/rust/rust-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "rust"
+  },
+  "java": {
+    "file": "java-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/java/java-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "java"
+  },
+  "kotlin": {
+    "file": "kotlin-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/kotlin/kotlin-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "kotlin"
+  },
+  "go": {
+    "file": "go-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/go/go-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "go"
+  },
+  "ruby": {
+    "file": "ruby-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/ruby/ruby-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "ruby"
+  },
+  "c": {
+    "file": "c-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/c/c-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "c"
+  },
+  "cpp": {
+    "file": "cplusplus-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/cplusplus/cplusplus-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "cplusplus"
+  },
+  "csharp": {
+    "file": "csharp-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/csharp/csharp-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "csharp"
+  },
+  "php": {
+    "file": "php-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/php/php-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "php"
+  },
+  "swift": {
+    "file": "swift-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/swift/swift-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "swift"
+  },
+  "dart": {
+    "file": "dart-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/dart/dart-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "dart"
+  },
+  "lua": {
+    "file": "lua-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/lua/lua-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "lua"
+  },
+  "scala": {
+    "file": "scala-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/scala/scala-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "scala"
+  },
+  "r": {
+    "file": "r-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/r/r-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "r"
+  },
+  "html": {
+    "file": "html5-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/html5/html5-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "html5"
+  },
+  "css": {
+    "file": "css-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/css/css-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "css"
+  },
+  "scss": {
+    "file": "sass-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/sass/sass-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "sass"
+  },
+  "json": {
+    "file": "json-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/json/json-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "json"
+  },
+  "markdown": {
+    "file": "markdown-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/markdown/markdown-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "markdown"
+  },
+  "shellscript": {
+    "file": "bash-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/bash/bash-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "bash"
+  },
+  "powershell": {
+    "file": "powershell-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/powershell/powershell-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "powershell"
+  },
+  "sql": {
+    "file": "filetype-sql.svg",
+    "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/filetype-sql.svg",
+    "library": "bootstrap-icons",
+    "license": "MIT",
+    "mark": "filetype-sql"
+  },
+  "yaml": {
+    "file": "yaml-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/yaml/yaml-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "yaml"
+  },
+  "xml": {
+    "file": "xml-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/xml/xml-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "xml"
+  },
+  "vue": {
+    "file": "vuejs-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/vuejs/vuejs-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "vuejs"
+  },
+  "svelte": {
+    "file": "svelte-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/svelte/svelte-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "svelte"
+  },
+  "dockerfile": {
+    "file": "docker-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/docker/docker-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "docker"
+  },
+  "javascriptreact": {
+    "file": "react-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/react/react-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "react"
+  },
+  "typescriptreact": {
+    "file": "react-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/react/react-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "react"
+  },
+  "bat": {
+    "file": "terminal.svg",
+    "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/terminal.svg",
+    "library": "bootstrap-icons",
+    "license": "MIT",
+    "mark": "terminal"
+  },
+  "bibtex": {
+    "file": "tex-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/tex/tex-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "tex"
+  },
+  "chatagent": {
+    "file": "chat-square-text.svg",
+    "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/chat-square-text.svg",
+    "library": "bootstrap-icons",
+    "license": "MIT",
+    "mark": "chat-square-text"
+  },
+  "clojure": {
+    "file": "clojure-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/clojure/clojure-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "clojure"
+  },
+  "coffeescript": {
+    "file": "coffeescript-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/coffeescript/coffeescript-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "coffeescript"
+  },
+  "cpp_embedded_latex": {
+    "file": "cplusplus-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/cplusplus/cplusplus-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "cplusplus"
+  },
+  "cuda-cpp": {
+    "file": "nvidia.svg",
+    "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/nvidia.svg",
+    "library": "simple-icons",
+    "license": "CC0-1.0",
+    "mark": "nvidia",
+    "color": "#76B900",
+    "origin": "https://www.nvidia.com/en-us"
+  },
+  "diff": {
+    "file": "file-earmark-diff.svg",
+    "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/file-earmark-diff.svg",
+    "library": "bootstrap-icons",
+    "license": "MIT",
+    "mark": "file-earmark-diff"
+  },
+  "dockercompose": {
+    "file": "docker-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/docker/docker-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "docker"
+  },
+  "dotenv": {
+    "file": "dotenv.svg",
+    "source": "https://raw.githubusercontent.com/motdotla/dotenv/40e75440337d1de2345dc8326d6108331f583fd8/dotenv.svg",
+    "library": "dotenv",
+    "license": "BSD-2-Clause",
+    "mark": ".env"
+  },
+  "fsharp": {
+    "file": "fsharp-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/fsharp/fsharp-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "fsharp"
+  },
+  "git-commit": {
+    "file": "git-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/git/git-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "git"
+  },
+  "git-rebase": {
+    "file": "git-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/git/git-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "git"
+  },
+  "gradle": {
+    "file": "gradle-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/gradle/gradle-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "gradle"
+  },
+  "gradle-build": {
+    "file": "gradle-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/gradle/gradle-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "gradle"
+  },
+  "gradle-kotlin-dsl": {
+    "file": "gradle-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/gradle/gradle-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "gradle"
+  },
+  "groovy": {
+    "file": "groovy-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/groovy/groovy-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "groovy"
+  },
+  "handlebars": {
+    "file": "handlebars-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/handlebars/handlebars-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "handlebars"
+  },
+  "hlsl": {
+    "file": "file-earmark-code.svg",
+    "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/file-earmark-code.svg",
+    "library": "bootstrap-icons",
+    "license": "MIT",
+    "mark": "file-earmark-code"
+  },
+  "ignore": {
+    "file": "file-earmark-minus.svg",
+    "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/file-earmark-minus.svg",
+    "library": "bootstrap-icons",
+    "license": "MIT",
+    "mark": "file-earmark-minus"
+  },
+  "ini": {
+    "file": "gear.svg",
+    "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/gear.svg",
+    "library": "bootstrap-icons",
+    "license": "MIT",
+    "mark": "gear"
+  },
+  "instructions": {
+    "file": "file-earmark-text.svg",
+    "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/file-earmark-text.svg",
+    "library": "bootstrap-icons",
+    "license": "MIT",
+    "mark": "file-earmark-text"
+  },
+  "jade": {
+    "file": "pug-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/pug/pug-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "pug"
+  },
+  "java-properties": {
+    "file": "java-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/java/java-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "java"
+  },
+  "jsonc": {
+    "file": "json-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/json/json-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "json"
+  },
+  "jsonl": {
+    "file": "json-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/json/json-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "json"
+  },
+  "jsx-tags": {
+    "file": "react-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/react/react-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "react"
+  },
+  "julia": {
+    "file": "julia-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/julia/julia-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "julia"
+  },
+  "juliamarkdown": {
+    "file": "julia-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/julia/julia-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "julia"
+  },
+  "latex": {
+    "file": "latex-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/latex/latex-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "latex"
+  },
+  "less": {
+    "file": "less-plain-wordmark.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/less/less-plain-wordmark.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "less"
+  },
+  "log": {
+    "file": "journal-text.svg",
+    "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/journal-text.svg",
+    "library": "bootstrap-icons",
+    "license": "MIT",
+    "mark": "journal-text"
+  },
+  "makefile": {
+    "file": "tools.svg",
+    "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/tools.svg",
+    "library": "bootstrap-icons",
+    "license": "MIT",
+    "mark": "tools"
+  },
+  "markdown-math": {
+    "file": "markdown-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/markdown/markdown-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "markdown"
+  },
+  "markdown_latex_combined": {
+    "file": "markdown-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/markdown/markdown-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "markdown"
+  },
+  "objective-c": {
+    "file": "objectivec-plain.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/objectivec/objectivec-plain.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "objectivec"
+  },
+  "objective-cpp": {
+    "file": "cplusplus-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/cplusplus/cplusplus-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "cplusplus"
+  },
+  "perl": {
+    "file": "perl-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/perl/perl-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "perl"
+  },
+  "prompt": {
+    "file": "chat-left-text.svg",
+    "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/chat-left-text.svg",
+    "library": "bootstrap-icons",
+    "license": "MIT",
+    "mark": "chat-left-text"
+  },
+  "properties": {
+    "file": "sliders.svg",
+    "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/sliders.svg",
+    "library": "bootstrap-icons",
+    "license": "MIT",
+    "mark": "sliders"
+  },
+  "raku": {
+    "file": "camelia.svg",
+    "source": "https://raw.githubusercontent.com/Raku/mu/955caf36c4387c2f39cff15552f7f69bca47f6d4/misc/camelia.svg",
+    "library": "Raku",
+    "license": "Artistic-2.0",
+    "mark": "Camelia"
+  },
+  "razor": {
+    "file": "dotnetcore-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/dotnetcore/dotnetcore-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "dotnetcore"
+  },
+  "restructuredtext": {
+    "file": "file-earmark-richtext.svg",
+    "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/file-earmark-richtext.svg",
+    "library": "bootstrap-icons",
+    "license": "MIT",
+    "mark": "file-earmark-richtext"
+  },
+  "search-result": {
+    "file": "search.svg",
+    "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/search.svg",
+    "library": "bootstrap-icons",
+    "license": "MIT",
+    "mark": "search"
+  },
+  "shaderlab": {
+    "file": "unity-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/unity/unity-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "unity"
+  },
+  "snippets": {
+    "file": "code-square.svg",
+    "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/code-square.svg",
+    "library": "bootstrap-icons",
+    "license": "MIT",
+    "mark": "code-square"
+  },
+  "tex": {
+    "file": "tex-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/tex/tex-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "tex"
+  },
+  "vb": {
+    "file": "visualbasic-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/visualbasic/visualbasic-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "visualbasic"
+  },
+  "wat": {
+    "file": "wasm-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/wasm/wasm-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "wasm"
+  },
+  "xsl": {
+    "file": "xml-original.svg",
+    "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/xml/xml-original.svg",
+    "library": "devicon",
+    "license": "MIT",
+    "mark": "xml"
+  },
+  "plaintext": {
+    "file": "filetype-txt.svg",
+    "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/filetype-txt.svg",
+    "library": "bootstrap-icons",
+    "license": "MIT",
+    "mark": "filetype-txt"
+  },
+  "code": {
+    "file": "file-earmark-code.svg",
+    "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/file-earmark-code.svg",
+    "library": "bootstrap-icons",
+    "license": "MIT",
+    "mark": "file-earmark-code"
+  }
+}

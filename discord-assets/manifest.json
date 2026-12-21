@@ -2,14 +2,14 @@
   {
     "filename": "chefo_app.png",
     "key": "chefo_app",
-    "usage": "Discord application icon",
+    "usage": "Transparent Ember mascot overlay and Discord application icon",
     "width": 1024,
     "height": 1024
   },
   {
     "filename": "chefo_ember.png",
     "key": "chefo_ember",
-    "usage": "Large activity image in every mode",
+    "usage": "Alternate Chefo artwork for application branding, reserved",
     "width": 1024,
     "height": 1024
   },
@@ -23,7 +23,7 @@
   {
     "filename": "file.png",
     "key": "file",
-    "usage": "File shared without language or activity state",
+    "usage": "Large file image and privacy-safe fallback when no details are shared",
     "width": 1024,
     "height": 1024
   },
@@ -58,673 +58,1179 @@
   {
     "filename": "lang_javascript.png",
     "key": "lang_javascript",
-    "usage": "JavaScript language badge",
+    "usage": "JavaScript large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "javascript"
+    "languageId": "javascript",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/javascript/javascript-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "javascript"
+    }
   },
   {
     "filename": "lang_typescript.png",
     "key": "lang_typescript",
-    "usage": "TypeScript language badge",
+    "usage": "TypeScript large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "typescript"
+    "languageId": "typescript",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/typescript/typescript-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "typescript"
+    }
   },
   {
     "filename": "lang_python.png",
     "key": "lang_python",
-    "usage": "Python language badge",
+    "usage": "Python large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "python"
+    "languageId": "python",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/python/python-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "python"
+    }
   },
   {
     "filename": "lang_rust.png",
     "key": "lang_rust",
-    "usage": "Rust language badge",
+    "usage": "Rust large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "rust"
+    "languageId": "rust",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/rust/rust-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "rust"
+    }
   },
   {
     "filename": "lang_java.png",
     "key": "lang_java",
-    "usage": "Java language badge",
+    "usage": "Java large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "java"
+    "languageId": "java",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/java/java-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "java"
+    }
   },
   {
     "filename": "lang_kotlin.png",
     "key": "lang_kotlin",
-    "usage": "Kotlin language badge",
+    "usage": "Kotlin large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "kotlin"
+    "languageId": "kotlin",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/kotlin/kotlin-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "kotlin"
+    }
   },
   {
     "filename": "lang_go.png",
     "key": "lang_go",
-    "usage": "Go language badge",
+    "usage": "Go large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "go"
+    "languageId": "go",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/go/go-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "go"
+    }
   },
   {
     "filename": "lang_ruby.png",
     "key": "lang_ruby",
-    "usage": "Ruby language badge",
+    "usage": "Ruby large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "ruby"
+    "languageId": "ruby",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/ruby/ruby-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "ruby"
+    }
   },
   {
     "filename": "lang_c.png",
     "key": "lang_c",
-    "usage": "C language badge",
+    "usage": "C large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "c"
+    "languageId": "c",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/c/c-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "c"
+    }
   },
   {
     "filename": "lang_cpp.png",
     "key": "lang_cpp",
-    "usage": "C++ language badge",
+    "usage": "C++ large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "cpp"
+    "languageId": "cpp",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/cplusplus/cplusplus-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "cplusplus"
+    }
   },
   {
     "filename": "lang_csharp.png",
     "key": "lang_csharp",
-    "usage": "C# language badge",
+    "usage": "C# large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "csharp"
+    "languageId": "csharp",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/csharp/csharp-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "csharp"
+    }
   },
   {
     "filename": "lang_php.png",
     "key": "lang_php",
-    "usage": "PHP language badge",
+    "usage": "PHP large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "php"
+    "languageId": "php",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/php/php-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "php"
+    }
   },
   {
     "filename": "lang_swift.png",
     "key": "lang_swift",
-    "usage": "Swift language badge",
+    "usage": "Swift large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "swift"
+    "languageId": "swift",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/swift/swift-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "swift"
+    }
   },
   {
     "filename": "lang_dart.png",
     "key": "lang_dart",
-    "usage": "Dart language badge",
+    "usage": "Dart large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "dart"
+    "languageId": "dart",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/dart/dart-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "dart"
+    }
   },
   {
     "filename": "lang_lua.png",
     "key": "lang_lua",
-    "usage": "Lua language badge",
+    "usage": "Lua large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "lua"
+    "languageId": "lua",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/lua/lua-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "lua"
+    }
   },
   {
     "filename": "lang_scala.png",
     "key": "lang_scala",
-    "usage": "Scala language badge",
+    "usage": "Scala large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "scala"
+    "languageId": "scala",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/scala/scala-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "scala"
+    }
   },
   {
     "filename": "lang_r.png",
     "key": "lang_r",
-    "usage": "R language badge",
+    "usage": "R large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "r"
+    "languageId": "r",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/r/r-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "r"
+    }
   },
   {
     "filename": "lang_html.png",
     "key": "lang_html",
-    "usage": "HTML language badge",
+    "usage": "HTML large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "html"
+    "languageId": "html",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/html5/html5-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "html5"
+    }
   },
   {
     "filename": "lang_css.png",
     "key": "lang_css",
-    "usage": "CSS language badge",
+    "usage": "CSS large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "css"
+    "languageId": "css",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/css/css-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "css"
+    }
   },
   {
     "filename": "lang_scss.png",
     "key": "lang_scss",
-    "usage": "SCSS language badge",
+    "usage": "SCSS large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "scss"
+    "languageId": "scss",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/sass/sass-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "sass"
+    }
   },
   {
     "filename": "lang_json.png",
     "key": "lang_json",
-    "usage": "JSON language badge",
+    "usage": "JSON large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "json"
+    "languageId": "json",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/json/json-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "json"
+    }
   },
   {
     "filename": "lang_markdown.png",
     "key": "lang_markdown",
-    "usage": "Markdown language badge",
+    "usage": "Markdown large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "markdown"
+    "languageId": "markdown",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/markdown/markdown-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "markdown"
+    }
   },
   {
     "filename": "lang_shellscript.png",
     "key": "lang_shellscript",
-    "usage": "Shell language badge",
+    "usage": "Shell large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "shellscript"
+    "languageId": "shellscript",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/bash/bash-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "bash"
+    }
   },
   {
     "filename": "lang_powershell.png",
     "key": "lang_powershell",
-    "usage": "PowerShell language badge",
+    "usage": "PowerShell large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "powershell"
+    "languageId": "powershell",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/powershell/powershell-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "powershell"
+    }
   },
   {
     "filename": "lang_sql.png",
     "key": "lang_sql",
-    "usage": "SQL language badge",
+    "usage": "SQL large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "sql"
+    "languageId": "sql",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/filetype-sql.svg",
+      "library": "bootstrap-icons",
+      "license": "MIT",
+      "mark": "filetype-sql"
+    }
   },
   {
     "filename": "lang_yaml.png",
     "key": "lang_yaml",
-    "usage": "YAML language badge",
+    "usage": "YAML large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "yaml"
+    "languageId": "yaml",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/yaml/yaml-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "yaml"
+    }
   },
   {
     "filename": "lang_xml.png",
     "key": "lang_xml",
-    "usage": "XML language badge",
+    "usage": "XML large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "xml"
+    "languageId": "xml",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/xml/xml-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "xml"
+    }
   },
   {
     "filename": "lang_vue.png",
     "key": "lang_vue",
-    "usage": "Vue language badge",
+    "usage": "Vue large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "vue"
+    "languageId": "vue",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/vuejs/vuejs-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "vuejs"
+    }
   },
   {
     "filename": "lang_svelte.png",
     "key": "lang_svelte",
-    "usage": "Svelte language badge",
+    "usage": "Svelte large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "svelte"
+    "languageId": "svelte",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/svelte/svelte-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "svelte"
+    }
   },
   {
     "filename": "lang_dockerfile.png",
     "key": "lang_dockerfile",
-    "usage": "Dockerfile language badge",
+    "usage": "Dockerfile large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "dockerfile"
+    "languageId": "dockerfile",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/docker/docker-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "docker"
+    }
   },
   {
     "filename": "lang_javascriptreact.png",
     "key": "lang_javascriptreact",
-    "usage": "React JSX language badge",
+    "usage": "React JSX large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "javascriptreact"
+    "languageId": "javascriptreact",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/react/react-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "react"
+    }
   },
   {
     "filename": "lang_typescriptreact.png",
     "key": "lang_typescriptreact",
-    "usage": "React TSX language badge",
+    "usage": "React TSX large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "typescriptreact"
+    "languageId": "typescriptreact",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/react/react-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "react"
+    }
   },
   {
     "filename": "lang_bat.png",
     "key": "lang_bat",
-    "usage": "Batch language badge",
+    "usage": "Batch large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "bat"
+    "languageId": "bat",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/terminal.svg",
+      "library": "bootstrap-icons",
+      "license": "MIT",
+      "mark": "terminal"
+    }
   },
   {
     "filename": "lang_bibtex.png",
     "key": "lang_bibtex",
-    "usage": "BibTeX language badge",
+    "usage": "BibTeX large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "bibtex"
+    "languageId": "bibtex",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/tex/tex-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "tex"
+    }
   },
   {
     "filename": "lang_chatagent.png",
     "key": "lang_chatagent",
-    "usage": "Chat agent language badge",
+    "usage": "Chat agent large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "chatagent"
+    "languageId": "chatagent",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/chat-square-text.svg",
+      "library": "bootstrap-icons",
+      "license": "MIT",
+      "mark": "chat-square-text"
+    }
   },
   {
     "filename": "lang_clojure.png",
     "key": "lang_clojure",
-    "usage": "Clojure language badge",
+    "usage": "Clojure large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "clojure"
+    "languageId": "clojure",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/clojure/clojure-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "clojure"
+    }
   },
   {
     "filename": "lang_coffeescript.png",
     "key": "lang_coffeescript",
-    "usage": "CoffeeScript language badge",
+    "usage": "CoffeeScript large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "coffeescript"
+    "languageId": "coffeescript",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/coffeescript/coffeescript-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "coffeescript"
+    }
   },
   {
     "filename": "lang_cpp_embedded_latex.png",
     "key": "lang_cpp_embedded_latex",
-    "usage": "C++ with LaTeX language badge",
+    "usage": "C++ with LaTeX large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "cpp_embedded_latex"
+    "languageId": "cpp_embedded_latex",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/cplusplus/cplusplus-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "cplusplus"
+    }
   },
   {
     "filename": "lang_cuda_cpp.png",
     "key": "lang_cuda_cpp",
-    "usage": "CUDA C++ language badge",
+    "usage": "CUDA C++ large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "cuda-cpp"
+    "languageId": "cuda-cpp",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/nvidia.svg",
+      "library": "simple-icons",
+      "license": "CC0-1.0",
+      "mark": "nvidia",
+      "color": "#76B900",
+      "origin": "https://www.nvidia.com/en-us"
+    }
   },
   {
     "filename": "lang_diff.png",
     "key": "lang_diff",
-    "usage": "Diff language badge",
+    "usage": "Diff large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "diff"
+    "languageId": "diff",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/file-earmark-diff.svg",
+      "library": "bootstrap-icons",
+      "license": "MIT",
+      "mark": "file-earmark-diff"
+    }
   },
   {
     "filename": "lang_dockercompose.png",
     "key": "lang_dockercompose",
-    "usage": "Docker Compose language badge",
+    "usage": "Docker Compose large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "dockercompose"
+    "languageId": "dockercompose",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/docker/docker-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "docker"
+    }
   },
   {
     "filename": "lang_dotenv.png",
     "key": "lang_dotenv",
-    "usage": "Environment language badge",
+    "usage": "Environment large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "dotenv"
+    "languageId": "dotenv",
+    "credit": {
+      "source": "https://raw.githubusercontent.com/motdotla/dotenv/40e75440337d1de2345dc8326d6108331f583fd8/dotenv.svg",
+      "library": "dotenv",
+      "license": "BSD-2-Clause",
+      "mark": ".env"
+    }
   },
   {
     "filename": "lang_fsharp.png",
     "key": "lang_fsharp",
-    "usage": "F# language badge",
+    "usage": "F# large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "fsharp"
+    "languageId": "fsharp",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/fsharp/fsharp-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "fsharp"
+    }
   },
   {
     "filename": "lang_git_commit.png",
     "key": "lang_git_commit",
-    "usage": "Git commit language badge",
+    "usage": "Git commit large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "git-commit"
+    "languageId": "git-commit",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/git/git-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "git"
+    }
   },
   {
     "filename": "lang_git_rebase.png",
     "key": "lang_git_rebase",
-    "usage": "Git rebase language badge",
+    "usage": "Git rebase large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "git-rebase"
+    "languageId": "git-rebase",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/git/git-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "git"
+    }
   },
   {
     "filename": "lang_gradle.png",
     "key": "lang_gradle",
-    "usage": "Gradle language badge",
+    "usage": "Gradle large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "gradle"
+    "languageId": "gradle",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/gradle/gradle-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "gradle"
+    }
   },
   {
     "filename": "lang_gradle_build.png",
     "key": "lang_gradle_build",
-    "usage": "Gradle build language badge",
+    "usage": "Gradle build large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "gradle-build"
+    "languageId": "gradle-build",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/gradle/gradle-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "gradle"
+    }
   },
   {
     "filename": "lang_gradle_kotlin_dsl.png",
     "key": "lang_gradle_kotlin_dsl",
-    "usage": "Gradle Kotlin language badge",
+    "usage": "Gradle Kotlin large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "gradle-kotlin-dsl"
+    "languageId": "gradle-kotlin-dsl",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/gradle/gradle-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "gradle"
+    }
   },
   {
     "filename": "lang_groovy.png",
     "key": "lang_groovy",
-    "usage": "Groovy language badge",
+    "usage": "Groovy large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "groovy"
+    "languageId": "groovy",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/groovy/groovy-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "groovy"
+    }
   },
   {
     "filename": "lang_handlebars.png",
     "key": "lang_handlebars",
-    "usage": "Handlebars language badge",
+    "usage": "Handlebars large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "handlebars"
+    "languageId": "handlebars",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/handlebars/handlebars-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "handlebars"
+    }
   },
   {
     "filename": "lang_hlsl.png",
     "key": "lang_hlsl",
-    "usage": "HLSL language badge",
+    "usage": "HLSL large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "hlsl"
+    "languageId": "hlsl",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/file-earmark-code.svg",
+      "library": "bootstrap-icons",
+      "license": "MIT",
+      "mark": "file-earmark-code"
+    }
   },
   {
     "filename": "lang_ignore.png",
     "key": "lang_ignore",
-    "usage": "Ignore language badge",
+    "usage": "Ignore large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "ignore"
+    "languageId": "ignore",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/file-earmark-minus.svg",
+      "library": "bootstrap-icons",
+      "license": "MIT",
+      "mark": "file-earmark-minus"
+    }
   },
   {
     "filename": "lang_ini.png",
     "key": "lang_ini",
-    "usage": "INI language badge",
+    "usage": "INI large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "ini"
+    "languageId": "ini",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/gear.svg",
+      "library": "bootstrap-icons",
+      "license": "MIT",
+      "mark": "gear"
+    }
   },
   {
     "filename": "lang_instructions.png",
     "key": "lang_instructions",
-    "usage": "Instructions language badge",
+    "usage": "Instructions large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "instructions"
+    "languageId": "instructions",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/file-earmark-text.svg",
+      "library": "bootstrap-icons",
+      "license": "MIT",
+      "mark": "file-earmark-text"
+    }
   },
   {
     "filename": "lang_jade.png",
     "key": "lang_jade",
-    "usage": "Pug language badge",
+    "usage": "Pug large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "jade"
+    "languageId": "jade",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/pug/pug-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "pug"
+    }
   },
   {
     "filename": "lang_java_properties.png",
     "key": "lang_java_properties",
-    "usage": "Java properties language badge",
+    "usage": "Java properties large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "java-properties"
+    "languageId": "java-properties",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/java/java-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "java"
+    }
   },
   {
     "filename": "lang_jsonc.png",
     "key": "lang_jsonc",
-    "usage": "JSON with comments language badge",
+    "usage": "JSON with comments large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "jsonc"
+    "languageId": "jsonc",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/json/json-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "json"
+    }
   },
   {
     "filename": "lang_jsonl.png",
     "key": "lang_jsonl",
-    "usage": "JSON Lines language badge",
+    "usage": "JSON Lines large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "jsonl"
+    "languageId": "jsonl",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/json/json-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "json"
+    }
   },
   {
     "filename": "lang_jsx_tags.png",
     "key": "lang_jsx_tags",
-    "usage": "JSX tags language badge",
+    "usage": "JSX tags large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "jsx-tags"
+    "languageId": "jsx-tags",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/react/react-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "react"
+    }
   },
   {
     "filename": "lang_julia.png",
     "key": "lang_julia",
-    "usage": "Julia language badge",
+    "usage": "Julia large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "julia"
+    "languageId": "julia",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/julia/julia-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "julia"
+    }
   },
   {
     "filename": "lang_juliamarkdown.png",
     "key": "lang_juliamarkdown",
-    "usage": "Julia Markdown language badge",
+    "usage": "Julia Markdown large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "juliamarkdown"
+    "languageId": "juliamarkdown",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/julia/julia-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "julia"
+    }
   },
   {
     "filename": "lang_latex.png",
     "key": "lang_latex",
-    "usage": "LaTeX language badge",
+    "usage": "LaTeX large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "latex"
+    "languageId": "latex",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/latex/latex-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "latex"
+    }
   },
   {
     "filename": "lang_less.png",
     "key": "lang_less",
-    "usage": "Less language badge",
+    "usage": "Less large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "less"
+    "languageId": "less",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/less/less-plain-wordmark.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "less"
+    }
   },
   {
     "filename": "lang_log.png",
     "key": "lang_log",
-    "usage": "Log language badge",
+    "usage": "Log large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "log"
+    "languageId": "log",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/journal-text.svg",
+      "library": "bootstrap-icons",
+      "license": "MIT",
+      "mark": "journal-text"
+    }
   },
   {
     "filename": "lang_makefile.png",
     "key": "lang_makefile",
-    "usage": "Makefile language badge",
+    "usage": "Makefile large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "makefile"
+    "languageId": "makefile",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/tools.svg",
+      "library": "bootstrap-icons",
+      "license": "MIT",
+      "mark": "tools"
+    }
   },
   {
     "filename": "lang_markdown_math.png",
     "key": "lang_markdown_math",
-    "usage": "Markdown math language badge",
+    "usage": "Markdown math large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "markdown-math"
+    "languageId": "markdown-math",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/markdown/markdown-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "markdown"
+    }
   },
   {
     "filename": "lang_markdown_latex_combined.png",
     "key": "lang_markdown_latex_combined",
-    "usage": "Markdown with LaTeX language badge",
+    "usage": "Markdown with LaTeX large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "markdown_latex_combined"
+    "languageId": "markdown_latex_combined",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/markdown/markdown-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "markdown"
+    }
   },
   {
     "filename": "lang_objective_c.png",
     "key": "lang_objective_c",
-    "usage": "Objective-C language badge",
+    "usage": "Objective-C large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "objective-c"
+    "languageId": "objective-c",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/objectivec/objectivec-plain.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "objectivec"
+    }
   },
   {
     "filename": "lang_objective_cpp.png",
     "key": "lang_objective_cpp",
-    "usage": "Objective-C++ language badge",
+    "usage": "Objective-C++ large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "objective-cpp"
+    "languageId": "objective-cpp",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/cplusplus/cplusplus-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "cplusplus"
+    }
   },
   {
     "filename": "lang_perl.png",
     "key": "lang_perl",
-    "usage": "Perl language badge",
+    "usage": "Perl large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "perl"
+    "languageId": "perl",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/perl/perl-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "perl"
+    }
   },
   {
     "filename": "lang_prompt.png",
     "key": "lang_prompt",
-    "usage": "Prompt language badge",
+    "usage": "Prompt large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "prompt"
+    "languageId": "prompt",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/chat-left-text.svg",
+      "library": "bootstrap-icons",
+      "license": "MIT",
+      "mark": "chat-left-text"
+    }
   },
   {
     "filename": "lang_properties.png",
     "key": "lang_properties",
-    "usage": "Properties language badge",
+    "usage": "Properties large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "properties"
+    "languageId": "properties",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/sliders.svg",
+      "library": "bootstrap-icons",
+      "license": "MIT",
+      "mark": "sliders"
+    }
   },
   {
     "filename": "lang_raku.png",
     "key": "lang_raku",
-    "usage": "Raku language badge",
+    "usage": "Raku large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "raku"
+    "languageId": "raku",
+    "credit": {
+      "source": "https://raw.githubusercontent.com/Raku/mu/955caf36c4387c2f39cff15552f7f69bca47f6d4/misc/camelia.svg",
+      "library": "Raku",
+      "license": "Artistic-2.0",
+      "mark": "Camelia"
+    }
   },
   {
     "filename": "lang_razor.png",
     "key": "lang_razor",
-    "usage": "Razor language badge",
+    "usage": "Razor large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "razor"
+    "languageId": "razor",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/dotnetcore/dotnetcore-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "dotnetcore"
+    }
   },
   {
     "filename": "lang_restructuredtext.png",
     "key": "lang_restructuredtext",
-    "usage": "reStructuredText language badge",
+    "usage": "reStructuredText large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "restructuredtext"
+    "languageId": "restructuredtext",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/file-earmark-richtext.svg",
+      "library": "bootstrap-icons",
+      "license": "MIT",
+      "mark": "file-earmark-richtext"
+    }
   },
   {
     "filename": "lang_search_result.png",
     "key": "lang_search_result",
-    "usage": "Search results language badge",
+    "usage": "Search results large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "search-result"
+    "languageId": "search-result",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/search.svg",
+      "library": "bootstrap-icons",
+      "license": "MIT",
+      "mark": "search"
+    }
   },
   {
     "filename": "lang_shaderlab.png",
     "key": "lang_shaderlab",
-    "usage": "ShaderLab language badge",
+    "usage": "ShaderLab large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "shaderlab"
+    "languageId": "shaderlab",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/unity/unity-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "unity"
+    }
   },
   {
     "filename": "lang_snippets.png",
     "key": "lang_snippets",
-    "usage": "Snippets language badge",
+    "usage": "Snippets large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "snippets"
+    "languageId": "snippets",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/code-square.svg",
+      "library": "bootstrap-icons",
+      "license": "MIT",
+      "mark": "code-square"
+    }
   },
   {
     "filename": "lang_tex.png",
     "key": "lang_tex",
-    "usage": "TeX language badge",
+    "usage": "TeX large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "tex"
+    "languageId": "tex",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/tex/tex-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "tex"
+    }
   },
   {
     "filename": "lang_vb.png",
     "key": "lang_vb",
-    "usage": "Visual Basic language badge",
+    "usage": "Visual Basic large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "vb"
+    "languageId": "vb",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/visualbasic/visualbasic-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "visualbasic"
+    }
   },
   {
     "filename": "lang_wat.png",
     "key": "lang_wat",
-    "usage": "WebAssembly language badge",
+    "usage": "WebAssembly large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "wat"
+    "languageId": "wat",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/wasm/wasm-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "wasm"
+    }
   },
   {
     "filename": "lang_xsl.png",
     "key": "lang_xsl",
-    "usage": "XSL language badge",
+    "usage": "XSL large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "xsl"
+    "languageId": "xsl",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/xml/xml-original.svg",
+      "library": "devicon",
+      "license": "MIT",
+      "mark": "xml"
+    }
   },
   {
     "filename": "lang_plaintext.png",
     "key": "lang_plaintext",
-    "usage": "Plain text language badge",
+    "usage": "Plain text large image",
     "width": 1024,
     "height": 1024,
-    "languageId": "plaintext"
+    "languageId": "plaintext",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/filetype-txt.svg",
+      "library": "bootstrap-icons",
+      "license": "MIT",
+      "mark": "filetype-txt"
+    }
   },
   {
     "filename": "lang_code.png",
     "key": "lang_code",
-    "usage": "Fallback for extension-provided languages",
+    "usage": "Large fallback image for unrecognized language IDs",
     "width": 1024,
     "height": 1024,
-    "languageId": "code"
+    "languageId": "code",
+    "credit": {
+      "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/icons/file-earmark-code.svg",
+      "library": "bootstrap-icons",
+      "license": "MIT",
+      "mark": "file-earmark-code"
+    }
   }
 ]
