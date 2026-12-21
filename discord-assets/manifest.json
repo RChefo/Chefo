@@ -1,0 +1,730 @@
+[
+  {
+    "filename": "chefo_app.png",
+    "key": "chefo_app",
+    "usage": "Discord application icon",
+    "width": 1024,
+    "height": 1024
+  },
+  {
+    "filename": "chefo_ember.png",
+    "key": "chefo_ember",
+    "usage": "Large activity image in every mode",
+    "width": 1024,
+    "height": 1024
+  },
+  {
+    "filename": "invite_cover.png",
+    "key": "invite_cover",
+    "usage": "Invite cover artwork for the application. Chefo does not send invites.",
+    "width": 1024,
+    "height": 576
+  },
+  {
+    "filename": "file.png",
+    "key": "file",
+    "usage": "File shared without language or activity state",
+    "width": 1024,
+    "height": 1024
+  },
+  {
+    "filename": "workspace.png",
+    "key": "workspace",
+    "usage": "Project shared without file, language or activity state",
+    "width": 1024,
+    "height": 1024
+  },
+  {
+    "filename": "editing.png",
+    "key": "editing",
+    "usage": "Editing when a language badge is absent",
+    "width": 1024,
+    "height": 1024
+  },
+  {
+    "filename": "debugging.png",
+    "key": "debugging",
+    "usage": "Debugging when a language badge is absent",
+    "width": 1024,
+    "height": 1024
+  },
+  {
+    "filename": "idle.png",
+    "key": "idle",
+    "usage": "Idle when a language badge is absent",
+    "width": 1024,
+    "height": 1024
+  },
+  {
+    "filename": "lang_javascript.png",
+    "key": "lang_javascript",
+    "usage": "JavaScript language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "javascript"
+  },
+  {
+    "filename": "lang_typescript.png",
+    "key": "lang_typescript",
+    "usage": "TypeScript language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "typescript"
+  },
+  {
+    "filename": "lang_python.png",
+    "key": "lang_python",
+    "usage": "Python language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "python"
+  },
+  {
+    "filename": "lang_rust.png",
+    "key": "lang_rust",
+    "usage": "Rust language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "rust"
+  },
+  {
+    "filename": "lang_java.png",
+    "key": "lang_java",
+    "usage": "Java language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "java"
+  },
+  {
+    "filename": "lang_kotlin.png",
+    "key": "lang_kotlin",
+    "usage": "Kotlin language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "kotlin"
+  },
+  {
+    "filename": "lang_go.png",
+    "key": "lang_go",
+    "usage": "Go language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "go"
+  },
+  {
+    "filename": "lang_ruby.png",
+    "key": "lang_ruby",
+    "usage": "Ruby language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "ruby"
+  },
+  {
+    "filename": "lang_c.png",
+    "key": "lang_c",
+    "usage": "C language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "c"
+  },
+  {
+    "filename": "lang_cpp.png",
+    "key": "lang_cpp",
+    "usage": "C++ language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "cpp"
+  },
+  {
+    "filename": "lang_csharp.png",
+    "key": "lang_csharp",
+    "usage": "C# language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "csharp"
+  },
+  {
+    "filename": "lang_php.png",
+    "key": "lang_php",
+    "usage": "PHP language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "php"
+  },
+  {
+    "filename": "lang_swift.png",
+    "key": "lang_swift",
+    "usage": "Swift language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "swift"
+  },
+  {
+    "filename": "lang_dart.png",
+    "key": "lang_dart",
+    "usage": "Dart language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "dart"
+  },
+  {
+    "filename": "lang_lua.png",
+    "key": "lang_lua",
+    "usage": "Lua language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "lua"
+  },
+  {
+    "filename": "lang_scala.png",
+    "key": "lang_scala",
+    "usage": "Scala language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "scala"
+  },
+  {
+    "filename": "lang_r.png",
+    "key": "lang_r",
+    "usage": "R language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "r"
+  },
+  {
+    "filename": "lang_html.png",
+    "key": "lang_html",
+    "usage": "HTML language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "html"
+  },
+  {
+    "filename": "lang_css.png",
+    "key": "lang_css",
+    "usage": "CSS language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "css"
+  },
+  {
+    "filename": "lang_scss.png",
+    "key": "lang_scss",
+    "usage": "SCSS language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "scss"
+  },
+  {
+    "filename": "lang_json.png",
+    "key": "lang_json",
+    "usage": "JSON language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "json"
+  },
+  {
+    "filename": "lang_markdown.png",
+    "key": "lang_markdown",
+    "usage": "Markdown language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "markdown"
+  },
+  {
+    "filename": "lang_shellscript.png",
+    "key": "lang_shellscript",
+    "usage": "Shell language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "shellscript"
+  },
+  {
+    "filename": "lang_powershell.png",
+    "key": "lang_powershell",
+    "usage": "PowerShell language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "powershell"
+  },
+  {
+    "filename": "lang_sql.png",
+    "key": "lang_sql",
+    "usage": "SQL language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "sql"
+  },
+  {
+    "filename": "lang_yaml.png",
+    "key": "lang_yaml",
+    "usage": "YAML language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "yaml"
+  },
+  {
+    "filename": "lang_xml.png",
+    "key": "lang_xml",
+    "usage": "XML language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "xml"
+  },
+  {
+    "filename": "lang_vue.png",
+    "key": "lang_vue",
+    "usage": "Vue language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "vue"
+  },
+  {
+    "filename": "lang_svelte.png",
+    "key": "lang_svelte",
+    "usage": "Svelte language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "svelte"
+  },
+  {
+    "filename": "lang_dockerfile.png",
+    "key": "lang_dockerfile",
+    "usage": "Dockerfile language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "dockerfile"
+  },
+  {
+    "filename": "lang_javascriptreact.png",
+    "key": "lang_javascriptreact",
+    "usage": "React JSX language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "javascriptreact"
+  },
+  {
+    "filename": "lang_typescriptreact.png",
+    "key": "lang_typescriptreact",
+    "usage": "React TSX language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "typescriptreact"
+  },
+  {
+    "filename": "lang_bat.png",
+    "key": "lang_bat",
+    "usage": "Batch language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "bat"
+  },
+  {
+    "filename": "lang_bibtex.png",
+    "key": "lang_bibtex",
+    "usage": "BibTeX language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "bibtex"
+  },
+  {
+    "filename": "lang_chatagent.png",
+    "key": "lang_chatagent",
+    "usage": "Chat agent language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "chatagent"
+  },
+  {
+    "filename": "lang_clojure.png",
+    "key": "lang_clojure",
+    "usage": "Clojure language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "clojure"
+  },
+  {
+    "filename": "lang_coffeescript.png",
+    "key": "lang_coffeescript",
+    "usage": "CoffeeScript language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "coffeescript"
+  },
+  {
+    "filename": "lang_cpp_embedded_latex.png",
+    "key": "lang_cpp_embedded_latex",
+    "usage": "C++ with LaTeX language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "cpp_embedded_latex"
+  },
+  {
+    "filename": "lang_cuda_cpp.png",
+    "key": "lang_cuda_cpp",
+    "usage": "CUDA C++ language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "cuda-cpp"
+  },
+  {
+    "filename": "lang_diff.png",
+    "key": "lang_diff",
+    "usage": "Diff language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "diff"
+  },
+  {
+    "filename": "lang_dockercompose.png",
+    "key": "lang_dockercompose",
+    "usage": "Docker Compose language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "dockercompose"
+  },
+  {
+    "filename": "lang_dotenv.png",
+    "key": "lang_dotenv",
+    "usage": "Environment language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "dotenv"
+  },
+  {
+    "filename": "lang_fsharp.png",
+    "key": "lang_fsharp",
+    "usage": "F# language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "fsharp"
+  },
+  {
+    "filename": "lang_git_commit.png",
+    "key": "lang_git_commit",
+    "usage": "Git commit language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "git-commit"
+  },
+  {
+    "filename": "lang_git_rebase.png",
+    "key": "lang_git_rebase",
+    "usage": "Git rebase language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "git-rebase"
+  },
+  {
+    "filename": "lang_gradle.png",
+    "key": "lang_gradle",
+    "usage": "Gradle language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "gradle"
+  },
+  {
+    "filename": "lang_gradle_build.png",
+    "key": "lang_gradle_build",
+    "usage": "Gradle build language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "gradle-build"
+  },
+  {
+    "filename": "lang_gradle_kotlin_dsl.png",
+    "key": "lang_gradle_kotlin_dsl",
+    "usage": "Gradle Kotlin language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "gradle-kotlin-dsl"
+  },
+  {
+    "filename": "lang_groovy.png",
+    "key": "lang_groovy",
+    "usage": "Groovy language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "groovy"
+  },
+  {
+    "filename": "lang_handlebars.png",
+    "key": "lang_handlebars",
+    "usage": "Handlebars language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "handlebars"
+  },
+  {
+    "filename": "lang_hlsl.png",
+    "key": "lang_hlsl",
+    "usage": "HLSL language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "hlsl"
+  },
+  {
+    "filename": "lang_ignore.png",
+    "key": "lang_ignore",
+    "usage": "Ignore language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "ignore"
+  },
+  {
+    "filename": "lang_ini.png",
+    "key": "lang_ini",
+    "usage": "INI language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "ini"
+  },
+  {
+    "filename": "lang_instructions.png",
+    "key": "lang_instructions",
+    "usage": "Instructions language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "instructions"
+  },
+  {
+    "filename": "lang_jade.png",
+    "key": "lang_jade",
+    "usage": "Pug language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "jade"
+  },
+  {
+    "filename": "lang_java_properties.png",
+    "key": "lang_java_properties",
+    "usage": "Java properties language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "java-properties"
+  },
+  {
+    "filename": "lang_jsonc.png",
+    "key": "lang_jsonc",
+    "usage": "JSON with comments language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "jsonc"
+  },
+  {
+    "filename": "lang_jsonl.png",
+    "key": "lang_jsonl",
+    "usage": "JSON Lines language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "jsonl"
+  },
+  {
+    "filename": "lang_jsx_tags.png",
+    "key": "lang_jsx_tags",
+    "usage": "JSX tags language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "jsx-tags"
+  },
+  {
+    "filename": "lang_julia.png",
+    "key": "lang_julia",
+    "usage": "Julia language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "julia"
+  },
+  {
+    "filename": "lang_juliamarkdown.png",
+    "key": "lang_juliamarkdown",
+    "usage": "Julia Markdown language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "juliamarkdown"
+  },
+  {
+    "filename": "lang_latex.png",
+    "key": "lang_latex",
+    "usage": "LaTeX language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "latex"
+  },
+  {
+    "filename": "lang_less.png",
+    "key": "lang_less",
+    "usage": "Less language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "less"
+  },
+  {
+    "filename": "lang_log.png",
+    "key": "lang_log",
+    "usage": "Log language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "log"
+  },
+  {
+    "filename": "lang_makefile.png",
+    "key": "lang_makefile",
+    "usage": "Makefile language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "makefile"
+  },
+  {
+    "filename": "lang_markdown_math.png",
+    "key": "lang_markdown_math",
+    "usage": "Markdown math language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "markdown-math"
+  },
+  {
+    "filename": "lang_markdown_latex_combined.png",
+    "key": "lang_markdown_latex_combined",
+    "usage": "Markdown with LaTeX language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "markdown_latex_combined"
+  },
+  {
+    "filename": "lang_objective_c.png",
+    "key": "lang_objective_c",
+    "usage": "Objective-C language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "objective-c"
+  },
+  {
+    "filename": "lang_objective_cpp.png",
+    "key": "lang_objective_cpp",
+    "usage": "Objective-C++ language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "objective-cpp"
+  },
+  {
+    "filename": "lang_perl.png",
+    "key": "lang_perl",
+    "usage": "Perl language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "perl"
+  },
+  {
+    "filename": "lang_prompt.png",
+    "key": "lang_prompt",
+    "usage": "Prompt language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "prompt"
+  },
+  {
+    "filename": "lang_properties.png",
+    "key": "lang_properties",
+    "usage": "Properties language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "properties"
+  },
+  {
+    "filename": "lang_raku.png",
+    "key": "lang_raku",
+    "usage": "Raku language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "raku"
+  },
+  {
+    "filename": "lang_razor.png",
+    "key": "lang_razor",
+    "usage": "Razor language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "razor"
+  },
+  {
+    "filename": "lang_restructuredtext.png",
+    "key": "lang_restructuredtext",
+    "usage": "reStructuredText language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "restructuredtext"
+  },
+  {
+    "filename": "lang_search_result.png",
+    "key": "lang_search_result",
+    "usage": "Search results language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "search-result"
+  },
+  {
+    "filename": "lang_shaderlab.png",
+    "key": "lang_shaderlab",
+    "usage": "ShaderLab language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "shaderlab"
+  },
+  {
+    "filename": "lang_snippets.png",
+    "key": "lang_snippets",
+    "usage": "Snippets language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "snippets"
+  },
+  {
+    "filename": "lang_tex.png",
+    "key": "lang_tex",
+    "usage": "TeX language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "tex"
+  },
+  {
+    "filename": "lang_vb.png",
+    "key": "lang_vb",
+    "usage": "Visual Basic language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "vb"
+  },
+  {
+    "filename": "lang_wat.png",
+    "key": "lang_wat",
+    "usage": "WebAssembly language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "wat"
+  },
+  {
+    "filename": "lang_xsl.png",
+    "key": "lang_xsl",
+    "usage": "XSL language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "xsl"
+  },
+  {
+    "filename": "lang_plaintext.png",
+    "key": "lang_plaintext",
+    "usage": "Plain text language badge",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "plaintext"
+  },
+  {
+    "filename": "lang_code.png",
+    "key": "lang_code",
+    "usage": "Fallback for extension-provided languages",
+    "width": 1024,
+    "height": 1024,
+    "languageId": "code"
+  }
+]
