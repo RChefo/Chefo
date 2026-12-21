@@ -1,0 +1,132 @@
+{
+  "DavidAnson.vscode-markdownlint": {
+    "url": "https://open-vsx.org/api/DavidAnson/vscode-markdownlint/0.63.1/file/DavidAnson.vscode-markdownlint-0.63.1.vsix",
+    "sha256": "a3cfccc3714febf06b895eb70af301a8eb64ac5b14029e7527eb025558156967",
+    "version": "0.63.1",
+    "license": "MIT",
+    "bytes": 432669
+  },
+  "charliermarsh.ruff": {
+    "url": "https://open-vsx.org/api/charliermarsh/ruff/win32-x64/2026.102.0/file/charliermarsh.ruff-2026.102.0@win32-x64.vsix",
+    "sha256": "3f2d54e70de9f7461756a20221c8bf40f597bb41a72c69990116ef2a00cc85a2",
+    "version": "2026.102.0",
+    "license": "MIT",
+    "bytes": 11457393
+  },
+  "clangd": {
+    "url": "https://github.com/clangd/clangd/releases/download/23.1.0/clangd-windows-23.1.0.zip",
+    "sha256": "23412a240756a162e7b98a282f36aa2a23a88db5ce16a0cbc4fef7253768c810",
+    "version": "23.1.0",
+    "license": "Apache-2.0 WITH LLVM-exception"
+  },
+  "dbaeumer.vscode-eslint": {
+    "url": "https://open-vsx.org/api/dbaeumer/vscode-eslint/3.0.34/file/dbaeumer.vscode-eslint-3.0.34.vsix",
+    "sha256": "ca5334d46f6a39079e751ef4601bfc9f86bc3a46483e87291ec609239d161308",
+    "version": "3.0.34",
+    "license": "MIT",
+    "bytes": 264365
+  },
+  "detachhead.basedpyright": {
+    "url": "https://open-vsx.org/api/detachhead/basedpyright/1.40.2/file/detachhead.basedpyright-1.40.2.vsix",
+    "sha256": "9c87b0b992714ca2f9298cb7e98bda621612f0ee96121a8e77ee7fcccce2f351",
+    "version": "1.40.2",
+    "license": "MIT",
+    "bytes": 6433623
+  },
+  "esbenp.prettier-vscode": {
+    "url": "https://open-vsx.org/api/esbenp/prettier-vscode/12.4.0/file/esbenp.prettier-vscode-12.4.0.vsix",
+    "sha256": "fb730ea4306d09cdc0a3aaa9e9baae28058cc97a4fbfce8b056b377a0639a9fe",
+    "version": "12.4.0",
+    "license": "MIT",
+    "bytes": 3643663
+  },
+  "go-sdk": {
+    "url": "https://go.dev/dl/go1.27.5.windows-amd64.zip",
+    "sha256": "d32fac0b088b92c35df5c230fd5e8a71f3b68c5196c5c53dd349cbcb989e1847",
+    "version": "go1.27.5",
+    "license": "BSD-3-Clause",
+    "bytes": 79174232
+  },
+  "golang.go": {
+    "url": "https://open-vsx.org/api/golang/Go/0.50.0/file/golang.Go-0.50.0.vsix",
+    "sha256": "7b43b91174adc47c3bb0aa331faab32d2333cb4d12fba43ba7d2ad3fe35b07a6",
+    "version": "0.50.0",
+    "license": "MIT",
+    "bytes": 607925
+  },
+  "llvm-vs-code-extensions.vscode-clangd": {
+    "url": "https://open-vsx.org/api/llvm-vs-code-extensions/vscode-clangd/0.6.0/file/llvm-vs-code-extensions.vscode-clangd-0.6.0.vsix",
+    "sha256": "32030694fa6c0ef438f4e4219f84677cd32f603c7faa4c71a283efc1f5b51751",
+    "version": "0.6.0",
+    "license": "MIT",
+    "bytes": 638869
+  },
+  "mads-hartmann.bash-ide-vscode": {
+    "url": "https://open-vsx.org/api/mads-hartmann/bash-ide-vscode/1.43.2/file/mads-hartmann.bash-ide-vscode-1.43.2.vsix",
+    "sha256": "2eb16563ed946b801a45d3d298f0ca35a268d39656ea18f33062ff9d65fc04c2",
+    "version": "1.43.2",
+    "license": "MIT",
+    "bytes": 5334250
+  },
+  "redhat.vscode-xml": {
+    "url": "https://open-vsx.org/api/redhat/vscode-xml/win32-x64/0.31.0/file/redhat.vscode-xml-0.31.0@win32-x64.vsix",
+    "sha256": "961c21a7807e230965c3f6fe0f8bb86f43793e91756779435832a8bca764d36b",
+    "version": "0.31.0",
+    "license": "EPL-2.0",
+    "bytes": 56060933
+  },
+  "redhat.vscode-yaml": {
+    "url": "https://open-vsx.org/api/redhat/vscode-yaml/1.19.1/file/redhat.vscode-yaml-1.19.1.vsix",
+    "sha256": "64bb86b41ec38c856b718a26730a6dc09c469888f3d15bb57c216a61bd972e4e",
+    "version": "1.19.1",
+    "license": "MIT",
+    "bytes": 1006222
+  },
+  "rust-lang.rust-analyzer": {
+    "url": "https://github.com/rust-lang/rust-analyzer/releases/download/2025-12-22/rust-analyzer-win32-x64.vsix",
+    "sha256": "be671802017aa3f912d7abbd6943e136a0101ebd3c18ade1852eea6a64229216",
+    "bytes": 20282821,
+    "version": "0.3.2727",
+    "license": "MIT OR Apache-2.0"
+  },
+  "shfmt": {
+    "url": "https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_windows_amd64.exe",
+    "sha256": "78a8d36b2e43fb791f47e34a8185f0252da0111dba89f86bc66482d0815859a5",
+    "version": "3.15.0",
+    "license": "BSD-3-Clause",
+    "bytes": 3917824
+  },
+  "sumneko.lua": {
+    "url": "https://open-vsx.org/api/sumneko/lua/win32-x64/3.19.4/file/sumneko.lua-3.19.4@win32-x64.vsix",
+    "sha256": "829d25601962a036c4de24ffbb1af3ad375e4262db0facaa2fca3498b20b0287",
+    "version": "3.19.4",
+    "license": "MIT",
+    "bytes": 11099336
+  },
+  "svelte.svelte-vscode": {
+    "url": "https://open-vsx.org/api/svelte/svelte-vscode/110.4.0/file/svelte.svelte-vscode-110.4.0.vsix",
+    "sha256": "fc58a03aa76f9208eececd54645a782d3c56824780c6c0d5203b7ce6b7c7536f",
+    "version": "110.4.0",
+    "license": "MIT",
+    "bytes": 11455053
+  },
+  "tamasfe.even-better-toml": {
+    "url": "https://open-vsx.org/api/tamasfe/even-better-toml/0.21.2/file/tamasfe.even-better-toml-0.21.2.vsix",
+    "sha256": "f3dc44f1c551edef397a79f0f8c5db4066c6a547e210b5c3cec4400bf173b008",
+    "version": "0.21.2",
+    "license": "MIT",
+    "bytes": 21008128
+  },
+  "rustfmt": {
+    "url": "https://static.rust-lang.org/dist/2026-11-27/rustfmt-1.100.1-x86_64-pc-windows-msvc.tar.xz",
+    "sha256": "da68c5a10f0dab0bdedde5f7772b146b3baf5fdfa2418a61624157a3995eba5f",
+    "version": "1.100.1",
+    "license": "MIT OR Apache-2.0"
+  },
+  "rustc": {
+    "url": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-x86_64-pc-windows-msvc.tar.xz",
+    "sha256": "89d7f3846c892f5c025dfbb8b9a0291895cf51c80441b9e9e4a1139b7218ea6c",
+    "version": "1.100.1",
+    "license": "MIT OR Apache-2.0"
+  }
+}

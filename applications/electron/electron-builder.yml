@@ -25,6 +25,11 @@ extraResources:
     to: app/plugins
   - from: ../../vendor/material-5.41.0
     to: app/icon-themes
+  - from: ../../vendor/language-tools
+    to: app/language-tools
+    filter: ["**/*", "**/node_modules/**/*"]
+  - from: ../../vendor/native
+    to: native
   - from: ../../vendor/MinGit
     to: git
   - from: ../../discord-assets/licenses

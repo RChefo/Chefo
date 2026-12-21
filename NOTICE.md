@@ -11,6 +11,14 @@ Changes include the workbench, branding, default themes, installer, packaging an
 
 ---
 
+## Code intelligence
+
+The Windows distribution includes upstream VSIX packages under `resources/app/language-tools`. The [version and checksum list](configs/language-tools.json) identifies each distribution. Their original licenses and notices remain with the extensions. Additional Bash Language Server, Svelte and shfmt notices are in `resources/licenses/languages`. The Chefo adapter uses npm dependencies listed in its package lock and THIRD-PARTY.txt.
+
+The formatter bundle includes [Rustfmt, cargo-fmt and the matching Rust compiler driver](https://github.com/rust-lang/rust/tree/1.100.1). MIT, Apache and included component notices are in `resources/native/rustfmt/notices`. Chefo's build-time signature help guard handles empty results from Theia plugin language providers in applications/electron/product-build.mjs.
+
+The EPL-2.0 sources for the unmodified Red Hat XML extension and server are available from [vscode-xml 0.31.0](https://github.com/redhat-developer/vscode-xml/tree/0.31.0) and [Eclipse LemMinX](https://github.com/eclipse-lemminx/lemminx). The Windows build also ships [LLVM clangd](https://github.com/llvm/llvm-project/tree/llvmorg-23.1.0), [Go](https://go.dev/dl/), [gopls](https://github.com/golang/tools/tree/gopls/v0.25.0/gopls) and [shfmt](https://github.com/mvdan/sh/tree/v3.15.0). See the corresponding licenses under `resources/native`, gopls-notices.txt and the additional notices above. Product and language names remain the property of their respective owners.
+
 ## Material Icon Theme
 
 Chefo includes [Material Icon Theme 5.41.0](https://github.com/material-extensions/vscode-material-icon-theme/tree/v5.41.0) by Material Extensions. Copyright (c) 2025 Material Extensions. The unmodified upstream VSIX contents, including the [MIT license](licenses/material-icon-theme.txt), are bundled in `resources/app/icon-themes/PKief.material-icon-theme/extension`. Individual marks remain the property of their owners. Theia loads the extension as a system plugin. Chefo adapts the host selector and breadcrumb behavior in `theia-extensions/product/src/browser/material-theme-adapter.ts`.

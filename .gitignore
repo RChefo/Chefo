@@ -17,3 +17,4 @@ license-check-summary.txt*
 /artifacts/
 
 licenses/THIRD-PARTY.txt
+applications/electron/dist-verified/

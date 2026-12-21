@@ -95,8 +95,13 @@ export const languages: Record<string, string> = {
     xsl: 'XSL',
     plaintext: 'Plain text', code: 'Code'
 };
+const aliases: Record<string, string> = {
+    'go.mod': 'go', 'go.sum': 'go', 'go.work': 'go', 'go.asm': 'go', gotmpl: 'go',
+    'svelte-start-tag': 'svelte', ra_syntax_tree: 'rust', svg: 'xml', dtd: 'xml', rnc: 'xml'
+};
 export function languageKey(id: string): string {
     const key = id.toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(aliases, key)) { return aliases[key]; }
     return Object.prototype.hasOwnProperty.call(languages, key) ? key : 'code';
 }
 

@@ -8,6 +8,12 @@ Chefo is an independent desktop IDE for Windows built on [Eclipse Theia](https:/
 
 ![Chefo Ember welcome screen and workspace actions](docs/welcome.png)
 
+## Code assistance in the 1.3 development line
+
+Chefo includes Prettier, ESLint, Python analysis with BasedPyright and Ruff, Go with gopls, C-family tooling with clangd and additional language services in the Windows package. The editor selects a default formatter for each supported language and honors project rules. Search Settings for **Format On**, **Default Formatter**, or **Chefo Language Tools**.
+
+See the [editor and language service guide](docs/language-tools.md) and the [installed Windows results by language](docs/language-compatibility.md) before choosing a toolchain. The latest public release may predate this build.
+
 ## Install on Windows
 
 1. Download the setup executable from the release page. The Windows builds are unsigned. Windows may show an unknown publisher warning. Check the published SHA-256 digest before running the file.

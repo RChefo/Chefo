@@ -46,6 +46,19 @@ process.env.CHEFO_MATERIAL_SOURCE = isInsideAsar ? path.join(process.resourcesPa
 process.env.CHEFO_MATERIAL_PROFILE = path.join(process.env.THEIA_CONFIG_DIR || path.join(os.homedir(), '.chefo'),
     'builtin-themes', 'material-' + material.version);
 
+// Keep user toolchains first. Code services are shipped outside the read-only asar.
+if (process.platform === 'win32') {
+    const tools = isInsideAsar ? path.join(process.resourcesPath, 'app', 'language-tools')
+        : path.resolve(__dirname, '../../../vendor/language-tools');
+    const native = isInsideAsar ? path.join(process.resourcesPath, 'native')
+        : path.resolve(__dirname, '../../../vendor/native');
+    if (fs.existsSync(tools)) {
+        process.env.THEIA_DEFAULT_PLUGINS += ',local-dir:' + tools;
+        process.env.PATH += path.delimiter + ['bin', 'go/bin', 'clangd_23.1.0/bin', 'rustfmt/bin']
+            .map(dir => path.join(native, dir)).join(path.delimiter);
+    }
+}
+
 // Prefer a configured Git installation, with a self-contained fallback on clean PCs.
 if (process.platform === 'win32' && isInsideAsar) {
     process.env.PATH += path.delimiter + path.join(process.resourcesPath, 'git', 'cmd');

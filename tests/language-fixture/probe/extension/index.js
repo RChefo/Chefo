@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: MIT
+// Loaded only via THEIA_PLUGINS in a synthetic test workspace. Never distributed.
+const v = require('vscode');
+const fs = require('node:fs');
+const path = require('node:path');
+let doc;
+const exec = (...args) => v.commands.executeCommand(...args);
+const options = { insertSpaces: true, tabSize: 2 };
+const diag = () => v.languages.getDiagnostics(doc.uri);
+async function probe({ op, file, id, code, apply }) {
+    if (op === 'open') {
+        const uri = v.Uri.file(path.join(process.env.CHEFO_FIXTURE, 'Sample', file));
+        doc = await v.workspace.openTextDocument(uri);
+        const detected = doc.languageId;
+        await v.window.showTextDocument(doc, { preview: false, preserveFocus: false });
+        if (doc.languageId !== id) { doc = await v.languages.setTextDocumentLanguage(doc, id); }
+        await v.window.showTextDocument(doc, { preview: false, preserveFocus: false });
+        return { detected, actual: doc.languageId };
+    }
+    if (op === 'status') {
+        return v.extensions.all.filter(e => e.isActive).map(e => e.id);
+    }
+    if (op === 'prefs') {
+        const config = v.workspace.getConfiguration('editor', { languageId: doc.languageId, uri: doc.uri });
+        return ['formatOnSave','formatOnPaste','formatOnType','defaultFormatter','autoIndent','autoClosingQuotes'].map(k => config.get(k));
+    }
+    const end = doc.positionAt(doc.getText().length);
+    if (op === 'completion') {
+        const item = await exec('vscode.executeCompletionItemProvider', doc.uri, end);
+        return item?.items?.slice(0, 300).map(i => typeof i.label === 'string' ? i.label : i.label.label) || [];
+    }
+    if (op === 'diagnostics') {
+        return diag().map(d => [d.source, d.message.slice(0, 110), d.range.start.line]).slice(0, 12);
+    }
+    if (op === 'actions') {
+        const range = diag()[0]?.range || new v.Range(new v.Position(0, 0), end);
+        const actions = await exec('vscode.executeCodeActionProvider', doc.uri, range, 'quickfix', 5) || [];
+        const result = { names: actions.map(a => a.title).slice(0, 6) };
+        return result;
+    }
+    if (op === 'format') {
+        const edits = await exec('vscode.executeFormatDocumentProvider', doc.uri, options);
+        return edits?.length || 0;
+    }
+    if (op === 'save') {
+        const saved = await doc.save();
+        return { saved, text: doc.getText() };
+    }
+    throw Error(op);
+}
+exports.activate = context => {
+    const dir = process.env.CHEFO_FIXTURE;
+    if (!dir || !fs.existsSync(path.join(dir, '.fixture'))) { return; }
+    const request = path.join(dir, 'request.json');
+    fs.writeFileSync(path.join(dir, 'ready'), '1');
+    const interval = setInterval(async () => {
+        if (!fs.existsSync(request)) { return; }
+        const req = JSON.parse(fs.readFileSync(request));
+        fs.unlinkSync(request);
+        let answer;
+        try { answer = { result: await probe(req) }; } catch (e) { answer = { error: e.message }; }
+        const reply = path.join(dir, req.serial + '.json');
+        fs.writeFileSync(reply + '.tmp', JSON.stringify(answer));
+        fs.renameSync(reply + '.tmp', reply);
+    }, 15);
+    context.subscriptions.push({ dispose: () => clearInterval(interval) });
+};

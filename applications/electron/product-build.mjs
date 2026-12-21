@@ -6,6 +6,19 @@ import path from 'node:path';
 export const productCopy = {
     name: 'chefo-copy',
     setup(build) {
+        // An LSP can legitimately return no signatures, for example when the user
+        // types '(' before an expression. Do not index a missing active overload.
+        build.onLoad({ filter: /[\\/]@theia[\\/]plugin-ext[\\/]lib[\\/]plugin[\\/]languages[\\/]signature\.js$/ }, async ({ path: file }) => {
+            const source = await fs.promises.readFile(file, 'utf8');
+            if (!source.includes('value.signatures[value.activeSignature].activeParameter')) {
+                throw new Error('Review the Theia signature help adapter before updating.');
+            }
+            const contents = source.replace('if (!value) {', 'if (!value?.signatures?.length) {')
+                .replace('value.activeParameter = value.signatures', 'if (!value.signatures[value.activeSignature]) { value.activeSignature = 0; }\n        value.activeParameter = value.signatures')
+                .replace('revivedSignatureHelp.signatures[activeSignature].activeParameter',
+                    'revivedSignatureHelp.signatures[activeSignature]?.activeParameter');
+            return { contents, loader: 'js' };
+        });
         // Keep translation keys and framework references intact.
         build.onLoad({ filter: /[\\/]@theia[\\/]core[\\/]i18n[\\/]nls.*\.json$/ }, async ({ path: file }) => {
             const source = await fs.promises.readFile(file, 'utf8');

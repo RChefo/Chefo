@@ -48,3 +48,9 @@ For a matched startup comparison, build the corresponding Theia IDE 1.78.0 deskt
 ## Release files
 
 Publish the installer, its matching block map, `latest.yml`, SHA-256 checksums and the source archive matching the bundled Git version together. Keep the installer filename identical to the updater manifest. The GitHub release tag must match the product version prefixed by v. Code signing requires a separately authorized Windows signing certificate.
+
+## Language services
+
+The x64 Windows build runs `yarn fetch:languages` before the frontend is compiled. This step downloads the exact [language tool pins](../configs/language-tools.json) into the ignored vendor directory and checks every archive. It uses the pinned Go SDK to build gopls v0.25.0 with Go checksum verification, installs the adapter's lockfile with npm lifecycle scripts disabled, and assembles third-party notices. This is a build-host operation. A release build needs internet access on a fresh build host, Node 24, npm, Windows tar, and sufficient disk space for the expanded SDK and VSIX archives. Use a clean checkout or an empty vendor staging directory when changing the tool list.
+
+After packaging, run `yarn test`. With the guarded installation test complete, set `CHEFO_EXE` to the installed executable and run `yarn test:languages`. This opens four isolated language profiles and two configuration profiles, exercises the real editor through its own input and suggestion controllers and queries the plugin API. The synthetic probe is injected only by the test command. It is excluded from the shipped plugins. Results are in `artifacts/installed.json`. Generate the compatibility matrix with `node tests/language-report.cjs`. Run `node tests/installed-integrity.cjs` to compare all payload files using SHA-256. Review negative cases, stale diagnostics, errors and differences in runtime discovery before release.
