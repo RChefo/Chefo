@@ -1,0 +1,63 @@
+name: Diagnose Windows build stages
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    timeout-minutes: 60
+    env:
+      NODE_OPTIONS: --max-old-space-size=8192
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      RUSTUP_TOOLCHAIN: '1.94.1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Provision compiler and package manager
+        run: |
+          npm install -g yarn@1.22.22 --force
+          rustup toolchain install 1.94.1 --profile minimal --target wasm32-unknown-unknown
+      - name: Provision Windows certificate module prerequisites
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $installer = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer'
+          $component = 'Microsoft.VisualStudio.Component.VC.Runtimes.x86.x64.Spectre'
+          $vs = & "$installer\vswhere.exe" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw 'Visual C++ tools are required' }
+          if (!(& "$installer\vswhere.exe" -latest -products '*' -requires $component -property installationPath)) {
+            $result = Start-Process "$installer\setup.exe" -ArgumentList "modify --installPath ""$vs"" --add $component --quiet --norestart --noUpdateInstaller" -WindowStyle Hidden -PassThru -Wait
+            if ($result.ExitCode -notin 0,3010) { throw "Visual Studio installer returned $($result.ExitCode)" }
+          }
+      - run: yarn install --frozen-lockfile --network-timeout 180000
+        timeout-minutes: 17
+      - shell: powershell
+        run: |
+          $env:PSModulePath = "$PSHOME\Modules;$env:ProgramFiles\WindowsPowerShell\Modules"
+          yarn prepare:desktop
+        timeout-minutes: 6
+      - run: node scripts/productivity.mjs
+        timeout-minutes: 5
+      - run: yarn fetch:languages
+        timeout-minutes: 15
+      - run: yarn fetch:material
+        timeout-minutes: 4
+      - run: yarn brand
+      - run: yarn build:extensions
+      - run: node scripts/discord-art.mjs
+      - run: yarn electron rebuild
+        timeout-minutes: 15
+      - run: yarn electron theia build --app-target=electron
+        timeout-minutes: 8
+      - if: always()
+        name: Report disk and completed stages
+        run: |
+          Get-PSDrive -PSProvider FileSystem | Select-Object Name,Free,Used
+          foreach ($dir in @('vendor/feature-cache','vendor/language-cache','vendor/native','applications/electron/lib')) {
+            if (Test-Path $dir) {Get-ChildItem -LiteralPath $dir | Select-Object Name,Length,LastWriteTime}
+          }
