@@ -43,12 +43,13 @@ function activate(){
 }
 fs.writeFileSync(path.join(fixture,'index.js'),'exports.activate='+activate.toString());
 const events=[];
+const observed={};
 function evidence(){
     const stageFiles=stages().map(name=>{
         const dir=path.join(process.platform==='win32'?profile:path.resolve(exe,'../../../..'),name);
         return fs.existsSync(dir)?fs.readdirSync(dir):[];
     });
-    fs.writeFileSync('artifacts/update-report.json',JSON.stringify({FROM,TO,events,reports:reports(),stageFiles},null,2));
+    fs.writeFileSync('artifacts/update-report.json',JSON.stringify({FROM,TO,observed,events,reports:reports(),stageFiles},null,2));
     console.log('Observed events',events,'staging',stageFiles,'recent starts',reports().slice(-2));
 }
 function reports(){
@@ -71,9 +72,21 @@ async function run(){
     if(checkOnly)env.APPDATA=root;
     const app=await _electron.launch({executablePath:exe,args:['--user-data-dir='+profile,'--electronUserData',profile,project],env,timeout:90000});
     let page,closed=false;
-    app.on('close',()=>{closed=true;});
+    // A detached installer can keep Playwright's transport open on Windows
+    // after Electron has exited. Observe the actual baseline process.
+    const baseline=app.process();
+    baseline.once('exit',(code,signal)=>{
+        closed=true;
+        console.log('Baseline process exited',baseline.pid,code,signal);
+    });
+    const exited=()=>{
+        if(closed||baseline.exitCode!==null||baseline.signalCode!==null)return true;
+        try{process.kill(baseline.pid,0);return false;}
+        catch(e){if(e.code==='ESRCH')return true;throw e;}
+    };
     try{
         const version=await app.evaluate(({app})=>app.getVersion());
+        observed.baseline=version;
         console.log('Installed version',version);
         assert.equal(version,FROM);
         await wait(()=>Boolean(page=app.windows().find(w=>w.url().includes('index.html'))));
@@ -129,6 +142,7 @@ async function run(){
         await button('Later').click();
         await page.waitForTimeout(1500);
         assert.deepEqual(stages(),[]);
+        observed.deferred=true;
         fs.writeFileSync(path.join(config,'edit'),'');
         await wait(()=>fs.existsSync(path.join(config,'edit-done')));
         assert.equal(fs.readFileSync(path.join(config,'edit-done'),'utf8'),'true');
@@ -136,6 +150,7 @@ async function run(){
         await now.click();
         await wait(()=>events.includes('Save all files'),15000);
         assert.deepEqual(stages(),[]);
+        observed.dirtyVeto=true;
         await page.keyboard.press(process.platform==='darwin'?'Meta+s':'Control+s');
         await wait(()=>fs.readFileSync(path.join(project,'Recipe.txt'),'utf8').startsWith('unsaved untouched'));
         await check();
@@ -150,26 +165,33 @@ async function run(){
             await check();
             await now.click();
             await page.getByText(/Downloading/).first().waitFor({timeout:90000});
+            observed.cancelAndRetry=true;
             console.log('PASS canceled live download, cleaned staging and retried');
         }
         console.log('Waiting for shutdown');
-        await wait(()=>closed||events.includes('Could not stage')||events.includes('Package verification failed')||events.includes('download was interrupted'),900000);
+        await wait(()=>exited()||events.includes('Could not stage')||events.includes('Package verification failed')||events.includes('download was interrupted'),900000);
+        closed=exited();
         assert.ok(closed);
+        observed.baselineExited=true;
         console.log('Waiting for new extension host');
         const first=reports().find(valid).pid;
         await wait(()=>reports().some(r=>r.pid!==first&&valid(r)),900000);
-        assert.equal(execFileSync(exe,['--version'],{encoding:'utf8',timeout:30000}).trim().split(/\r?\n/).at(-1),TO);
+        observed.installed=execFileSync(exe,['--version'],{encoding:'utf8',timeout:30000}).trim().split(/\r?\n/).at(-1);
+        assert.equal(observed.installed,TO);
         assert.ok(!fs.existsSync(path.join(profile,'chefo-update-failed')));
         for(const name of ['Downloading','Verifying the signed package','Preparing installation'])assert.ok(events.includes(name),name);
         assert.equal(JSON.parse(fs.readFileSync(path.join(config,'settings.json')))['editor.fontSize'],17);
         assert.ok(fs.readFileSync(path.join(project,'Recipe.txt'),'utf8').startsWith('unsaved untouched'));
+        observed.restored=true;
         if(process.env.TEST_CLEANUP==='true'){
             await wait(()=>stages().length===0,150000);
+            observed.stagingRemoved=true;
             console.log('PASS completed staging cleanup');
         }
         console.log('PASS automatic offer, later, dirty veto, approval, download, verification, restart, version and restored state',FROM,TO);
     }finally{
         evidence();
+        closed=exited();
         if(page&&!closed)await page.screenshot({path:'artifacts/update-final.png',timeout:10000}).catch(()=>{});
         if(!closed){
             const timer=setTimeout(()=>app.process().kill(),10000);
