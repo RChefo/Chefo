@@ -43,6 +43,14 @@ function activate(){
 }
 fs.writeFileSync(path.join(fixture,'index.js'),'exports.activate='+activate.toString());
 const events=[];
+function evidence(){
+    const stageFiles=stages().map(name=>{
+        const dir=path.join(process.platform==='win32'?profile:path.resolve(exe,'../../../..'),name);
+        return fs.existsSync(dir)?fs.readdirSync(dir):[];
+    });
+    fs.writeFileSync('artifacts/update-report.json',JSON.stringify({FROM,TO,events,reports:reports(),stageFiles},null,2));
+    console.log('Observed events',events,'staging',stageFiles,'recent starts',reports().slice(-2));
+}
 function reports(){
     if(!fs.existsSync(reportFile))return [];
     return fs.readFileSync(reportFile,'utf8').trim().split('\n').filter(Boolean).map(s=>JSON.parse(s));
@@ -144,8 +152,10 @@ async function run(){
             await page.getByText(/Downloading/).first().waitFor({timeout:90000});
             console.log('PASS canceled live download, cleaned staging and retried');
         }
+        console.log('Waiting for shutdown');
         await wait(()=>closed||events.includes('Could not stage')||events.includes('Package verification failed')||events.includes('download was interrupted'),900000);
         assert.ok(closed);
+        console.log('Waiting for new extension host');
         const first=reports().find(valid).pid;
         await wait(()=>reports().some(r=>r.pid!==first&&valid(r)),900000);
         assert.equal(execFileSync(exe,['--version'],{encoding:'utf8',timeout:30000}).trim().split(/\r?\n/).at(-1),TO);
@@ -159,14 +169,13 @@ async function run(){
         }
         console.log('PASS automatic offer, later, dirty veto, approval, download, verification, restart, version and restored state',FROM,TO);
     }finally{
-        if(page&&!closed)await page.screenshot({path:'artifacts/update-final.png'}).catch(()=>{});
-        if(!closed)await app.close().catch(()=>{});
-        for(const name of stages()){
-            const dir=path.join(process.platform==='win32'?profile:path.resolve(exe,'../../../..'),name);
-            if(fs.existsSync(dir))console.log('Staging files',fs.readdirSync(dir));
+        evidence();
+        if(page&&!closed)await page.screenshot({path:'artifacts/update-final.png',timeout:10000}).catch(()=>{});
+        if(!closed){
+            const timer=setTimeout(()=>app.process().kill(),10000);
+            try{await app.close().catch(()=>{});}finally{clearTimeout(timer);}
         }
-        console.log('Observed stages',stages(),'startup observations',reports().slice(-3));
-        fs.writeFileSync('artifacts/update-report.json',JSON.stringify({FROM,TO,events,reports:reports()},null,2));
     }
 }
-run().catch(e=>{console.error(e);process.exitCode=1;});
+const watchdog=setTimeout(()=>{evidence();console.error('Upgrade deadline exceeded');process.exit(1);},25*60000);
+run().then(()=>{clearTimeout(watchdog);process.exit(0);},e=>{console.error(e);process.exit(1);});
