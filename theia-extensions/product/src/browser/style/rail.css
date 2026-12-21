@@ -1,0 +1,45 @@
+/* Original activity glyphs inherit the active theme and retain native labels and badges. */
+.theia-app-sides .lm-TabBar-tabIcon.codicon-files::before { --glyph: url(../icons/files.svg); }
+.theia-app-sides .lm-TabBar-tabIcon.codicon-search::before { --glyph: url(../icons/search.svg); }
+.theia-app-sides .lm-TabBar-tabIcon.codicon-source-control::before { --glyph: url(../icons/source-control.svg); }
+.theia-app-sides .lm-TabBar-tabIcon.codicon-debug-alt::before { --glyph: url(../icons/debug-alt.svg); }
+.theia-app-sides .lm-TabBar-tabIcon.codicon-extensions::before { --glyph: url(../icons/extensions.svg); }
+.theia-app-sides .lm-TabBar-tabIcon.codicon-beaker::before { --glyph: url(../icons/beaker.svg); }
+.theia-app-sides .lm-TabBar-tabIcon.codicon-comment-discussion::before { --glyph: url(../icons/comment-discussion.svg); }
+.theia-app-sides .lm-TabBar-tabIcon:is(.codicon-files, .codicon-search, .codicon-source-control, .codicon-debug-alt, .codicon-extensions, .codicon-beaker, .codicon-comment-discussion)::before {
+    content: "";
+    display: block;
+    width: 22px;
+    height: 22px;
+    background: currentColor;
+    mask: var(--glyph) center / contain no-repeat;
+}
+body #main-toolbar { --theia-toolbar-height: 37px; --theia-toolbar-icon-size: 17px; }
+body #main-toolbar .toolbar-item { align-self: center; }
+#main-toolbar .chef-find {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 27px;
+    width: clamp(220px, 28vw, 450px);
+    padding-inline: 12px 6px;
+    font: 12px var(--theia-ui-font-family);
+    color: var(--chef-dim);
+    background: var(--theia-input-background);
+    border: 1px solid var(--chef-line);
+    border-radius: 8px;
+    cursor: pointer;
+}
+#main-toolbar .chef-find:hover { border-color: var(--chef-accent); color: var(--theia-foreground); }
+#main-toolbar .chef-find kbd {
+    margin-left: auto;
+    padding: 0 6px;
+    font: 11px/17px var(--theia-ui-font-family);
+    border-radius: 5px;
+    border: 1px solid var(--chef-line);
+}
+@media (max-width: 760px) {
+    #main-toolbar .chef-find { width: auto; padding: 0 6px; }
+    #main-toolbar .chef-find kbd { display: none; }
+}
+@media (max-width: 550px) { #main-toolbar .chef-find span { display: none; } }

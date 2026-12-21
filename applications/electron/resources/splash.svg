@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="446" height="276">
+  <rect width="100%" height="100%" fill="#18191e"/>
+  <g transform="translate(43 3) scale(1)"><svg xmlns="http://www.w3.org/2000/svg" width="360" height="200" viewBox="0 0 360 200">
+  <defs>
+    <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#fb9066" opacity=".55"/></pattern>
+    <linearGradient id="lid" x2=".2" y2="1"><stop stop-color="#51515e"/><stop offset="1" stop-color="#30303a"/></linearGradient>
+  </defs>
+  <circle cx="200" cy="115" r="83" fill="url(#dots)"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#ed895c" stroke-width="2" d="M30 178H333M71 184H256M281 184H294M70 61l-9 9 9 8m11 -18 -5 20m12 -18 9 8 -9 8 M295 46l8 -9m-4 17 13 -2M285 39l2 -11"/>
+    <path fill="#ffb66a" d="M127 19q1 10 10 12q-9 1 -10 12q-2 -11 -10 -12q8 -2 10 -12M322 90q1 8 8 9q-7 1 -8 9q-2 -8 -9 -9q7 -1 9 -9M41 108q1 7 7 8q-6 2 -7 8q-2 -6 -8 -8q6 -1 8 -8"/>
+    <g stroke="#231e24" stroke-width="3">
+      <path fill="#fff1db" d="M155 177Q149 113 206 109Q268 102 269 177Z"/>
+      <path fill="#ed7044" d="M172 118l32 24 -11 15 -28 -32M225 110l-21 32 22 8 11 -33"/>
+      <g transform="translate(149 14) rotate(-8 64 64) scale(.91)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="shell" x2="0.28" y2="1"><stop stop-color="#ffcc77"/><stop offset=".64" stop-color="#ff915c"/><stop offset="1" stop-color="#e65839"/></linearGradient>
+    <linearGradient id="hat" x2="0.35" y2="1"><stop stop-color="#fffdf2"/><stop offset="1" stop-color="#ffe3bf"/></linearGradient>
+  </defs>
+  <g stroke="#231e24" stroke-width="4" stroke-linejoin="round">
+    <path fill="url(#shell)" d="M15 55Q7 122 64 123Q121 122 113 55Z"/>
+    <rect fill="#231e24" x="24" y="63" width="80" height="46" rx="23"/>
+    <path fill="url(#hat)" d="M14 57C-9 42 7 8 35 17C48 -2 80 -2 93 17C121 8 137 42 114 57Q64 49 14 57Z"/>
+  </g>
+  <path fill="none" stroke="#d29a71" stroke-linecap="round" stroke-width="4" d="M35 36Q35 43 39 46M93 36Q93 43 89 46M64 30V44"/>
+  <path fill="none" stroke="#fff3dc" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" d="M45 76L57 86L45 96M70 95H85"/>
+</svg>
+</g>
+      <path fill="#ff905b" d="M223 174q-7 -16 14 -22q13 -11 24 3q12 21 -9 22Z"/>
+      <path fill="#fdf1de" d="M244 150q21 -7 26 10q8 21 -13 17q7 -20 -13 -27"/>
+      <path stroke="#ffcf9f" d="M73 170h166q-2 7 -10 7H90q-13 0 -17 -7Z" fill="#484853"/>
+      <path stroke="#ffc598" d="M93 169L74 115q-2 -8 7 -8h104q7 0 10 8l18 54Z" fill="url(#lid)"/>
+      <path stroke="#ff9466" stroke-width="4" d="M133 132l-6 6 9 6m10 -13 -3 14m9 -13 8 6 -5 6"/>
+      <path fill="#ff965f" d="M285 144q24 -9 18 11q-1 7 -15 7M269 137h26l-3 33q0 7 -11 7q-10 0 -10 -7Z"/>
+      <path stroke="#ffac76" stroke-width="2" d="M277 128c-10 -11 7 -9 0 -19m9 21c-10 -11 7 -9 0 -19"/>
+    </g>
+  </g>
+</svg>
+
+</g><text x="223" y="242" text-anchor="middle" fill="#fff4de" font-family="Segoe UI" font-weight="700" font-size="40" letter-spacing="-1">Chefo</text>
+</svg>

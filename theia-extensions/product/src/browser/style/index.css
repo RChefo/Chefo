@@ -1,0 +1,126 @@
+/********************************************************************************
+ * Copyright (C) 2020 EclipseSource and others.
+ * SPDX-License-Identifier: MIT
+ ********************************************************************************/
+@import './welcome.css';
+@import './rail.css';
+
+html:root, body {
+    --theia-ui-font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+    --theia-private-sidebar-tab-width: 54px;
+    --theia-private-sidebar-icon-size: 22px;
+    --theia-private-horizontal-tab-height: 39px;
+    --theia-private-menu-item-height: 28px;
+    --chef-accent: var(--theia-textLink-foreground);
+    --chef-line: color-mix(in srgb, var(--theia-foreground) 14%, transparent);
+    --chef-panel: var(--theia-sideBar-background);
+    --chef-dim: var(--theia-descriptionForeground);
+    --chef-mark: url(../icons/ember.svg);
+}
+body .theia-icon, body .ad-logo { background: var(--chef-mark) center / contain no-repeat; }
+.lm-TabBar.theia-app-centers .lm-TabBar-tabIcon.chefo-welcome-icon,
+.lm-TabBar-tab.lm-mod-drag-image .lm-TabBar-tabIcon.chefo-welcome-icon {
+    background: var(--chef-mark) center/contain no-repeat content-box;
+    mask: none;
+    min-height: var(--theia-icon-size);
+}
+body #main-toolbar {
+    background: var(--theia-titleBar-activeBackground);
+    box-shadow: inset 0 -1px var(--chef-line);
+}
+#main-toolbar .toolbar-item .item, .lm-MenuBar .lm-MenuBar-item { border-radius: 6px; }
+body .lm-TabBar.theia-app-sides .lm-TabBar-tab {
+    margin: 3px 5px;
+    border-radius: 12px;
+}
+body .lm-TabBar.theia-app-sides .lm-TabBar-tab.lm-mod-current {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 28%, transparent);
+}
+body .lm-TabBar.theia-app-sides .lm-TabBar-tab.lm-mod-current::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: -5px;
+    height: 17px;
+    width: 3px;
+    border-radius: 2px;
+    background: currentColor;
+}
+body .theia-sidepanel-toolbar .theia-sidepanel-title {
+    font-weight: 650;
+    font-size: 13px;
+    text-transform: none;
+    letter-spacing: -.2px;
+}
+body .theia-sidepanel-toolbar { box-shadow: inset 0 -1px var(--chef-line); }
+body .theia-TreeNode { border-radius: 5px; }
+body .theia-TreeNode.theia-mod-selected { box-shadow: inset 2px 0 var(--chef-accent); }
+body .lm-TabBar.theia-app-centers .lm-TabBar-tab {
+    border-radius: 9px 9px 0 0;
+    margin: 3px 1px 0;
+}
+body .lm-TabBar.theia-app-centers .lm-TabBar-tab.lm-mod-current {
+    font-weight: 600;
+    box-shadow: inset 0 2px var(--chef-accent);
+}
+body .lm-Menu, body .monaco-quick-input-widget, body .quick-input-widget,
+body .lm-Widget.dialogOverlay .dialogBlock {
+    border-radius: 12px;
+    border: 1px solid var(--theia-contrastBorder, var(--chef-line));
+    box-shadow: 0 14px 42px #10101540, 0 2px 7px #10101520;
+}
+body .lm-Menu { padding: 6px; }
+body .lm-Menu .lm-Menu-item { border-radius: 6px; }
+body .lm-Widget.dialogOverlay .dialogTitle {
+    min-height: 38px;
+    font-size: 14px;
+    font-weight: 600;
+    padding-inline: 16px 10px;
+    border-bottom: 1px solid var(--chef-line);
+}
+body .lm-Widget.dialogOverlay .dialogControl { padding: 12px 16px; gap: 6px; }
+body .theia-button { border-radius: 6px; font-weight: 600; }
+body :is(.theia-input, .theia-select, .theia-input-box) { border-radius: 6px; }
+body .theia-settings-container .preferences-searchbar-widget { background: var(--chef-panel); }
+body .theia-settings-container .preferences-tree-widget { border-inline-end: 1px solid var(--chef-line); }
+body .theia-settings-container .settings-section-category-title { font-size: 21px; letter-spacing: -.5px; }
+body .theia-settings-container .settings-section-subcategory-title { color: var(--chef-accent); font-size: 16px; }
+body .theia-settings-container .settings-section > li { border-radius: 8px; }
+body .theia-settings-container .preference-leaf-headline-prefix { font-weight: 600; }
+body .theia-settings-container .preferences-scope-tab { border-radius: 8px 8px 0 0; }
+body .theia-settings-container .settings-section > li:focus-within { box-shadow: inset 3px 0 var(--chef-accent); }
+.ad-container { width: min(700px, 75vw); max-height: 70vh; overflow: auto; padding: 12px; line-height: 1.55; }
+.ad-container h1 { margin: 0; font-size: 32px; letter-spacing: -1px; }
+.ad-float { float: right; width: 45%; margin-left: 24px; }
+.ad-logo { height: 76px; }
+.ad-float ul.theia-aboutExtensions { height: 220px; padding: 12px; background: var(--chef-panel); border-radius: 8px; }
+.chefo-about nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.chefo-about button { background: var(--chef-panel); color: var(--chef-accent); border: 1px solid var(--chef-line); border-radius: 6px; padding: 6px; cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+    .theia-app-sides .lm-TabBar-tabIcon, .theia-button, .chef-action .codicon-arrow-right {
+        transition: transform .16s cubic-bezier(.32,.72,0,1);
+    }
+    .theia-app-sides .lm-TabBar-tab:hover .lm-TabBar-tabIcon { transform: translateY(-1px); }
+    body .theia-button:active { transform: scale(.98); }
+    .chef-action:hover .codicon-arrow-right { transform: translateX(3px); }
+    .chef-sheet, .dialogBlock { animation: chef-in .2s cubic-bezier(.32,.72,0,1); }
+}
+@keyframes chef-in { from { opacity: .35; transform: translateY(5px); } }
+
+.theia-app-sides .theia-badge-decorator-sidebar { pointer-events: none; }
+
+body .theia-view-container-part-header .label {
+    font-weight: 600;
+    letter-spacing: .05em;
+}
+body #theia-statusBar { box-shadow: inset 0 1px var(--chef-line); }
+body #theia-statusBar .element.hasCommand:not(.has-background) { border-radius: 5px; }
+body .theia-side-panel .theia-view-container-part-header {
+    background: color-mix(in srgb, var(--theia-sideBarSectionHeader-background), var(--theia-foreground) 4%);
+}
+body .theia-side-panel .theia-input { border-radius: 6px; }
+body .lm-TabBar.theia-app-centers .lm-TabBar-tab:not(.lm-mod-current):hover { background-color: var(--theia-list-hoverBackground); }
+body .lm-TabBar.theia-app-centers .lm-TabBar-tab.lm-mod-current { border-bottom-color: transparent; }
+body .theia-settings-container .settings-section > li:focus-within { background-color: var(--theia-list-hoverBackground); }
+body .theia-ChatInput-Editor-Box { border-radius: 10px; }
+body .theia-ChatInputOptions .option { border-radius: 6px; }
+body .theia-notification-list .theia-notification-list-item { border-radius: 10px; }

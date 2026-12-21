@@ -1,0 +1,84 @@
+.chef-home {
+    height: 100%;
+    overflow: auto;
+    color: var(--theia-foreground);
+    container-type: inline-size;
+    background: var(--theia-editor-background);
+}
+.chef-sheet {
+    box-sizing: border-box;
+    margin-inline: auto;
+    padding: clamp(16px, 5cqw, 60px);
+    max-width: 940px;
+    min-width: 0;
+}
+.chef-home header, .chef-home footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.chef-home header { border-bottom: 1px solid var(--chef-line); padding-bottom: 16px; }
+.chef-studio { width: 47%; max-width: 326px; aspect-ratio: 1.8; background: url(../icons/studio.svg) center / contain no-repeat; }
+.chef-version, .chef-home h2, .chef-home .gs-section-header {
+    font: 600 12px/1.6 var(--theia-ui-font-family);
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    margin: 0 0 12px;
+    color: var(--chef-dim);
+}
+.chef-version { color: var(--chef-accent); font: 12px Consolas, monospace; }
+.chef-home h1 {
+    font: 700 clamp(40px, 8cqw, 74px)/1 "Segoe UI Variable Display", "Segoe UI", sans-serif;
+    letter-spacing: -.055em;
+    margin: 0 0 10px;
+}
+.chef-home h1 span { color: var(--chef-accent); }
+.chef-sub { color: var(--chef-dim); font-size: 16px; }
+.chef-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; padding: 30px 0 24px; }
+.chef-layout section { min-width: 0; }
+.chef-actions, .chef-custom { display: grid; gap: 5px; margin-bottom: 24px; }
+.chef-action {
+    font: 500 14px var(--theia-ui-font-family);
+    color: var(--theia-foreground);
+    background: transparent;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    padding: 0 13px;
+    min-height: 41px;
+    cursor: pointer;
+    text-align: left;
+}
+.chef-actions .chef-action { border-color: var(--chef-line); background: var(--chef-panel); }
+.chef-action i:first-child { color: var(--chef-accent); }
+.chef-action i:last-child { margin-left: auto; opacity: .45; }
+.chef-action:hover, .chef-action:focus-visible, .chefo-about button:hover { background: var(--theia-list-hoverBackground); }
+.chef-actions .chef-action:first-child {
+    background: var(--theia-button-background);
+    color: var(--theia-button-foreground);
+    font-weight: 600;
+}
+.chef-actions .chef-action:first-child:hover { background: var(--theia-button-hoverBackground); }
+.chef-actions .chef-action:first-child i { color: inherit; opacity: 1; }
+.chef-home :is(button, a, summary):focus-visible, .chefo-about button:focus-visible {
+    outline: 2px solid var(--theia-focusBorder);
+    outline-offset: 2px;
+}
+.chef-home .gs-action-container { line-height: 1.8; }
+.chef-home .gs-action-details { display: block; padding: 0; overflow: hidden; text-overflow: ellipsis; }
+.chef-home .gs-section a { cursor: pointer; color: var(--chef-accent); }
+.chef-home details { border-block: 1px solid var(--chef-line); padding-block: 12px; }
+.chef-home summary { cursor: pointer; font-weight: 600; }
+.chef-home details .gs-section { padding: 12px; }
+.chef-home footer { flex-wrap: wrap; padding-top: 18px; color: var(--chef-dim); }
+.chef-home .gs-preference { margin: 0; }
+.chef-home .gs-walkthrough-card { border-radius: 10px; background: var(--chef-panel); border: 1px solid var(--chef-line); }
+@container (max-width: 600px) {
+    .chef-layout { grid-template-columns: 1fr; gap: 24px; }
+    .chef-home header { padding-block: 14px 22px; }
+    .chef-sub { font-size: 13px; }
+}
+@container (max-width: 340px) { .chef-studio { display: none; } }

@@ -1,0 +1,44 @@
+<img src="theia-extensions/product/src/browser/icons/ember.svg" width="84" alt="Ember, the Chefo mascot">
+
+# Chefo
+
+Chefo is an independent desktop IDE for Windows built on [Eclipse Theia](https://github.com/eclipse-theia/theia/tree/v1.78.0). Open a repository, follow a symbol through your code, run a task and pause in the debugger without leaving the editor.
+
+**[Download Chefo for Windows x64](https://github.com/RChefo/Chefo/releases/latest/download/Chefo-Setup-1.0.0-x64.exe)** · [Release notes and checksums](https://github.com/RChefo/Chefo/releases/latest) · [Report an issue](https://github.com/RChefo/Chefo/issues)
+
+![Chefo Ember welcome screen and workspace actions](docs/welcome.png)
+
+## Install on Windows
+
+1. Download the setup executable from the release page. Version 1.0.0 is unsigned. Windows may show an unknown publisher warning. Check the published SHA-256 digest before running the file.
+2. Run the installer, select the installation folder and finish setup. Launch **Chefo** from the Start menu or desktop.
+3. To remove Chefo, open **Settings → Apps → Installed apps**, find **Chefo** and select **Uninstall**. User settings and project files are kept separately.
+
+The installer includes the Electron runtime, the editor backend, built-in extensions and a Git fallback. There is no separate Node.js, npm or Git setup to launch the IDE. Projects still need their target runtimes, compilers or external services. For example, to run a Node.js project, install its required Node version.
+
+## Using Chefo
+
+| Goal | Where to start |
+| --- | --- |
+| Work on a repository | Choose **Open Folder** on Welcome. Check the files before granting workspace trust. |
+| Jump to a file | Select **Find files** in the toolbar or press **Ctrl+P**. |
+| Find a command | Use the palette button at the right of the toolbar or **F1**. |
+| Change the look | Choose **Color Theme** on Welcome. Try **Chefo Ember** in the dark or **Chefo Flour** in daylight. High-contrast and extension themes remain available. |
+| Review changes | Open Source Control to inspect diffs, stage changes and commit. A system Git installation takes priority over the bundled fallback. |
+| Run and debug | Choose **Terminal → New Terminal**, or press **F5** with a launch configuration. |
+| Add language support | Search [Open VSX](https://open-vsx.org/) in Extensions or use **Install from VSIX**. Compatibility depends on the APIs each extension needs. |
+| Configure AI | Open **AI Configuration** from Welcome. Choose the providers and models you want to enable. Hosted models may require credentials, and local providers need their own services. |
+| Change shortcuts | Choose **Keyboard Shortcuts** on Welcome. Right-click the toolbar to customize its controls. |
+| Update | Choose **Help → Check for Updates**. The Windows updater reads Chefo releases on GitHub. |
+
+![Chefo debugging a small JavaScript program](docs/debug.png)
+
+Chefo keeps its application data separate from Theia IDE. The default user configuration folder is `%USERPROFILE%\.chefo`. Existing Theia and VS Code workspace metadata, extension IDs, command IDs and inter-process interfaces retain their upstream names for compatibility.
+
+## Source and licensing
+
+The [build guide](docs/build.md) covers production packaging, the test suite and native build prerequisites. See the [design notes](docs/design.md) and [verification record](docs/verification.md) for the development of this release.
+
+Chefo uses the [MIT-licensed desktop assembly](https://github.com/eclipse-theia/theia-ide/tree/e85b3df9daabcbf9bd41430a46c81b4a7e629072) and all 73 of its direct Theia runtime packages. The [framework submodule](framework) pins the corresponding source. The product uses the published 1.78.0 packages from that project. Its build-time changes to upstream display text and theme picker handling are in [product-build.mjs](applications/electron/product-build.mjs).
+
+Chefo's original product code is distributed under the [MIT license](LICENSE). Eclipse Theia and bundled third-party components retain their own licenses. See [notices](NOTICE.md) and [framework licenses](licenses/theia). Eclipse Theia is a trademark of the Eclipse Foundation. Chefo is an independent distribution and is not endorsed by the Eclipse Foundation.

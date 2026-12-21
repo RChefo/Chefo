@@ -1,0 +1,59 @@
+{
+  "private": true,
+  "name": "chefo-product-ext",
+  "version": "1.0.0",
+  "description": "Chefo Product Branding",
+  "type": "module",
+  "dependencies": {
+    "@theia/ai-registry": "1.78.0",
+    "@theia/core": "1.78.0",
+    "@theia/getting-started": "1.78.0",
+    "@theia/vsx-registry": "1.78.0",
+    "@theia/workspace": "1.78.0",
+    "@theia/monaco": "1.78.0",
+    "@theia/toolbar": "1.78.0"
+  },
+  "devDependencies": {
+    "rimraf": "^2.7.1",
+    "typescript": "~5.9.3"
+  },
+  "theiaExtensions": [
+    {
+      "frontend": "lib/browser/chefo-frontend-module",
+      "electronMain": "lib/electron-main/chefo-main-module"
+    }
+  ],
+  "keywords": [
+    "theia-extension"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RChefo/Chefo.git"
+  },
+  "bugs": {
+    "url": "https://github.com/RChefo/Chefo/issues"
+  },
+  "homepage": "https://github.com/RChefo/Chefo",
+  "files": [
+    "lib",
+    "src"
+  ],
+  "scripts": {
+    "clean": "rimraf lib *.tsbuildinfo",
+    "build": "tsc -b",
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix"
+  },
+  "peerDependencies": {
+    "react": "^19.2.8"
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    "./lib/*.json": "./lib/*.json",
+    "./lib/*.js": "./lib/*.js",
+    "./lib/*": "./lib/*.js",
+    "./*": "./*"
+  },
+  "author": "RChefo"
+}

@@ -1,0 +1,54 @@
+appId: com.rchefo.chefo
+productName: Chefo
+copyright: Copyright © 2026 RChefo and respective contributors
+electronDist: ../../node_modules/electron/dist
+electronVersion: 45.4.1
+compression: normal
+asar: true
+asarUnpack:
+  - "**/lib/backend/native/**"
+  - "**/lib/backend/shell-integrations/**"
+  - "**/lib/prebuilds/**"
+nodeGypRebuild: false
+npmRebuild: false
+directories:
+  buildResources: resources
+files:
+  - src-gen
+  - lib
+  - resources/splash.svg
+  - resources/Chefo.ico
+  - scripts
+  - "!**node_modules/**"
+extraResources:
+  - from: ../../plugins
+    to: app/plugins
+  - from: ../../vendor/MinGit
+    to: git
+  - from: ../../licenses
+    to: licenses
+  - from: ../../
+    filter: [LICENSE, NOTICE.md]
+    to: licenses
+win:
+  icon: resources/Chefo.ico
+  target: nsis
+  publish:
+    provider: github
+    owner: RChefo
+    repo: Chefo
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Chefo
+  installerHeaderIcon: resources/Chefo.ico
+  installerIcon: resources/Chefo.ico
+  uninstallerIcon: resources/Chefo.ico
+  installerSidebar: resources/sidebar.bmp
+  uninstallerSidebar: resources/sidebar.bmp
+  runAfterFinish: true
+  artifactName: Chefo-Setup-${version}-x64.${ext}
+  license: ../../LICENSE
