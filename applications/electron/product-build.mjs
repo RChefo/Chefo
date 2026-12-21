@@ -42,9 +42,10 @@ export const productCopy = {
             return { contents, loader: 'js' };
         });
 
-        build.onLoad({ filter: /[\\/]@theia[\\/].*[\\/](workspace-trust-dialog|workspace-trust-service|ai-ide-preferences|debug-session|llamafile-preferences|ai-allow-all-mode-chat-banner|browser-clipboard-service)\.js$/ }, async ({ path: file }) => {
+        build.onLoad({ filter: /[\\/]@theia[\\/].*[\\/](electron-main-menu-factory|workspace-trust-dialog|workspace-trust-service|ai-ide-preferences|debug-session|llamafile-preferences|ai-allow-all-mode-chat-banner|browser-clipboard-service)\.js$/ }, async ({ path: file }) => {
             const source = await fs.promises.readFile(file, 'utf8');
             const contents = source.replaceAll("Learn more about Theia's Workspace Trust", 'Learn more about Workspace Trust')
+                .replaceAll("label: 'Theia',", "label: 'Chefo',")
                 .replaceAll('Theia IDE.', 'Chefo.')
                 .replaceAll("'Theia IDE'", "'Chefo'")
                 .replaceAll('Theia AI Allow-All Mode', 'Chefo AI Allow-All Mode')

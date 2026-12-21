@@ -135,6 +135,10 @@
           "[toml]": {
             "editor.defaultFormatter": "tamasfe.even-better-toml"
           },
+          "Lua.misc.parameters": [
+            "--logpath=$CHEFO_PROFILE_DIR/lua/log",
+            "--metapath=$CHEFO_PROFILE_DIR/lua/meta"
+          ],
           "[lua]": {
             "editor.defaultFormatter": "sumneko.lua"
           },

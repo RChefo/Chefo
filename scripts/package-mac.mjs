@@ -37,7 +37,7 @@ const resources=path.join(app,'Contents/Resources');
 const executable=path.join(app,'Contents/MacOS/Chefo');
 if (!fs.existsSync(executable)) { throw Error('No packaged executable at '+executable); }
 for(const f of fs.readdirSync(resources,{recursive:true})) {
-    if (/\/(?:java|javac|jspawnhelper|ruff|rust-analyzer|lua-language-server|lemminx[^/]*|shfmt|gopls|rustfmt|go|gofmt|clangd|rg)$/.test(f)) {
+    if (/\/(?:java|javac|jspawnhelper|ruff|rust-analyzer|lua-language-server|lemminx[^/]*|shfmt|vscgo|gopls|rustfmt|go|gofmt|clangd|rg)$/.test(f)) {
         const target=path.join(resources,f);
         if(fs.statSync(target).isFile()) { fs.chmodSync(target,0o755); }
     }

@@ -21,6 +21,8 @@ file "$CHEFO_EXE"
 "$resources/git/bin/git" --version
 "$resources/native/go/bin/go" version
 "$resources/native/bin/gopls" version
+test -x "$resources/app/language-tools/golang.go/extension/bin/vscgo"
+"$resources/native/go/bin/go" version -m "$resources/app/language-tools/golang.go/extension/bin/vscgo"
 "$resources/native/rustfmt/bin/rustfmt" --version
 "$resources/native/clangd_23.1.0/bin/clangd" --version
 status=0
@@ -29,7 +31,7 @@ touch "$stamp"
 find "$app" -type f -print | LC_ALL=C sort > "$base/pre-launch-files"
 node tests/mac-desktop.cjs || status=1
 CHEFO_REPORT=mac-productivity node tests/languages-desktop.cjs --features || status=1
-CHEFO_REPORT=mac-languages node tests/languages-desktop.cjs javascript typescript python go rust c html json css || status=1
+CHEFO_REPORT=mac-languages node tests/languages-desktop.cjs javascript typescript python go rust c html json css lua || status=1
 find "$app" -type f -print | LC_ALL=C sort > "$base/post-launch-files"
 diff -U0 "$base/pre-launch-files" "$base/post-launch-files" | head -60 || true
 find "$app" -type f -newer "$stamp" | head -50 || true

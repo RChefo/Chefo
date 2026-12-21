@@ -79,6 +79,7 @@ async function run() {
             path.join(process.env.SystemRoot,'System32/WindowsPowerShell/v1.0')].join(';'),
             GOPATH:path.join(dir,'gopath'), GOCACHE:path.join(dir,'gocache'),
             RUSTUP_HOME:path.join(dir,'rustup'), CARGO_HOME:path.join(dir,'cargo') } : {}),
+        ...(process.argv.includes('--migration') ? {USERPROFILE:dir,HOME:dir} : {}),
         THEIA_CONFIG_DIR:config, THEIA_PLUGINS:'local-dir:' + path.resolve('tests/language-fixture'), CHEFO_FIXTURE:dir }, timeout:30000});
     for (const stream of [app.process().stdout,app.process().stderr]) {
         stream.on('data',chunk => fs.appendFileSync(artifact + '.log',chunk));
@@ -101,6 +102,10 @@ async function run() {
         if (!ok) { throw Error('No editor manager'); }
         const list = process.argv.slice(2);
         report.catalog = Object.keys(ids).sort();
+        if (list[0] === '--migration') {
+            await require('./migration-desktop.cjs')({app,page,dir,config,probe,sleep,artifact});
+            return;
+        }
         if (list[0] === '--features') {
             await require('./productivity-desktop.cjs')({page,dir,config,root,probe,sleep,edit,executablePath,report,persist,artifact});
             return;

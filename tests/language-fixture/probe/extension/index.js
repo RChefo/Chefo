@@ -8,6 +8,11 @@ const exec = (...args) => v.commands.executeCommand(...args);
 const options = { insertSpaces: true, tabSize: 2 };
 const diag = () => v.languages.getDiagnostics(doc.uri);
 async function probe({ op, file, id, code, apply }) {
+    if (op === 'isolated') {
+        return require('node:os').homedir()===process.env.CHEFO_FIXTURE &&
+            process.env.APPDATA===process.env.CHEFO_FIXTURE &&
+            process.env.CHEFO_PROFILE_DIR===path.join(process.env.CHEFO_FIXTURE,'config');
+    }
     if (op === 'features') {
         const result = {};
         for (const name of ['usernamehw.errorlens','xyz.local-history','streetsidesoftware.code-spell-checker',

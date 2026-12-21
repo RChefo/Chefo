@@ -92,6 +92,25 @@ if (!fs.existsSync(server) || !execFileSync(server, ['version'], { env, encoding
     }
     fs.writeFileSync(native + '/gopls-notices.txt', notices.join('\n'));
 }
+if (mac) {
+    // vscode-go otherwise downloads this helper into the sealed app on first activation.
+    const bin = path.resolve(plugins, 'golang.go/extension/bin');
+    const version = 'v' + pins['golang.go'].version;
+    const helper = path.join(bin, 'vscgo');
+    mkdir(bin);
+    execFileSync(go, ['install', '-trimpath', 'github.com/golang/vscode-go/vscgo@' + version],
+        { env:{...env,GOBIN:bin}, stdio:'inherit' });
+    const info = execFileSync(go, ['version','-m',helper], {encoding:'utf8',env});
+    if (!info.includes('github.com/golang/vscode-go/vscgo') || !info.includes('\t'+version+'\t')) { throw Error('Unexpected vscgo version'); }
+    const notices = [info.replace(helper,'vscgo')];
+    for (const [,name,ver] of info.matchAll(/^\s*(?:mod|dep)\t([^\t]+)\t([^\t]+)/gm)) {
+        const mod = path.join(gopath,'pkg/mod',name.replace(/[A-Z]/g,c=>'!'+c.toLowerCase())+'@'+ver.trim());
+        for (const file of fs.readdirSync(mod).filter(f=>/^(license|notice)/i.test(f))) {
+            if (fs.statSync(path.join(mod,file)).isFile()) { notices.push(name,fs.readFileSync(path.join(mod,file),'utf8')); }
+        }
+    }
+    fs.writeFileSync(native+'/vscgo-notices.txt',notices.join('\n'));
+}
 const dest = plugins + '/chefo.language-tools/extension';
 mkdir(dest);
 fs.copyFileSync('tools/languages/extension.vsixmanifest', plugins + '/chefo.language-tools/extension.vsixmanifest');

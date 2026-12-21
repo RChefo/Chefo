@@ -7,7 +7,7 @@ const cases = require('./language-cases.cjs');
 const rows = data.rows;
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const md = s => String(s).replace(/\|/g,'\\|').replace(/\n/g,' ');
-const signal = diagnostics => diagnostics?.some(([,m]) =>
+const signal = diagnostics => diagnostics?.some(([source,m]) => source!=='cSpell' &&
     !/^(No grammar constraints|Problems loading reference|Cannot find libdevice|Cannot find CUDA installation|Failed to load schema)/.test(m));
 const features = [
     ['Detect', r=>r.detected === r.id],
@@ -16,7 +16,7 @@ const features = [
     ['Indent',r=>r.indent],
     ['Syntax',r=>r.specialized && signal(r.syntax)],
     ['Lint',r=>r.specialized && signal(r.semantic)],
-    ['Fix',r=>r.fixes?.names?.length > 0],
+    ['Fix',r=>r.fixes?.names?.length > 0 && !r.semantic?.some(([source])=>source==='cSpell')],
     ['Format',r=>r.formatEdits > 0],
     ['Save',r=>r.saved],['Paste',r=>r.pasted],['Type',r=>r.typed]
 ];
@@ -56,14 +56,14 @@ const preamble = [
     'This report covers ' + rows.length + ' modes in the installed Windows application. Tests used synthetic projects, fresh profiles, and a restricted PATH with Windows system tools and the packaged services. Network access remained available on the test PC.',
     'A check mark means the result was observed for the tested example. A dash means the example did not demonstrate it. No row certifies complete language support. Some IDs are embedded modes, output views or data formats.',
     'Detect records automatic selection of the sample file. Otherwise the test selected the mode explicitly. Suggest requires an expected label in the live Monaco list. A snippet or word can match the same label. The pair columns test parentheses, braces, double quotes and single quotes on a blank line. Indent checks the new line after the supplied context.',
-    'Syntax and Lint count diagnostics on separate malformed and semantic or lint samples. Common missing-schema and CUDA setup warnings are excluded. They do not establish the diagnostic category or prove every error is caught. Fix means a quick action was offered. A correction was applied only where the evidence records the changed buffer.',
+    'Syntax and Lint count diagnostics on separate malformed and semantic or lint samples. Spelling diagnostics, common missing-schema errors and CUDA setup warnings are excluded. Fix excludes samples with a spelling diagnostic because the provider might only be offering dictionary suggestions. They do not establish the diagnostic category or prove every error is caught. Fix means a quick action was offered. A correction was applied only where the evidence records the changed buffer.',
     'Format counts a non-empty provider edit. Save checks a change on disk beyond trailing line breaks. Paste and Type measure actual edits after Monaco paste and final-character input. Provider triggers vary by language. The tests do not simulate every physical keyboard layout or use the system clipboard.',
     'JavaScript fixtures used a tsconfig with checkJs. Configuration checks, diagnostics, actions, edits and input samples are in the accompanying offline evidence. See the language service guide for runtime requirements.'
 ];
 const checks = Object.entries(data.checks);
 const description = 'The two configuration profiles passed ' + checks.filter(([,v])=>v.pass).length + ' of ' + checks.length +
     ' checks. The six profiles emitted ' + data.errors.length + ' renderer error events. Review the evidence before interpreting a missing result.';
-const incidentNotes = 'The language run logged cancellations during fast input and parser errors while the test intentionally edited an invalid go.mod. A second C-family run traced opaque Object events to cancellation tokens. The messages are retained in the evidence. A completed probe is not a claim of error-free operation.';
+const incidentNotes = 'The fixtures deliberately edit invalid files, including go.mod. Rapid edits can also cancel outstanding requests. The JSON evidence retains renderer events, including opaque messages without enough detail to attribute them. A completed probe does not certify error-free operation.';
 const header = ['Mode',...features.map(f=>f[0]),'Limits'];
 const text = ['# '+ver+' language compatibility','',preamble.join('\n\n'),'',description,'',incidentNotes,'',
     '## Installed results','',header.join(' | '),header.map(()=> '---').join(' | '),

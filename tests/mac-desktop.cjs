@@ -18,6 +18,7 @@ fs.writeFileSync(path.join(config,'settings.json'),JSON.stringify({'updates.chec
         console.log(JSON.stringify(result));
         expect(result.arch).toBe(process.env.EXPECT_ARCH);
         expect(result.platform).toBe('darwin');
+        expect(result.menu[0].label).toBe('Chefo');
         expect(result.menu.length).toBeGreaterThan(3);
         await page.screenshot({path:'artifacts/mac-welcome.png'});
         await page.keyboard.press('Meta+Shift+p');
