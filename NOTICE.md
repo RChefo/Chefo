@@ -8,6 +8,7 @@ Changes include the workbench, branding, default themes, installer, packaging an
 * The installer includes Electron and Chromium notices in the program folder, bundled dependency notices in resources/licenses, and extension manifests and accompanying notices under resources/app/plugins.
 * Git for Windows MinGit 2.56.1.2 x64 is distributed unmodified. Git is licensed under GPLv2. See resources/git/LICENSE.txt, [Git source](https://github.com/git-for-windows/git/tree/v2.56.1.windows.2), [Git for Windows build scripts](https://github.com/git-for-windows/build-extra), and the corresponding Git source archive on the Chefo release.
 * The code for this distribution is available at https://github.com/RChefo/Chefo. Third-party components retain their respective licenses and copyrights.
+* Quick Open adapts the input stream in Theia's FileSearchServiceImpl at build time. The corresponding [build adapter](applications/electron/search-build.mjs) and [Rust filter](rust/quick-open) are in this repository. Theia's original copyright and license apply to its code. The Rust 1.94.1 standard library is available under MIT or Apache-2.0 terms with component-specific notices. See [standard library notices](licenses/rust/COPYRIGHT-library.html) and [source](https://github.com/rust-lang/rust/tree/1.94.1/library).
 
 ---
 

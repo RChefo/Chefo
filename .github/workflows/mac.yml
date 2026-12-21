@@ -5,6 +5,16 @@ on:
       compile_only:
         type: boolean
         default: false
+      architecture:
+        description: Build both architectures or retry one independently
+        type: choice
+        options: [both, arm64, x64]
+        default: both
+      arm_runner:
+        description: Apple Silicon runner pool
+        type: choice
+        options: [macos-15, macos-26]
+        default: macos-15
 permissions:
   contents: read
 jobs:
@@ -12,12 +22,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - runner: macos-15
-            arch: arm64
-          - runner: macos-15-intel
-            arch: x64
-    runs-on: ${{ matrix.runner }}
+        arch: ${{ fromJSON(inputs.architecture == 'arm64' && '["arm64"]' || inputs.architecture == 'x64' && '["x64"]' || '["arm64","x64"]') }}
+    runs-on: ${{ matrix.arch == 'arm64' && inputs.arm_runner || 'macos-15-intel' }}
     timeout-minutes: 60
     env:
       NODE_OPTIONS: --max-old-space-size=8192
