@@ -107,6 +107,11 @@ async function run(restart) {
                     }
                 });
                 const waitForIdle = async (locator, text) => {
+                    // On compact Mac displays the underlying checkbox can be
+                    // several screens below the preview. The offline preview
+                    // intentionally suspends timers while out of view.
+                    await card.scrollIntoViewIfNeeded();
+                    await expect(card).toBeInViewport();
                     try {
                         await expect(locator).toHaveText(text, { timeout: 125000 });
                     } finally {

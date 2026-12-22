@@ -4,7 +4,7 @@ on:
     inputs:
       suite:
         type: choice
-        options: [baseline, comparison, features, languages, candidate, memory, verification, icons, latency, watch, traversal, complete]
+        options: [baseline, comparison, features, languages, candidate, memory, verification, icons, latency, watch, traversal, complete, diagnostics]
         required: true
       target:
         type: choice
@@ -75,7 +75,27 @@ jobs:
       - if: inputs.suite == 'latency'
         name: Compare search filters with all other native services enabled
         run: node tests/installed-services.cjs --latency
-      - if: inputs.suite == 'watch'
+      - if: inputs.suite == 'diagnostics'
+        name: Save real Java documents and record extension timing
+        shell: bash
+        run: |
+          for round in 1 2 3; do
+            CHEFO_REPORT="java-$round" node tests/languages-desktop.cjs java
+          done
+          node -e "for(const i of [1,2,3]){const r=require('./artifacts/java-'+i+'.json').rows[0];if(!r.wroteFile||r.error||r.saveMs>9000)throw Error(JSON.stringify([r.error,r.saveMs]))}"
+      - if: "!cancelled() && inputs.suite == 'diagnostics' && env.CHEFO_EXE != ''"
+        name: Profile the editor, services and extension host
+        shell: bash
+        env:
+          SESSION_MINUTES: '2'
+        run: |
+          for label in default1 compact1 compact2 default2; do
+            options=()
+            if [[ "$label" == compact* ]]; then options+=(--compact); fi
+            node tests/installed-session.cjs --allocations "${options[@]}"
+            cp artifacts/installed-session.json "artifacts/alloc-$label.json"
+          done
+      - if: "!cancelled() && (inputs.suite == 'watch' || inputs.suite == 'diagnostics') && env.CHEFO_EXE != ''"
         name: Measure Explorer changes with and without native directory reads
         run: node tests/installed-services.cjs --watch
       - if: inputs.suite == 'watch' || inputs.suite == 'traversal'
@@ -121,7 +141,7 @@ jobs:
       - if: "!cancelled() && env.CHECK_FEATURES == 'true' && env.CHEFO_EXE != ''"
         run: node tests/material-desktop.cjs --projects
         timeout-minutes: 5
-      - if: "!cancelled() && env.CHECK_FEATURES == 'true' && env.CHEFO_EXE != ''"
+      - if: "!cancelled() && (env.CHECK_FEATURES == 'true' || inputs.suite == 'diagnostics') && env.CHEFO_EXE != ''"
         run: node tests/discord-desktop.cjs --background --idle-check
         timeout-minutes: 7
       - if: "!cancelled() && env.CHECK_FEATURES == 'true' && env.CHEFO_EXE != ''"

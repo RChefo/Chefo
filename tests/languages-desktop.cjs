@@ -279,7 +279,11 @@ async function test(r) {
     r.pasteText = pasted;
     await edit(sample,null,null,110);
     try { r.formatEdits = await probe('format'); } catch(e) { r.formatError = e.message; }
-    const saved = await probe('save',{},9000);
+    const saveStart=performance.now();
+    const saved = await probe('save',{},9000).finally(()=>{
+        r.saveMs=Math.round(performance.now()-saveStart);
+        if(r.id==='java'||r.saveMs>3500)console.log('Document save',r.id,r.saveMs,'ms');
+    });
     r.wroteFile = saved.saved;
     const disk = fs.readFileSync(path.join(root,r.file),'utf8').replace(/\r/g,'');
     r.saved = saved.saved && disk.trim() !== sample.trim() && disk.trim() !== '';

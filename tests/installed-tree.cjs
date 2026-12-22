@@ -7,7 +7,22 @@ function macSeconds(value) {
     const [clock,days=0]=value.split('-').reverse();
     return Number(days)*86400+clock.split(':').reduce((sum,n)=>sum*60+Number(n),0);
 }
-module.exports=function tree(pid,details=false) {
+// Only the names below are saved. Classify the harness-owned processes in memory.
+function role(args) {
+    for(const [name,pattern] of [
+        ['renderer',/--type=renderer/],['gpu',/--type=gpu-process/],['utility',/--type=utility/],
+        ['watcher',/--watchOptions/],['backend',/[\\/]backend[\\/]main\.js/],
+        ['mainWindowHost',/--electronUserData/],
+        ['spellChecker',/streetsidesoftware\.code-spell-checker/],
+        ['typeInstaller',/typingsInstaller\.js/],['syntaxServer',/tsserver\.js.*--serverMode/],
+        ['typeServer',/tsserver\.js/],['eslint',/eslintServer/],['python',/basedpyright/],
+        ['java',/jdt\.ls|org.eclipse.equinox/],['html',/htmlServerMain/],
+        ['css',/cssServerMain/],['json',/jsonServerMain/],['markdown',/markdown-language-features/],
+        ['extensionHost',/plugin-host|ipc-bootstrap/]
+    ])if(pattern.test(args))return name;
+    return 'other';
+}
+module.exports=function tree(pid,details=false,attribution=false) {
     const windows=process.platform==='win32';
     const exec=(cmd,args)=>execFileSync(cmd,args,{windowsHide:true,encoding:'utf8',maxBuffer:8388608});
     const list=windows
@@ -43,6 +58,30 @@ module.exports=function tree(pid,details=false) {
         const children=list.filter(([id])=>owned.has(id));
         metrics.residentKiB=children.map(r=>r[2]).sort((a,b)=>b-a);
         if(windows)metrics.privateKiB=children.reduce((sum,row)=>sum+row[5],0);
+        if(attribution){
+            const ids=children.map(row=>row[0]);
+            if(!ids.every(Number.isSafeInteger))throw Error('Unexpected process id');
+            const labels=new Map([[pid,'main']]);
+            if(windows){
+                const filter=ids.map(id=>'ProcessId='+id).join(' OR ');
+                const rows=JSON.parse(exec('powershell.exe',['-NoProfile','-NonInteractive','-Command',
+                    "ConvertTo-Json -Compress -InputObject @(Get-CimInstance Win32_Process -Filter '"+filter+"' | Select-Object ProcessId,CommandLine)"]));
+                for(const row of rows)if(row.ProcessId!==pid)labels.set(row.ProcessId,role(row.CommandLine));
+            } else {
+                for(const line of exec('ps',['-ww','-p',ids.join(','),'-o','pid=,command=']).split('\n')){
+                    const m=line.match(/^\s*(\d+)\s+(.*)$/);
+                    if(m&&+m[1]!==pid)labels.set(+m[1],role(m[2]));
+                }
+            }
+            metrics.roles={};
+            for(const [id,parent,rss,cpu,,bytes] of children){
+                let key=labels.get(id)||'other';
+                if(key==='other'&&labels.get(parent)==='backend')key='backendChild';
+                const item=metrics.roles[key]??={count:0,rssKiB:0,cpuSeconds:0};
+                item.count++;item.rssKiB+=rss;item.cpuSeconds+=cpu;
+                if(windows)item.privateKiB=(item.privateKiB||0)+bytes;
+            }
+        }
     }
     return metrics;
 };

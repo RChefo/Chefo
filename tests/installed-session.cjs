@@ -4,6 +4,7 @@ const { _electron, expect }=require('@playwright/test');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const assert=require('node:assert/strict');
 const exe=process.env.CHEFO_EXE;
+const profileMemory=process.argv.includes('--allocations');
 const minutes=Number(process.env.SESSION_MINUTES||10);
 const mac=process.platform==='darwin', mod=mac?'Meta':'Control';
 assert.ok(exe && fs.existsSync(exe) && minutes>0 && minutes<=120);
@@ -19,7 +20,8 @@ const report={platform:process.platform,arch:process.arch,minutes,metrics:[],eve
 const persist=()=>fs.writeFileSync('artifacts/installed-session.json',JSON.stringify(report,null,2));
 const start=performance.now(),elapsed=()=>Math.round(performance.now()-start);
 async function run(){
-    const app=await _electron.launch({executablePath:exe,args:['--user-data-dir='+profile,'--electronUserData',profile,project],
+    const switches=process.argv.includes('--compact')?['--js-flags=--optimize-for-size']:[];
+    const app=await _electron.launch({executablePath:exe,args:[...switches,'--user-data-dir='+profile,'--electronUserData',profile,project],
         env:{...process.env,APPDATA:profile,THEIA_CONFIG_DIR:config},timeout:90000});
     // Always drain Electron pipes. A verbose language server can otherwise
     // fill the parent's pipe and stall unrelated backend operations.
@@ -50,6 +52,7 @@ async function run(){
                 label:i.label,shortcut:i.accelerator||undefined,items:i.submenu?walk(i.submenu):undefined}));
             return walk(Menu.getApplicationMenu());
         });
+        const session=profileMemory?await page.context().newCDPSession(page):undefined;
         const sample=async()=>{
             const stats=await app.evaluate(({app})=>{
                 const items=app.getAppMetrics();
@@ -58,7 +61,14 @@ async function run(){
             });
             const ui=await page.evaluate(()=>({elements:document.getElementsByTagName('*').length,
                 models:window.monaco?.editor.getModels().length,heap:performance.memory?.usedJSHeapSize}));
-            report.metrics.push({elapsedMs:elapsed(),...stats,...ui,tree:require('./installed-tree.cjs')(app.process().pid)});persist();
+            const allocation=profileMemory?{
+                renderer:await session.send('Runtime.getHeapUsage'),
+                dom:await session.send('Memory.getDOMCounters'),
+                main:await app.evaluate(()=>process.memoryUsage()),
+                theme:await page.evaluate(()=>Array.from(document.querySelectorAll('style.theia-icon-theme'),s=>s.textContent.length))
+            }:undefined;
+            report.metrics.push({elapsedMs:elapsed(),...stats,...ui,allocation,
+                tree:require('./installed-tree.cjs')(app.process().pid,profileMemory,profileMemory)});persist();
         };
         await sample();
         const end=performance.now()+minutes*60000;
@@ -112,6 +122,11 @@ async function run(){
             await page.waitForTimeout(Math.min(5000,Math.max(0,end-performance.now())));
         }while(performance.now()<end||i<8);
         await sample();
+        if(profileMemory){
+            await page.waitForTimeout(20000);
+            await sample();
+            await session.detach();
+        }
         assert.ok(report.saves);
         assert.deepEqual(report.pageErrors,[]);
         report.completed=true;
