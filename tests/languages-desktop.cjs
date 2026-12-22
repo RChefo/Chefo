@@ -105,6 +105,15 @@ async function run() {
         if (!ok) { throw Error('No editor manager'); }
         const list = process.argv.slice(2);
         report.catalog = Object.keys(ids).sort();
+        if (list[0] === '--services') {
+            const source=list.includes('--source-history');
+            report.services=await probe('services',{id:source?'source':'installed'},90000);
+            persist();
+            if (process.env.SESSION_VERSION)expect(report.version).toBe(process.env.SESSION_VERSION);
+            if (process.env.EXPECT_NATIVE==='1')expect(report.services.loaded).toBe(true);
+            console.log('Installed host native module',report.services.loaded);
+            return;
+        }
         if (list[0] === '--switches') {
             await require('./switches-desktop.cjs').run({page,dir,config,root,probe,sleep,edit,artifact});
             return;

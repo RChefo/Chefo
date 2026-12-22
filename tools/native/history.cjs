@@ -51,24 +51,50 @@ function native(files, cutoff, helper) {
     });
 }
 
-async function purge(files,cutoff) {
-    const dir = process.env.CHEFO_NATIVE_DIR;
+async function purge(files,cutoff,dir=process.env.CHEFO_NATIVE_DIR) {
     const helper = dir && path.join(dir,process.platform==='win32'?'chefo-helper.exe':'chefo-helper');
-    let indices;
+    let indices, addon;
     if (helper && files.length>=512 && cutoff>0 && process.env.CHEFO_DISABLE_RUST_HISTORY!=='1') {
         if (process.env.CHEFO_DISABLE_NATIVE_HISTORY!=='1' && files.every(file=>file.isWellFormed())) {
-            try { indices=await require(path.join(dir,'chefo_services.node')).expired(files,cutoff); }
-            catch { /* Older installations may have only the standalone scanner. */ }
+            try {
+                addon=require(path.join(dir,'chefo_services.node'));
+                indices=await addon.expired(files,cutoff);
+            } catch { addon=undefined; }
         }
         indices ??= await native(files,cutoff,helper).catch(()=>scan(files,cutoff));
     } else { indices=await scan(files,cutoff); }
-    for (const i of indices) {
-        // Recheck in the owning process. A newer file may have replaced a candidate.
+    let pending=indices.map(i=>files[i]);
+    if (addon?.prune && pending.length>=16 && process.env.CHEFO_DISABLE_NATIVE_PRUNE!=='1') {
         try {
-            const stat = await fs.promises.lstat(files[i]);
-            if (stat.isFile() && stat.birthtimeMs<cutoff) { await fs.promises.unlink(files[i]); }
-        } catch (e) { if (e.code!=='ENOENT') { throw e; } }
+            const missed=await addon.prune(pending,cutoff);
+            pending=missed.map(i=>pending[i]);
+        } catch { /* Recheck all remaining candidates on the portable path. */ }
     }
+    await removeExpired(pending,cutoff);
+}
+
+// A busy revision must not starve other files. Recheck the expiration policy
+// after each backoff in case another save replaced the snapshot.
+async function removeExpired(pending,cutoff) {
+    let failure;
+    const waits=[0,50,150,400];
+    for (const wait of waits) {
+        if (!pending.length) { break; }
+        if (wait) { await new Promise(resolve=>setTimeout(resolve,wait)); }
+        const busy=[];
+        for (const file of pending) {
+            try {
+                const stat = await fs.promises.lstat(file);
+                if (stat.isFile() && stat.birthtimeMs<cutoff) { await fs.promises.unlink(file); }
+            } catch (e) {
+                if (e.code==='ENOENT') { continue; }
+                if (e.code==='EBUSY' && wait!==waits.at(-1)) { busy.push(file); }
+                else { failure??=e; }
+            }
+        }
+        pending=busy;
+    }
+    if (failure) { throw failure; }
 }
 
 // Save All can enqueue hundreds of unrelated patterns at once. Limit the

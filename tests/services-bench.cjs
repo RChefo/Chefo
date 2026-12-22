@@ -8,6 +8,7 @@ const theme=path.resolve('vendor/material-5.41.0');
 const tasks={
     directory:['theia','dirent','native'],
     history:['worker','async','native'],
+    purge:['portable','native'],
     git:['wasm','native'],
     search:['wasm','native'],
     theme:['node','native']
@@ -39,6 +40,25 @@ async function sample(task,mode,dir) {
         action=async()=>{
             const list=await (mode==='native'?use().expired(files,cutoff):mode==='async'?history.scan(files,cutoff):history.native(files,cutoff,helper));
             assert.equal(list.length,2048);
+        };
+    }else if(task==='purge'){
+        const history=require('../tools/native/history.cjs');
+        const lists=[];
+        rounds=2;
+        for(let i=0;i<=rounds;i++){
+            const folder=path.join(dir,String(i));
+            fs.mkdirSync(folder);
+            lists.push(Array.from({length:512},(_,n)=>{
+                const file=path.join(folder,n+'.txt');
+                fs.writeFileSync(file,'saved');
+                return file;
+            }));
+        }
+        if(mode==='portable')process.env.CHEFO_DISABLE_NATIVE_PRUNE='1';
+        action=async()=>{
+            const files=lists.shift();
+            await history.purge(files,Date.now()+60000,native);
+            assert.deepEqual(fs.readdirSync(path.dirname(files[0])),[]);
         };
     }else if(task==='git'){
         const input=Buffer.from('?? src/hello-world/example-0000.ts\n'.repeat(50000));
@@ -100,10 +120,11 @@ if(process.argv[2]){
         fs.mkdirSync(files);
         for(let i=0;i<4096;i++)fs.writeFileSync(path.join(files,'file-'+i+'.ts'),'');
         for(const [task,modes] of Object.entries(tasks)){
+            if(process.env.SERVICE_ONLY&&task!==process.env.SERVICE_ONLY)continue;
             const result=output.samples[task]={};
             for(let i=0;i<Number(process.env.SERVICE_ROUNDS||5);i++){
                 for(const mode of [...modes.slice(i%modes.length),...modes.slice(0,i%modes.length)]){
-                    const dir=task==='theme'?fs.mkdtempSync(path.join(root,'theme-')):files;
+                    const dir=['theme','purge'].includes(task)?fs.mkdtempSync(path.join(root,task+'-')):files;
                     (result[mode]??=[]).push(JSON.parse(execFileSync(process.execPath,[__filename,task,mode,dir],{encoding:'utf8'})));
                 }
             }

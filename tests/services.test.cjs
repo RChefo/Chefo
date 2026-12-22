@@ -55,6 +55,46 @@ test('Git status processing counts CR, CRLF and LF in arbitrary bytes',()=>{
         assert.equal(addon.statusCount(bytes),bytes.toString().split(/\r\n|\r|\n/).length-1);
     }
 });
+test('pruning does not follow links, delete new snapshots or enumerate unrelated files',async t=>{
+    const root=tmp(t),keep=path.join(root,'keep'),sub=path.join(root,'sub');
+    const expired=path.join(root,'expired'),link=path.join(root,'link');
+    fs.mkdirSync(sub);
+    fs.writeFileSync(keep,'keep');
+    fs.writeFileSync(expired,'old');
+    fs.symlinkSync(process.platform==='win32'?sub:keep,link,process.platform==='win32'?'junction':'file');
+    await addon.prune([keep],1);
+    assert.deepEqual(await addon.prune([link,sub,expired,expired],Date.now()+60000),[]);
+    assert.equal(fs.readFileSync(keep,'utf8'),'keep');
+    assert.equal(fs.lstatSync(link).isSymbolicLink(),true);
+    assert.equal(fs.existsSync(expired),false);
+    assert.ok(fs.statSync(sub).isDirectory());
+    assert.throws(()=>addon.prune(['relative'],1));
+    assert.throws(()=>addon.prune([keep],Infinity));
+});
+test('busy snapshots do not block other revisions and replacements survive retry',async t=>{
+    const dir=tmp(t),locked=path.join(dir,'busy'),other=path.join(dir,'other');
+    fs.writeFileSync(locked,'old');
+    fs.writeFileSync(other,'old');
+    const unlink=fs.promises.unlink;
+    const cutoff=Date.now()+60000;
+    let calls=0,changed=false;
+    const stat=fs.promises.lstat;
+    t.mock.method(fs.promises,'lstat',async file=>changed&&file===locked?
+        {isFile:()=>true,birthtimeMs:cutoff}:stat(file));
+    t.mock.method(fs.promises,'unlink',async file=>{
+        if(file===locked){
+            calls++;
+            changed=true;
+            throw Object.assign(Error('locked'),{code:'EBUSY'});
+        }
+        return unlink(file);
+    });
+    await history.purge([locked,other],cutoff);
+    assert.equal(calls,1);
+    assert.ok(fs.existsSync(locked));
+    assert.equal(fs.existsSync(other),false);
+    t.mock.restoreAll();
+});
 test('native filtering preserves matching records across every byte split and concurrent queries',async()=>{
     const input=Buffer.from('2/ABC.css\nx/not.js\nZ/alphaBRAVOcarrot.js\n雪/abc.js\r\nX/aBC.js\nfinal.js');
     const filter=createFilter(fs.readFileSync(wasm).toString('base64'));

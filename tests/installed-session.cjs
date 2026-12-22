@@ -21,6 +21,9 @@ const start=performance.now(),elapsed=()=>Math.round(performance.now()-start);
 async function run(){
     const app=await _electron.launch({executablePath:exe,args:['--user-data-dir='+profile,'--electronUserData',profile,project],
         env:{...process.env,APPDATA:profile,THEIA_CONFIG_DIR:config},timeout:90000});
+    // Always drain Electron pipes. A verbose language server can otherwise
+    // fill the parent's pipe and stall unrelated backend operations.
+    for(const stream of [app.process().stdout,app.process().stderr])stream?.resume();
     let page;
     try {
         report.version=await app.evaluate(({app})=>app.getVersion());
@@ -79,8 +82,12 @@ async function run(){
                 const token='Round '+i;
                 await page.keyboard.press(mod+'+a');
                 await page.keyboard.insertText(token);
+                const tab=page.locator('.lm-TabBar-tab:visible').filter({hasText:name}).first();
+                await expect(tab).toHaveClass(/theia-mod-dirty/);
                 await page.keyboard.press(mod+'+s');
                 await expect.poll(()=>fs.readFileSync(path.join(project,name),'utf8').trim(),{timeout:15000}).toBe(token);
+                // A successful write precedes Theia's save-complete notification.
+                await expect(tab).not.toHaveClass(/theia-mod-dirty/,{timeout:15000});
                 report.saves=(report.saves||0)+1;
             }
             if(i%4===1){
@@ -98,7 +105,7 @@ async function run(){
                 await page.locator('.theia-settings-container:visible').first().waitFor({state:'hidden'});
                 await page.locator('.lm-TabBar-tab, .p-TabBar-tab').filter({hasText:name}).first().click();
             }
-            await page.locator('.lm-TabBar-tab.lm-mod-current .lm-TabBar-tabCloseIcon:visible, .p-TabBar-tab.p-mod-current .p-TabBar-tabCloseIcon:visible').last().click();
+            await page.locator('.lm-TabBar-tab.lm-mod-current:visible').filter({hasText:name}).locator('.lm-TabBar-tabCloseIcon').click();
             await page.locator('.monaco-editor[data-uri*="'+name+'"]:visible').first().waitFor({state:'hidden'});
             i++;
             if(i%8===0){await sample();console.log('Completed',i,'opens in',elapsed(),'ms');}

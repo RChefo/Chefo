@@ -70,6 +70,25 @@ jobs:
       - if: inputs.suite == 'comparison' || inputs.suite == 'candidate'
         name: Exercise candidate editor and settings
         run: node tests/installed-session.cjs
+      - if: inputs.suite == 'comparison' || inputs.suite == 'candidate'
+        name: Exercise installed Git Graph and Local History adapters
+        env:
+          CHEFO_REPORT: installed-host
+          EXPECT_NATIVE: '1'
+        run: node tests/languages-desktop.cjs --services
+      - if: inputs.suite == 'comparison' || inputs.suite == 'candidate'
+        name: Compare extension manifest discovery without changing the installation
+        shell: bash
+        run: |
+          mkdir -p artifacts/prototype/src
+          cp rust/services/Cargo.* rust/services/build.rs artifacts/prototype/
+          cp tests/manifest-prototype.rs artifacts/prototype/src/lib.rs
+          rustup toolchain install 1.94.1 --profile minimal
+          cargo +1.94.1 build --locked --manifest-path artifacts/prototype/Cargo.toml --release
+          ext=libchefo_services.dylib
+          if [[ "$RUNNER_OS" == Windows ]]; then ext=chefo_services.dll; fi
+          cp "artifacts/prototype/target/release/$ext" artifacts/manifest-prototype.node
+          node tests/manifest-bench.cjs
       - if: inputs.suite == 'languages'
         run: node tests/language-sweep.cjs
       - if: inputs.suite == 'features'

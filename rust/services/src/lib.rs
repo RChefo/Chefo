@@ -148,6 +148,59 @@ pub fn expired(paths: Vec<String>, cutoff: f64) -> AsyncTask<Expiry> {
     AsyncTask::new(Expiry { paths, cutoff })
 }
 
+// Only the host's explicit revision list is eligible. Never remove a directory,
+// follow a link, or change file permissions. Re-stat immediately before removal.
+// Return unresolved indices for a bounded retry in the extension. Sleeping in a
+// libuv worker would hold up unrelated I/O.
+pub struct Prune {
+    revisions: Vec<String>,
+    cutoff: f64,
+}
+
+fn prune_one(path: &Path, cutoff: f64) -> io::Result<()> {
+    let meta = fs::symlink_metadata(path)?;
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        if meta.file_attributes() & 0x400 != 0 {
+            return Ok(());
+        }
+    }
+    if old(Ok(meta), cutoff) {
+        fs::remove_file(path)?;
+    }
+    Ok(())
+}
+
+impl Task for Prune {
+    type Output = Vec<u32>;
+    type JsValue = Vec<u32>;
+    fn compute(&mut self) -> Result<Self::Output> {
+        let mut pending = Vec::new();
+        for (i, file) in self.revisions.iter().enumerate() {
+            if let Err(error) = prune_one(Path::new(file), self.cutoff) {
+                if error.kind() != io::ErrorKind::NotFound {
+                    pending.push(i as u32);
+                }
+            }
+        }
+        Ok(pending)
+    }
+    fn resolve(&mut self, _: Env, output: Self::Output) -> Result<Self::JsValue> {
+        trace!("prune");
+        Ok(output)
+    }
+}
+
+#[napi]
+pub fn prune(revisions: Vec<String>, cutoff: f64) -> Result<AsyncTask<Prune>> {
+    if !cutoff.is_finite() || cutoff <= 0.0 || revisions.iter().any(|p| !Path::new(p).is_absolute())
+    {
+        return Err(Error::from_reason("Invalid history batch"));
+    }
+    Ok(AsyncTask::new(Prune { revisions, cutoff }))
+}
+
 // Only count records in the existing porcelain output. Git owns all state.
 #[napi]
 pub fn status_count(bytes: &[u8]) -> u32 {
