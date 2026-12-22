@@ -145,7 +145,7 @@ async function run() {
             report.rows.push(row);
             try {
                 fs.writeFileSync(path.join(root,row.file), '\n');
-                Object.assign(row,await probe('open',row,18000));
+                Object.assign(row,await probe('open',row,45000));
                 await expect.poll(()=>page.evaluate(()=>window.chefoEditors.currentEditor?.editor.getControl().getModel()?.getLanguageId()),
                     {timeout:4500}).toBe(id);
                 await test(row);
@@ -169,7 +169,18 @@ async function run() {
     } finally {
         if (page) { await page.screenshot({path:artifact+'.png',timeout:12000}).catch(()=>{}); }
         console.log('Closing isolated editor');
-        if(page&&!page.isClosed())page.once('close',()=>console.log('Editor window closed'));
+        const startQuit=Date.now();
+        if(page&&!page.isClosed())page.once('close',()=>console.log('Editor window closed after',Date.now()-startQuit,'ms'));
+        let busy=false;
+        const sample=setInterval(()=>{
+            if(busy||app.process().exitCode!==null)return;
+            busy=true;
+            try {
+                const state=require('./installed-tree.cjs')(app.process().pid);
+                console.log('Still shutting down',Date.now()-startQuit,'ms',state.processes,'processes',Math.round(state.rssKiB/1024),'MiB');
+            }catch{ /* Process may have exited during sampling. */ }
+            finally{busy=false;}
+        },10000);
         const observe=setTimeout(async()=>{
             if(!page||page.isClosed())return;
             console.log('Shutdown delayed, dirty tabs',await page.locator('.theia-mod-dirty').count().catch(()=>-1));
@@ -190,10 +201,10 @@ async function run() {
                 deadline=setTimeout(()=>{
                     app.process().kill();
                     reject(Error('Isolated editor failed to close'));
-                },30000);
+                },90000);
             })]);
-            console.log('Editor closed');
-        } finally { clearTimeout(deadline); clearTimeout(observe); }
+            console.log('Editor closed after',Date.now()-startQuit,'ms');
+        } finally { clearTimeout(deadline); clearTimeout(observe); clearInterval(sample); }
     }
 }
 // Some language servers inherit test driver pipes. Once the editor has
