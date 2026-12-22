@@ -1,20 +1,30 @@
 // SPDX-License-Identifier: MIT
-// Exercise a native window close on macOS and verify actual application exit.
 // Only for Playwright-owned, single-window synthetic editor instances.
+// A helper can inherit the transport even after Electron exits normally.
+// Require the real application exit and reject any crash or forced shutdown.
 module.exports=async function close(app,page){
     const child=app.process();
-    if(process.platform!=='darwin'||!page||page.isClosed())return app.close();
+    if(child.exitCode!==null||child.signalCode!==null)throw Error('Editor exited before the close request');
     let timer;
     try{
-        const exited=new Promise(resolve=>child.once('exit',resolve));
-        const win=await app.browserWindow(page);
-        await win.evaluate(w=>w.close());
-        const code=await Promise.race([exited,new Promise((_,reject)=>{
+        const result=new Promise((resolve,reject)=>{
+            child.once('exit',(code,signal)=>{
+                if(code===0&&!signal)resolve();
+                else reject(Error('Unexpected editor exit '+(signal||code)));
+            });
             timer=setTimeout(()=>{
+                reject(Error('No process exit within 60 seconds of closing the editor'));
                 child.kill();
-                reject(Error('Native window closed without application exit'));
             },60000);
-        })]);
-        if(code!==0)throw Error('Unexpected editor exit '+code);
+        });
+        const request=async()=>{
+            if(process.platform==='darwin'&&page&&!page.isClosed()){
+                const win=await app.browserWindow(page);
+                await win.evaluate(w=>w.close());
+            }else await app.close();
+            return result;
+        };
+        await Promise.race([result,request()]);
+        console.log('Isolated application exited normally');
     }finally{clearTimeout(timer);}
 };

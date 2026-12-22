@@ -198,12 +198,11 @@ async function run(restart) {
         if (page) { await page.screenshot({ path: 'artifacts/discord-failure.png' }).catch(() => {}); }
         throw err;
     } finally {
-        const stop = setTimeout(() => app.process().kill(), 6000);
-        try { await app.close(); } finally { clearTimeout(stop); }
+        await require('./close-installed.cjs')(app,page);
     }
 }
 
 (async () => {
     await run(false);
     await run(true);
-})().catch(error => { console.error(error); process.exitCode = 1; });
+})().then(()=>process.exit(0),error => { console.error(error); process.exit(1); });

@@ -203,8 +203,7 @@ const run = async () => {
         if (page) { await page.screenshot({ path: path.join(output, 'material-failure.png') }).catch(()=>{}); }
         throw e;
     } finally {
-        const stop = setTimeout(() => app.process().kill(), 8000);
-        try { await app.close(); } finally { clearTimeout(stop); }
+        await require('./close-installed.cjs')(app,page);
     }
 };
-run().catch(e=>{console.error(e);process.exitCode=1;});
+run().then(()=>process.exit(0),e=>{console.error(e);process.exit(1);});
