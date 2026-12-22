@@ -4,11 +4,11 @@ on:
     inputs:
       suite:
         type: choice
-        options: [baseline, comparison, features, languages, candidate, memory, verification, icons, latency]
+        options: [baseline, comparison, features, languages, candidate, memory, verification, icons, latency, complete]
         required: true
       target:
         type: choice
-        options: [all, windows-2022, macos-15, macos-15-intel, macos-26]
+        options: [all, windows-2022, macos-15, macos-15-intel, macos-26, xcode-27]
         default: all
       before:
         default: 1.5.0-beta.4
@@ -28,9 +28,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 85
     env:
-      EXPECT_ARCH: ${{ (matrix.os == 'macos-15' || matrix.os == 'macos-26') && 'arm64' || 'x64' }}
+      EXPECT_ARCH: ${{ (matrix.os == 'macos-15' || matrix.os == 'macos-26' || matrix.os == 'xcode-27') && 'arm64' || 'x64' }}
+      COMPARE: ${{ inputs.suite == 'comparison' || inputs.suite == 'complete' }}
       SESSION_MINUTES: '3'
-      CHECK_FEATURES: ${{ inputs.suite == 'features' || inputs.suite == 'verification' }}
+      CHECK_FEATURES: ${{ inputs.suite == 'features' || (inputs.suite == 'verification' || inputs.suite == 'complete') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -43,29 +44,29 @@ jobs:
         run: |
           npm install --ignore-scripts --prefix "$env:RUNNER_TEMP/qa" @playwright/test@1.66.1 jsonc-parser@3.3.1
           "NODE_PATH=$env:RUNNER_TEMP/qa/node_modules" >> $env:GITHUB_ENV
-      - if: inputs.suite == 'comparison' || inputs.suite == 'baseline'
+      - if: env.COMPARE == 'true' || inputs.suite == 'baseline'
         uses: ./.github/actions/test-install
         with:
           version: ${{ inputs.before }}
-      - if: inputs.suite == 'comparison' || inputs.suite == 'baseline'
+      - if: env.COMPARE == 'true' || inputs.suite == 'baseline'
         name: Measure previous release
         run: node tests/installed-services.cjs --baseline
-      - if: inputs.suite == 'comparison' || inputs.suite == 'baseline'
+      - if: env.COMPARE == 'true' || inputs.suite == 'baseline'
         name: Exercise previous editor and settings
         shell: bash
         run: |
           node tests/installed-session.cjs
           for file in artifacts/installed-session*; do mv "$file" "artifacts/before-$(basename "$file")"; done
-      - if: runner.os == 'Windows' && (inputs.suite == 'comparison' || inputs.suite == 'baseline')
+      - if: runner.os == 'Windows' && (env.COMPARE == 'true' || inputs.suite == 'baseline')
         shell: pwsh
         run: ./tests/install.ps1 Uninstall
-      - if: runner.os == 'macOS' && (inputs.suite == 'comparison' || inputs.suite == 'baseline')
+      - if: runner.os == 'macOS' && (env.COMPARE == 'true' || inputs.suite == 'baseline')
         run: mv "$HOME/Applications/Chefo.app" "$RUNNER_TEMP/baseline.app"
       - if: inputs.suite != 'baseline'
         uses: ./.github/actions/test-install
         with:
           version: ${{ inputs.after }}
-      - if: inputs.suite == 'comparison' || inputs.suite == 'candidate'
+      - if: env.COMPARE == 'true' || inputs.suite == 'candidate'
         name: Measure native services, fallbacks and isolated watcher experiment
         run: node tests/installed-services.cjs
       - if: inputs.suite == 'memory'
@@ -74,16 +75,16 @@ jobs:
       - if: inputs.suite == 'latency'
         name: Compare search filters with all other native services enabled
         run: node tests/installed-services.cjs --latency
-      - if: inputs.suite == 'comparison' || inputs.suite == 'candidate'
+      - if: env.COMPARE == 'true' || inputs.suite == 'candidate'
         name: Exercise candidate editor and settings
         run: node tests/installed-session.cjs
-      - if: inputs.suite == 'comparison' || inputs.suite == 'candidate' || inputs.suite == 'latency'
+      - if: env.COMPARE == 'true' || inputs.suite == 'candidate' || inputs.suite == 'latency'
         name: Exercise installed Git Graph and Local History adapters
         env:
           CHEFO_REPORT: installed-host
           EXPECT_NATIVE: '1'
         run: node tests/languages-desktop.cjs --services
-      - if: inputs.suite == 'comparison' || inputs.suite == 'candidate' || inputs.suite == 'latency'
+      - if: env.COMPARE == 'true' || inputs.suite == 'candidate' || inputs.suite == 'latency'
         name: Compare extension manifest discovery without changing the installation
         shell: bash
         run: |
@@ -96,7 +97,7 @@ jobs:
           if [[ "$RUNNER_OS" == Windows ]]; then ext=chefo_services.dll; fi
           cp "artifacts/prototype/target/release/$ext" artifacts/manifest-prototype.node
           node tests/manifest-bench.cjs
-      - if: inputs.suite == 'languages' || inputs.suite == 'verification'
+      - if: inputs.suite == 'languages' || (inputs.suite == 'verification' || inputs.suite == 'complete')
         run: node tests/language-sweep.cjs
       - if: "!cancelled() && (env.CHECK_FEATURES == 'true' || inputs.suite == 'icons') && env.CHEFO_EXE != ''"
         run: node tests/material-desktop.cjs --quick
