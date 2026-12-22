@@ -4,7 +4,7 @@ on:
     inputs:
       suite:
         type: choice
-        options: [baseline, comparison, features, languages, candidate, memory, verification, icons, latency, complete]
+        options: [baseline, comparison, features, languages, candidate, memory, verification, icons, latency, watch, complete]
         required: true
       target:
         type: choice
@@ -75,6 +75,9 @@ jobs:
       - if: inputs.suite == 'latency'
         name: Compare search filters with all other native services enabled
         run: node tests/installed-services.cjs --latency
+      - if: inputs.suite == 'watch'
+        name: Measure Explorer changes with and without native directory reads
+        run: node tests/installed-services.cjs --watch
       - if: env.COMPARE == 'true' || inputs.suite == 'candidate'
         name: Exercise candidate editor and settings
         run: node tests/installed-session.cjs

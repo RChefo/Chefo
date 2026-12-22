@@ -10,6 +10,7 @@ const rounds=Number(process.env.INSTALLED_ROUNDS||3);
 const baseline=process.argv.includes('--baseline');
 const memory=process.argv.includes('--memory');
 const latency=process.argv.includes('--latency');
+const watch=process.argv.includes('--watch');
 const root=fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(),'chefo-installed-')));
 const project=path.join(root,'Kitchen'),folder=path.join(project,'Archive');
 const names=['Saffron','Rosemary','Cumin','Thyme','Paprika','Oregano','Basil','Juniper','Fennel','Dill'];
@@ -53,6 +54,7 @@ async function measure(mode,round) {
         CHEFO_INLINE_WATCHER:mode==='inline'?'1':'0'};
     if(mode==='portableTheme')env.CHEFO_DISABLE_NATIVE_THEME='1';
     if(mode==='wasm')env.CHEFO_DISABLE_NATIVE_SEARCH='1';
+    if(mode==='originalDirectory')env.CHEFO_DISABLE_RUST_DIRECTORY='1';
     if(mode==='portableIO'){
         env.CHEFO_DISABLE_RUST_DIRECTORY='1';
         env.CHEFO_DISABLE_NATIVE_SEARCH='1';
@@ -125,6 +127,25 @@ async function measure(mode,round) {
         fs.unlinkSync(renamed);
         await entry('a-recipe.ts').waitFor({state:'hidden'});
         sample.watchCycleMs=elapsed()-tick;
+        if(watch){
+            // Keep the original observation above. For the repeat, avoid the
+            // locator's increasing backoff and check both names on every rename.
+            const observed=async (operation,txt,ts)=>{
+                const start=performance.now();
+                operation();
+                await expect.poll(async()=>Promise.all([
+                    entry('a-recipe.txt').isVisible(),entry('a-recipe.ts').isVisible()
+                ]),{intervals:[16],timeout:10000}).toEqual([txt,ts]);
+                return +(performance.now()-start).toFixed(2);
+            };
+            sample.watch=[];
+            for(let i=0;i<10;i++){
+                const create=await observed(()=>fs.writeFileSync(changed,'export const test = 42;'),true,false);
+                const rename=await observed(()=>fs.renameSync(changed,renamed),false,true);
+                const remove=await observed(()=>fs.unlinkSync(renamed),false,false);
+                sample.watch.push({create,rename,remove});
+            }
+        }
         if(memory){
             await checkpoint('active');
             await page.waitForTimeout(Math.max(0,sample.trustedMs+30000-elapsed()));
@@ -158,8 +179,8 @@ async function measure(mode,round) {
         for(let n=0;n<100;n++)fs.writeFileSync(path.join(dir,'order-'+n+'.txt'),'');
     }
     // Latin square. Each path runs once in each position in a block.
-    const modes=latency?['wasm','default']:memory?['fallback','default','portableTheme','portableIO']:baseline?['baseline']:['fallback','default','inline'];
-    for(let i=0;i<(memory||latency?8:rounds);i++){
+    const modes=watch?['originalDirectory','default']:latency?['wasm','default']:memory?['fallback','default','portableTheme','portableIO']:baseline?['baseline']:['fallback','default','inline'];
+    for(let i=0;i<(memory||latency||watch?8:rounds);i++){
         for(const mode of modes)await measure(mode,i);
         modes.push(modes.shift());
         if(memory&&i===3)modes.reverse();
