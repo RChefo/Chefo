@@ -26,6 +26,17 @@ async function probe({ op, file, id, code, apply }) {
         }
         const bytes=Buffer.from('?? test/recipe.ts\r\n M menu.js\n'.repeat(25000));
         const result={sourceAdapter:id==='source'};
+        if(!native && history.revisions){
+            const query=path.join(folder,'test_'+'[0-9]'.repeat(14)+'.ts');
+            const item=path.join(folder,'test_20260102120000.ts');
+            check.equal(history.hasRevision(query,folder),false);
+            fs.writeFileSync(item,'test');
+            check.equal(history.hasRevision(query,folder),true);
+            check.deepEqual(await history.revisions(query,folder),[item.split(path.sep).join('/')]);
+            fs.renameSync(item,path.join(folder,'preserved.txt'));
+            check.deepEqual(await history.revisions(query,folder),[]);
+            result.revisions=true;
+        }
         for(const mode of ['default','fallback']){
             const git=[],scan=[];
             const keys=['CHEFO_DISABLE_NATIVE_GIT','CHEFO_DISABLE_NATIVE_HISTORY'];
@@ -41,7 +52,7 @@ async function probe({ op, file, id, code, apply }) {
                     await history.purge(files,1,native);
                     scan.push(performance.now()-t);
                 }
-                check.equal(fs.readdirSync(folder).length,1024);
+                check.equal(fs.readdirSync(folder).length,result.revisions?1025:1024);
                 result[mode]={git,scan};
             } finally {
                 keys.forEach((k,i)=>{if(previous[i]===undefined)delete process.env[k];else process.env[k]=previous[i];});
@@ -51,7 +62,7 @@ async function probe({ op, file, id, code, apply }) {
         const expiryStart=performance.now();
         await history.purge([...files,path.join(folder,'preserve')],Date.now()+60000,native);
         result.purgeMs=performance.now()-expiryStart;
-        check.deepEqual(fs.readdirSync(folder),['preserve']);
+        check.deepEqual(fs.readdirSync(folder).sort(),result.revisions?['preserve','preserved.txt']:['preserve']);
         result.loaded=Object.keys(require.cache).some(file=>path.basename(file)==='chefo_services.node');
         return result;
     }

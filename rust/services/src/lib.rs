@@ -83,6 +83,72 @@ pub fn directory(path: String) -> AsyncTask<Listing> {
     AsyncTask::new(Listing(path.into()))
 }
 
+// The extension generates "<literal>_<14 ASCII digits><literal>". General
+// glob syntax stays in the original extension. Do not retain a stale index.
+pub struct Revisions {
+    folder: PathBuf,
+    prefix: String,
+    suffix: String,
+}
+
+impl Revisions {
+    fn read(&self, stop_after_first: bool) -> Result<Vec<String>> {
+        let mut matches = Vec::new();
+        let width = self.prefix.len() + 14 + self.suffix.len();
+        for entry in fs::read_dir(&self.folder).map_err(io_error)? {
+            let name = entry.map_err(io_error)?.file_name();
+            let Some(name) = name.to_str() else { continue };
+            if name.len() == width
+                && name.starts_with(&self.prefix)
+                && name.ends_with(&self.suffix)
+                && name.as_bytes()[self.prefix.len()..self.prefix.len() + 14]
+                    .iter()
+                    .all(u8::is_ascii_digit)
+            {
+                matches.push(name.to_owned());
+                if stop_after_first {
+                    break;
+                }
+            }
+        }
+        matches.sort_unstable();
+        Ok(matches)
+    }
+}
+
+impl Task for Revisions {
+    type Output = Vec<String>;
+    type JsValue = Vec<String>;
+    fn compute(&mut self) -> Result<Self::Output> {
+        self.read(false)
+    }
+    fn resolve(&mut self, _: Env, output: Self::Output) -> Result<Self::JsValue> {
+        trace!("revisions");
+        Ok(output)
+    }
+}
+
+#[napi]
+pub fn revisions(folder: String, prefix: String, suffix: String) -> AsyncTask<Revisions> {
+    AsyncTask::new(Revisions {
+        folder: folder.into(),
+        prefix,
+        suffix,
+    })
+}
+
+// Only used to preserve the existing synchronous original-snapshot check.
+#[napi]
+pub fn has_revision(folder: String, prefix: String, suffix: String) -> Result<bool> {
+    Ok(!Revisions {
+        folder: folder.into(),
+        prefix,
+        suffix,
+    }
+    .read(true)?
+    .is_empty())
+}
+
 // Preserve the existing creation-time policy. The extension rechecks each
 // proposed deletion against the current file before making any changes.
 pub struct Expiry {

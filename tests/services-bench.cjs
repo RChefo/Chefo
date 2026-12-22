@@ -8,6 +8,8 @@ const theme=path.resolve('vendor/material-5.41.0');
 const tasks={
     directory:['theia','dirent','native'],
     history:['worker','async','native'],
+    revisions:['glob','node','native'],
+    original:['glob','node','native'],
     purge:['portable','native'],
     git:['wasm','native'],
     search:['wasm','native'],
@@ -40,6 +42,26 @@ async function sample(task,mode,dir) {
         action=async()=>{
             const list=await (mode==='native'?use().expired(files,cutoff):mode==='async'?history.scan(files,cutoff):history.native(files,cutoff,helper));
             assert.equal(list.length,2048);
+        };
+    }else if(task==='revisions'||task==='original'){
+        const glob=require('../vendor/productivity/xyz.local-history/extension/node_modules/glob');
+        const history=require('../tools/native/history.cjs');
+        const pattern=path.join(dir,'menu_'+'[0-9]'.repeat(14)+'.ts');
+        const options={cwd:dir.split(path.sep).join('/'),absolute:true};
+        const match=name=>/^menu_[0-9]{14}\.ts$/.test(name);
+        process.env.CHEFO_NATIVE_DIR=native;
+        rounds=8;
+        action=async()=>{
+            if(task==='original'){
+                const exists=mode==='native'?history.hasRevision(pattern,dir):mode==='glob'?
+                    glob.sync(pattern,options).length>0:fs.readdirSync(dir).some(match);
+                assert.equal(exists,true);
+                return;
+            }
+            const files=await (mode==='native'?history.revisions(pattern,dir):mode==='glob'?
+                require('node:util').promisify(glob)(pattern,options):fs.promises.readdir(dir)
+                    .then(names=>names.filter(match).sort().map(name=>options.cwd+'/'+name)));
+            assert.equal(files.length,128);
         };
     }else if(task==='purge'){
         const history=require('../tools/native/history.cjs');
@@ -119,12 +141,16 @@ if(process.argv[2]){
         const files=path.join(root,'entries');
         fs.mkdirSync(files);
         for(let i=0;i<4096;i++)fs.writeFileSync(path.join(files,'file-'+i+'.ts'),'');
+        const revisions=path.join(root,'revisions');
+        fs.mkdirSync(revisions);
+        for(let i=0;i<4096;i++)fs.writeFileSync(path.join(revisions,(i%32?'other':'menu')+'_'+String(i).padStart(14,'0')+'.ts'),'');
         for(const [task,modes] of Object.entries(tasks)){
-            if(process.env.SERVICE_ONLY&&task!==process.env.SERVICE_ONLY)continue;
+            if(process.env.SERVICE_ONLY&&!process.env.SERVICE_ONLY.split(',').includes(task))continue;
             const result=output.samples[task]={};
             for(let i=0;i<Number(process.env.SERVICE_ROUNDS||5);i++){
                 for(const mode of [...modes.slice(i%modes.length),...modes.slice(0,i%modes.length)]){
-                    const dir=['theme','purge'].includes(task)?fs.mkdtempSync(path.join(root,task+'-')):files;
+                    const dir=['original','revisions'].includes(task)?revisions:
+                        ['theme','purge'].includes(task)?fs.mkdtempSync(path.join(root,task+'-')):files;
                     (result[mode]??=[]).push(JSON.parse(execFileSync(process.execPath,[__filename,task,mode,dir],{encoding:'utf8'})));
                 }
             }

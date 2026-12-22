@@ -55,6 +55,35 @@ test('Git status processing counts CR, CRLF and LF in arbitrary bytes',()=>{
         assert.equal(addon.statusCount(bytes),bytes.toString().split(/\r\n|\r|\n/).length-1);
     }
 });
+test('timestamp discovery preserves upstream glob order, absolute paths, renames and fallbacks',async t=>{
+    const root=tmp(t);
+    const glob=require('../vendor/productivity/xyz.local-history/extension/node_modules/glob');
+    const options={cwd:root.split(path.sep).join('/'),absolute:true};
+    const folder=path.join(root,'src');
+    fs.mkdirSync(folder);
+    const mask='_'+'[0-9]'.repeat(14);
+    const query=async name=>{
+        for(const pattern of [path.join(folder,name+mask+'.js'),path.join('src',name+mask+'.js')]){
+            const expected=glob.sync(pattern,options);
+            assert.deepEqual(await history.revisions(pattern,root),expected);
+            assert.equal(history.hasRevision(pattern,root),Boolean(expected.length));
+        }
+    };
+    for(const name of ['te.st','.menu','\u96ea']){
+        await query(name);
+        const file=d=>path.join(folder,name+'_'+d+'.js');
+        for(const date of ['20260306010011','20260106010010','2026010601001x','2026010601001','202601060100101']){
+            fs.writeFileSync(file(date),'x');
+        }
+        await query(name);
+        fs.renameSync(file('20260306010011'),file('gone'));
+        await query(name);
+    }
+    for(const pattern of ['**/*.js','other/a'+mask,'[bc]'+mask,'*.ts'+mask,'{x,y}'+mask,'abc'+mask+mask]){
+        assert.equal(await history.revisions(pattern,root),undefined);
+        assert.equal(history.hasRevision(pattern,root),undefined);
+    }
+});
 test('pruning does not follow links, delete new snapshots or enumerate unrelated files',async t=>{
     const root=tmp(t),keep=path.join(root,'keep'),sub=path.join(root,'sub');
     const expired=path.join(root,'expired'),link=path.join(root,'link');

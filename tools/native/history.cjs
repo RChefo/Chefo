@@ -4,6 +4,38 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const jobs = new Map();
 
+function revisionQuery(pattern,cwd) {
+    const dir=process.env.CHEFO_NATIVE_DIR;
+    if (!dir || process.env.CHEFO_DISABLE_RUST_HISTORY==='1' || process.env.CHEFO_DISABLE_NATIVE_HISTORY==='1' ||
+        process.env.CHEFO_DISABLE_REVISION_INDEX==='1' || !pattern || !path.isAbsolute(cwd) ||
+        !pattern.isWellFormed() || !cwd.isWellFormed()) { return; }
+    const parts=path.basename(pattern).split('[0-9]'.repeat(14));
+    if (parts.length!==2 || !parts[0].endsWith('_')) { return; }
+    const folder=path.resolve(cwd,path.dirname(pattern));
+    const literal=folder+parts.join('');
+    if (/[*?{}[\]()!+|]/.test(literal) || (process.platform!=='win32' && literal.includes('\\')) ||
+        /^[\\/]{2}/.test(pattern) || /^[\\/]{2}/.test(folder) || pattern.split(/[\\/]/).includes('..')) { return; }
+    try { return {addon:require(path.join(dir,'chefo_services.node')),folder,parts}; }
+    catch { return; }
+}
+
+function hasRevision(pattern,cwd) {
+    const query=revisionQuery(pattern,cwd);
+    if (!query) { return; }
+    try { return query.addon.hasRevision(query.folder,...query.parts); }
+    catch { return; }
+}
+
+async function revisions(pattern,cwd) {
+    const query=revisionQuery(pattern,cwd);
+    if (!query) { return; }
+    try {
+        const names=await query.addon.revisions(query.folder,...query.parts);
+        const prefix=path.join(query.folder,path.sep).split(path.sep).join('/');
+        return names.map(name=>prefix+name);
+    } catch { return; }
+}
+
 // Capture the original synchronously. Deferring the source read until after a
 // save would change which version is restored. Publish only a complete copy.
 function copy(source, target, timeout) {
@@ -128,4 +160,4 @@ function schedule(controller, settings, pattern) {
     });
     wake();
 }
-module.exports = { copy, scan, native, purge, schedule };
+module.exports = { copy, scan, native, purge, schedule, hasRevision, revisions };

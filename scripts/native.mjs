@@ -37,9 +37,17 @@ export function adaptTools(id,dir) {
         const before = fs.readFileSync(file,'utf8');
         const after = before.replace(/    purge\(document, settings, pattern\) \{[\s\S]*?\n    \}/,
             "    purge(document, settings, pattern) { require('./chefo-history.cjs').schedule(this,settings,pattern); }")
+            .replace(/const files = (glob\.sync\(revisionPattern, [^\n]+?\));\s+if \(files && files.length > 0\)/,
+                "const found = require('./chefo-history.cjs').hasRevision(revisionPattern, settings.historyPath);\n" +
+                "                if (found ?? ($1.length > 0))")
+            .replace('    getHistoryFiles(patternFilePath, settings, noLimit) {',
+                "    async getHistoryFiles(patternFilePath, settings, noLimit) {\n" +
+                "        const revisions = await require('./chefo-history.cjs').revisions(patternFilePath,settings.historyPath);\n" +
+                "        if (revisions) return settings.maxDisplay && !noLimit ? revisions.slice(-settings.maxDisplay) : revisions;")
             .replace(/            let buffer;\s+buffer = fs.readFileSync\(source\);[\s\S]*?fs.writeFileSync\(target, buffer\);\s+return true;/,
                 "            return require('./chefo-history.cjs').copy(source,target,timeout);");
-        if (!after.includes('.schedule(this,') || !after.includes('.copy(source,target,')) { throw Error('Review Local History adapter'); }
+        if (!['.schedule(this,','.copy(source,target,','.hasRevision(revisionPattern,','.revisions(patternFilePath,']
+            .every(token=>after.split(token).length===2)) { throw Error('Review Local History adapter'); }
         fs.copyFileSync('tools/native/history.cjs',path.join(dir,'out/src/chefo-history.cjs'));
         fs.writeFileSync(file,after);
     }
