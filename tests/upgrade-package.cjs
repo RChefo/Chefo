@@ -31,4 +31,5 @@ async function verify(version,initial){
     for await(const chunk of fs.createReadStream(dist+name))hash.update(chunk);
     assert.equal(hash.digest('hex'),pin.sha256);
 }
-verify(FROM,true).then(()=>verify(TO,false)).catch(e=>{console.error(e);process.exitCode=1;});
+verify(FROM,true).then(()=>process.argv.includes('--installer-only')?undefined:verify(TO,false))
+    .catch(e=>{console.error(e);process.exitCode=1;});

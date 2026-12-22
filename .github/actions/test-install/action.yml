@@ -1,0 +1,41 @@
+name: Install authenticated Chefo package on a clean hosted runner
+description: Verify the release signature and file hash before installing a per-user test copy
+inputs:
+  version:
+    required: true
+    description: Version without leading v
+runs:
+  using: composite
+  steps:
+    - name: Verify publisher and installer
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        FROM: ${{ inputs.version }}
+      run: node tests/upgrade-package.cjs --installer-only
+    - name: Check test version
+      shell: bash
+      env:
+        FROM: ${{ inputs.version }}
+      run: |
+        node scripts/release-version.cjs "v$FROM"
+        echo "SESSION_VERSION=$FROM" >> "$GITHUB_ENV"
+    - if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        ./tests/install.ps1 Install
+        "CHEFO_EXE=$env:LOCALAPPDATA\Programs\Chefo\Chefo.exe" >> $env:GITHUB_ENV
+    - if: runner.os == 'macOS'
+      shell: bash
+      env:
+        FROM: ${{ inputs.version }}
+      run: |
+        mkdir -p "$HOME/Applications" "$RUNNER_TEMP/image"
+        app="$HOME/Applications/Chefo.app"
+        test ! -e "$app"
+        hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/image" "applications/electron/dist/Chefo-$FROM-mac-$EXPECT_ARCH.dmg"
+        ditto "$RUNNER_TEMP/image/Chefo.app" "$app"
+        hdiutil detach "$RUNNER_TEMP/image"
+        codesign --verify --deep --strict "$app"
+        if [[ "$EXPECT_ARCH" == x64 ]]; then lipo "$app/Contents/MacOS/Chefo" -verify_arch x86_64; else lipo "$app/Contents/MacOS/Chefo" -verify_arch arm64; fi
+        echo "CHEFO_EXE=$app/Contents/MacOS/Chefo" >> "$GITHUB_ENV"

@@ -45,9 +45,11 @@ function combine() {
 }
 async function main() {
     if (!process.argv.includes('--combine')) {
-        const results = await Promise.all(groups.map(launch));
-        console.log('Profile exits',results);
-        await Promise.all([launch('settings'),launch('providers')]);
+        for (const batch of [[0,1],[2,3],['settings','providers']]) {
+            const results = await Promise.all(batch.map(launch));
+            console.log('Profile exits',batch,results);
+            if(results.some(code=>code!==0))process.exitCode=1;
+        }
     }
     combine();
 }

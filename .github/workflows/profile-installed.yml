@@ -1,0 +1,103 @@
+name: Installed desktop comparisons
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        type: choice
+        options: [baseline, comparison, features, languages, candidate]
+        required: true
+      target:
+        type: choice
+        options: [all, windows-2022, macos-15, macos-15-intel]
+        default: all
+      before:
+        default: 1.5.0-beta.4
+        required: true
+      after:
+        default: 1.5.0-beta.6
+        required: true
+permissions:
+  contents: read
+jobs:
+  installed:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ inputs.target == 'all' && fromJSON('["windows-2022","macos-15","macos-15-intel"]') || fromJSON(format('["{0}"]',inputs.target)) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 85
+    env:
+      EXPECT_ARCH: ${{ matrix.os == 'macos-15' && 'arm64' || 'x64' }}
+      SESSION_MINUTES: '3'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Install isolated test driver
+        shell: pwsh
+        run: |
+          npm install --ignore-scripts --prefix "$env:RUNNER_TEMP/qa" @playwright/test@1.66.1 jsonc-parser@3.3.1
+          "NODE_PATH=$env:RUNNER_TEMP/qa/node_modules" >> $env:GITHUB_ENV
+      - if: inputs.suite == 'comparison' || inputs.suite == 'baseline'
+        uses: ./.github/actions/test-install
+        with:
+          version: ${{ inputs.before }}
+      - if: inputs.suite == 'comparison' || inputs.suite == 'baseline'
+        name: Measure previous release
+        run: node tests/installed-services.cjs --baseline
+      - if: inputs.suite == 'comparison' || inputs.suite == 'baseline'
+        name: Exercise previous editor and settings
+        shell: bash
+        run: |
+          node tests/installed-session.cjs
+          for file in artifacts/installed-session*; do mv "$file" "artifacts/before-$(basename "$file")"; done
+      - if: runner.os == 'Windows' && (inputs.suite == 'comparison' || inputs.suite == 'baseline')
+        shell: pwsh
+        run: ./tests/install.ps1 Uninstall
+      - if: runner.os == 'macOS' && (inputs.suite == 'comparison' || inputs.suite == 'baseline')
+        run: mv "$HOME/Applications/Chefo.app" "$RUNNER_TEMP/baseline.app"
+      - if: inputs.suite != 'baseline'
+        uses: ./.github/actions/test-install
+        with:
+          version: ${{ inputs.after }}
+      - if: inputs.suite == 'comparison' || inputs.suite == 'candidate'
+        name: Measure native services, fallbacks and isolated watcher experiment
+        run: node tests/installed-services.cjs
+      - if: inputs.suite == 'comparison' || inputs.suite == 'candidate'
+        name: Exercise candidate editor and settings
+        run: node tests/installed-session.cjs
+      - if: inputs.suite == 'languages'
+        run: node tests/language-sweep.cjs
+      - if: inputs.suite == 'features'
+        run: node tests/material-desktop.cjs
+      - if: "!cancelled() && inputs.suite == 'features' && env.CHEFO_EXE != ''"
+        run: node tests/material-desktop.cjs --projects
+      - if: "!cancelled() && inputs.suite == 'features' && env.CHEFO_EXE != ''"
+        run: node tests/discord-desktop.cjs --background --idle-check
+      - if: "!cancelled() && inputs.suite == 'features' && env.CHEFO_EXE != ''"
+        run: node tests/languages-desktop.cjs --features
+        env:
+          CHEFO_REPORT: productivity
+      - if: "!cancelled() && inputs.suite == 'features' && env.CHEFO_EXE != ''"
+        run: node tests/languages-desktop.cjs --switches
+        env:
+          CHEFO_REPORT: preferences
+      - if: "!cancelled() && inputs.suite == 'features' && env.CHEFO_EXE != ''"
+        run: node tests/languages-desktop.cjs --migration
+        env:
+          CHEFO_REPORT: migration
+      - if: runner.os == 'Windows' && inputs.suite != 'baseline'
+        shell: pwsh
+        run: ./tests/install.ps1 Uninstall
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ${{ inputs.suite }}-${{ matrix.os }}
+          path: |
+            artifacts/*.png
+            artifacts/*.json
+          retention-days: 30

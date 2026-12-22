@@ -77,7 +77,7 @@ async function run() {
     console.log('Profile', dir, 'modes', Object.keys(ids).length);
     const app = await _electron.launch({executablePath, args:['--user-data-dir='+dir,'--disable-background-timer-throttling',
         '--disable-renderer-backgrounding','--electronUserData',dir,root], env:{...(clean ? Object.fromEntries(Object.entries(process.env).filter(([k]) => k.toUpperCase() !== 'PATH')) : process.env), APPDATA:dir,
-        ...(clean ? { PATH: [process.env.SystemRoot, path.join(process.env.SystemRoot,'System32'),
+        ...(clean ? { PATH: process.platform==='darwin'?'/usr/bin:/bin:/usr/sbin:/sbin':[process.env.SystemRoot, path.join(process.env.SystemRoot,'System32'),
             path.join(process.env.SystemRoot,'System32/WindowsPowerShell/v1.0')].join(';'),
             GOPATH:path.join(dir,'gopath'), GOCACHE:path.join(dir,'gocache'),
             RUSTUP_HOME:path.join(dir,'rustup'), CARGO_HOME:path.join(dir,'cargo') } : {}),
@@ -87,7 +87,8 @@ async function run() {
         stream.on('data',chunk => fs.appendFileSync(artifact + '.log',chunk));
     }
     try {
-        await expect.poll(() => Boolean(page=app.windows().find(w=>w.url().includes('index.html'))),{timeout:30000}).toBe(true);
+        report.version=await app.evaluate(({app})=>app.getVersion());
+        await expect.poll(() => Boolean(page=app.windows().find(w=>w.url().includes('index.html'))),{timeout:60000}).toBe(true);
         page.on('pageerror', e => report.errors.push(e.message));
         page.on('console', m => { if (m.type()==='error') { fs.appendFileSync(artifact+'.log',m.text().slice(0,600)+'\n'); } });
         const win = await app.browserWindow(page);
