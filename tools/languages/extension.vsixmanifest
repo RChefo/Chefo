@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">
   <Metadata>
-    <Identity Language="en-US" Id="language-tools" Version="1.5.0-beta.5" Publisher="chefo" />
+    <Identity Language="en-US" Id="language-tools" Version="1.5.0-beta.6" Publisher="chefo" />
     <DisplayName>language-tools</DisplayName>
   </Metadata>
   <Installation><InstallationTarget Id="Microsoft.VisualStudio.Code" /></Installation>

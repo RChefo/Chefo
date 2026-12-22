@@ -8,6 +8,20 @@ use std::{
     time::UNIX_EPOCH,
 };
 
+// Opt-in diagnostics for installed-build tests. Emit only the service name
+// once per process. Never log queries, filenames, or other workspace data.
+macro_rules! trace {
+    ($name:literal) => {{
+        static ONCE: std::sync::Once = std::sync::Once::new();
+        ONCE.call_once(|| {
+            if std::env::var("CHEFO_TRACE_SERVICES").as_deref() == Ok("1") {
+                use std::io::Write;
+                let _ = writeln!(std::io::stderr(), "chefo-native:{}", $name);
+            }
+        });
+    }};
+}
+
 fn io_error(err: io::Error) -> Error {
     Error::from_reason(err.kind().to_string())
 }
@@ -59,6 +73,7 @@ impl Task for Listing {
         list(&self.0).map_err(io_error)
     }
     fn resolve(&mut self, _: Env, output: String) -> Result<String> {
+        trace!("directory");
         Ok(output)
     }
 }
@@ -115,6 +130,7 @@ impl Task for Expiry {
         Ok(expired)
     }
     fn resolve(&mut self, _: Env, output: Vec<u32>) -> Result<Vec<u32>> {
+        trace!("history");
         Ok(output)
     }
 }
@@ -135,6 +151,7 @@ pub fn expired(paths: Vec<String>, cutoff: f64) -> AsyncTask<Expiry> {
 // Only count records in the existing porcelain output. Git owns all state.
 #[napi]
 pub fn status_count(bytes: &[u8]) -> u32 {
+    trace!("git");
     let mut count = 0;
     for pos in memchr::memchr2_iter(b'\r', b'\n', bytes) {
         if bytes[pos] != b'\n' || pos == 0 || bytes[pos - 1] != b'\r' {
@@ -153,6 +170,7 @@ pub fn candidates(
     words: Vec<String>,
     continued: bool,
 ) -> Option<napi::bindgen_prelude::Buffer> {
+    trace!("search");
     if words.is_empty() || words.iter().any(|s| !s.is_ascii() || s.is_empty()) {
         return None;
     }
@@ -240,6 +258,7 @@ impl Task for Theme {
         })
     }
     fn resolve(&mut self, _: Env, _: ()) -> Result<()> {
+        trace!("theme");
         Ok(())
     }
 }

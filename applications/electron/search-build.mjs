@@ -30,6 +30,24 @@ export function adaptSearch(source, encoded) {
 export const quickOpen = {
     name: 'chefo-quick-open',
     setup(build) {
+        // Patch only the pinned local disk implementation. Keep providers
+        // contributed by extensions and remote workspaces untouched.
+        build.onLoad({ filter: /[\\/]@theia[\\/]filesystem[\\/]lib[\\/]node[\\/]disk-file-system-provider\.js$/ }, ({path: file}) => {
+            const contents = fs.readFileSync(file, 'utf8');
+            const method = '    async readdir(resource) {';
+            if (contents.split(method).length !== 2) { throw Error('Review the local disk adapter'); }
+            const adapter = JSON.stringify(path.resolve(import.meta.dirname, 'directory.mjs'));
+            return {contents: 'import { readDisk } from ' + adapter + ';\n' + contents.replace(method, method +
+                '\n        const batch = await readDisk(this, resource); if (batch) { return batch; }'), loader:'js'};
+        });
+        // Exercise the supported in-process Parcel backend independently from
+        // other no-cluster services. Production keeps watcher fault isolation.
+        build.onLoad({ filter: /[\\/]@theia[\\/]filesystem[\\/]lib[\\/]node[\\/]filesystem-backend-module\.js$/ }, ({path: file}) => {
+            const contents = fs.readFileSync(file, 'utf8');
+            const flag = "process.argv.includes('--no-cluster')";
+            if (contents.split(flag).length !== 2) { throw Error('Review the watcher experiment'); }
+            return {contents: contents.replace(flag, "process.env.CHEFO_INLINE_WATCHER === '1' || " + flag), loader:'js'};
+        });
         let encoded;
         build.onStart(()=>{ encoded = buildFilter(); });
         build.onLoad({ filter: /[\\/]@theia[\\/]search-in-workspace[\\/]lib[\\/]node[\\/]ripgrep-search-in-workspace-server\.js$/ }, ({ path: file }) => {

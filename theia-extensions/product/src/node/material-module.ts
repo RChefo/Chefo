@@ -2,6 +2,7 @@
 import { ContainerModule } from '@theia/core/shared/inversify';
 import { PluginDeployerParticipant } from '@theia/plugin-ext/lib/common/plugin-protocol';
 import * as fs from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import * as path from 'node:path';
 
 // The extension customizes its own manifest and SVGs. Use one versioned copy per
@@ -10,30 +11,57 @@ async function prepare(source: string, target: string): Promise<string> {
     const manifest = path.join(target, 'PKief.material-icon-theme/extension/dist/material-icons.json');
     const installed = () => fs.access(manifest).then(() => true, () => false);
     if (await installed()) { return target; }
+    let staging: string | undefined;
     try {
         const parent = path.dirname(target);
         await fs.mkdir(parent, { recursive: true });
-        const staging = await fs.mkdtemp(path.join(parent, 'preparing-'));
-        // The release contains over a thousand tiny files. Keep the I/O queue
-        // bounded and avoid repeated metadata lookups for each SVG on Windows.
-        const pending: [string, string][] = [];
-        for (const entry of await fs.readdir(source, { recursive: true, withFileTypes: true })) {
-            const original = path.join(entry.parentPath, entry.name);
-            const copy = path.join(staging, path.relative(source, original));
-            if (entry.isDirectory()) { await fs.mkdir(copy, { recursive: true }); }
-            else if (entry.isFile()) { pending.push([original, copy]); }
-        }
-        await Promise.all(Array.from({ length: 6 }, async () => {
-            for (let pair = pending.pop(); pair; pair = pending.pop()) {
-                await fs.copyFile(pair[0], pair[1]);
+        const stage = () => fs.mkdtemp(path.join(parent, 'preparing-'));
+        staging = await stage();
+        const native = process.env.CHEFO_NATIVE_DIR;
+        if (native && path.isAbsolute(native) && process.env.CHEFO_DISABLE_NATIVE_THEME !== '1'
+            && !/[\uD800-\uDFFF]/u.test(source) && !/[\uD800-\uDFFF]/u.test(staging)) {
+            const modulePath = path.join(native, 'chefo_services.node');
+            try {
+                await createRequire(modulePath)(modulePath).copyTheme(source, staging);
+            } catch {
+                await fs.rm(staging, { recursive: true, force: true });
+                staging = await stage();
+                await copyFiles(source, staging);
             }
-        }));
+        } else {
+            await copyFiles(source, staging);
+        }
         await fs.rename(staging, target);
+        staging = undefined;
         return target;
     } catch (error) {
         if (await installed()) { return target; }
         console.warn('Could not initialize the writable Material Icon Theme copy.', error);
         return source;
+    } finally {
+        if (staging) {
+            await fs.rm(staging, { recursive: true, force: true, maxRetries: 3 }).catch(() => undefined);
+        }
+    }
+}
+
+async function copyFiles(source: string, staging: string): Promise<void> {
+    // The release contains over a thousand tiny files. Keep the I/O queue
+    // bounded and avoid repeated metadata lookups for each SVG on Windows.
+    const pending: [string, string][] = [];
+    for (const entry of await fs.readdir(source, { recursive: true, withFileTypes: true })) {
+        const original = path.join(entry.parentPath, entry.name);
+        const copy = path.join(staging, path.relative(source, original));
+        if (entry.isDirectory()) { await fs.mkdir(copy, { recursive: true }); }
+        else if (entry.isFile()) { pending.push([original, copy]); }
+    }
+    const copies = await Promise.allSettled(Array.from({ length: 6 }, async () => {
+        for (let pair = pending.pop(); pair; pair = pending.pop()) {
+            await fs.copyFile(pair[0], pair[1]);
+        }
+    }));
+    for (const copy of copies) {
+        if (copy.status === 'rejected') { throw copy.reason; }
     }
 }
 
