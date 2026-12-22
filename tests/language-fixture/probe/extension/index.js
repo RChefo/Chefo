@@ -115,6 +115,16 @@ async function probe({ op, file, id, code, apply }) {
     if (op === 'status') {
         return v.extensions.all.filter(e => e.isActive).map(e => e.id);
     }
+    if (op === 'finish') {
+        const root = path.join(process.env.CHEFO_FIXTURE,'Sample');
+        const late = [];
+        for(const item of v.workspace.textDocuments){
+            if(!item.isDirty || item.uri.scheme!=='file' || path.relative(root,path.dirname(item.uri.fsPath)))continue;
+            late.push(path.basename(item.uri.fsPath));
+            if(!await item.save())throw Error('Failed to save a late edit');
+        }
+        return late;
+    }
     if (op === 'prefs') {
         const config = v.workspace.getConfiguration('editor', { languageId: doc.languageId, uri: doc.uri });
         return ['formatOnSave','formatOnPaste','formatOnType','defaultFormatter','autoIndent','autoClosingQuotes'].map(k => config.get(k));

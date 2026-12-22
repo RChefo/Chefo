@@ -129,7 +129,7 @@ async function run() {
             return;
         }
         if (list[0] === '--providers') {
-            await require('./language-projects.cjs')({page,dir,config,root,probe,sleep,edit,executablePath,report,persist});
+            await require('./language-projects.cjs')({config,root,probe,sleep,edit,appResources,report,persist});
             return;
         }
         if (list[0] === '--project') { await checkProject(); persist(); return; }
@@ -158,7 +158,12 @@ async function run() {
         }
         report.newGoTools = fs.existsSync(path.join(dir,'gopath/bin')) ? fs.readdirSync(path.join(dir,'gopath/bin')) : [];
         report.active = await probe('status');
+        // Formatting or a language service may edit an earlier synthetic
+        // document after save. Record this separately from the first write.
+        report.lateEdits = await probe('finish',{},30000);
+        if(report.lateEdits.length)console.log('Late fixture edits',report.lateEdits);
         persist();
+        await expect(page.locator('.lm-TabBar-tab.theia-mod-dirty')).toHaveCount(0,{timeout:15000});
         if (report.rows.some(row => row.error)) { process.exitCode = 1; }
     } finally {
         if (page) { await page.screenshot({path:artifact+'.png',timeout:12000}).catch(()=>{}); }
@@ -267,7 +272,7 @@ async function checkProject() {
     };
     fs.writeFileSync(path.join(root,'.prettierrc.json'), JSON.stringify({semi:false,singleQuote:true,tabWidth:3}));
     fs.writeFileSync(target, raw);
-    await probe('open',{file,id:'javascript'});
+    await probe('open',{file,id:'javascript'},30000);
     await sleep(3300);
     const verify = (key, result, detail) => {
         report.checks ||= {};

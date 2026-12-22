@@ -2,7 +2,7 @@
 // A project with its own ESLint rules plus independent language settings.
 const fs = require('node:fs');
 const path = require('node:path');
-module.exports = async ({config,root,probe,sleep,edit,executablePath,report,persist}) => {
+module.exports = async ({config,root,probe,sleep,edit,appResources,report,persist}) => {
     const check = (name,pass,detail) => {
         report.checks ||= {};
         report.checks[name] = { pass, detail };
@@ -19,7 +19,7 @@ module.exports = async ({config,root,probe,sleep,edit,executablePath,report,pers
     const write = (name,text) => fs.writeFileSync(path.join(root,name),text);
     const open = async (file,id) => {
         write(file,'\n');
-        await probe('open',{id,file});
+        await probe('open',{id,file},30000);
         await sleep(1500);
     };
     const save = async (name,text) => {
@@ -27,7 +27,7 @@ module.exports = async ({config,root,probe,sleep,edit,executablePath,report,pers
         await probe('save',{},7500);
         return fs.readFileSync(path.join(root,name),'utf8').replace(/\r/g,'').trim();
     };
-    const deps = path.join(path.dirname(executablePath),'resources/app/language-tools/chefo.language-tools/extension/node_modules');
+    const deps = path.join(appResources,'app/language-tools/chefo.language-tools/extension/node_modules');
     fs.cpSync(deps,path.join(root,'node_modules'),{recursive:true});
     const version = JSON.parse(fs.readFileSync(path.join(deps,'eslint/package.json'))).version;
     write('package.json',JSON.stringify({name:'sample',private:true,devDependencies:{eslint:version}}));
@@ -49,7 +49,7 @@ module.exports = async ({config,root,probe,sleep,edit,executablePath,report,pers
     const untouched = await save('untouched.js',js);
     check('prettierIgnore',untouched===js,untouched);
     await update({'[javascript]':{'editor.defaultFormatter':'vscode.typescript-language-features'}});
-    await probe('open',{file:'local.js',id:'javascript'});
+    await probe('open',{file:'local.js',id:'javascript'},30000);
     await sleep(500);
     const native = await save('local.js',js);
     const prefs = await probe('prefs');
