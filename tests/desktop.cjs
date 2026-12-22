@@ -66,6 +66,7 @@ async function run(project) {
         if (!project) {
             await text('Get started with AI');
             await screenshot('welcome');
+            await require('./long-offer.cjs')(page);
             await action('Color Theme');
             await page.locator('.quick-input-widget:visible').waitFor();
             await page.keyboard.type('Chefo Flour');

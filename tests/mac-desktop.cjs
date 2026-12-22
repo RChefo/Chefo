@@ -21,6 +21,7 @@ fs.writeFileSync(path.join(config,'settings.json'),JSON.stringify({'updates.chec
         expect(result.menu[0].label).toBe('Chefo');
         expect(result.menu.length).toBeGreaterThan(3);
         await page.screenshot({path:'artifacts/mac-welcome.png'});
+        await require('./long-offer.cjs')(page);
         await page.keyboard.press('Meta+Shift+p');
         await page.locator('.quick-input-widget, .quick-input-widget input').first().waitFor({timeout:10000});
         await page.keyboard.press('Escape');

@@ -162,11 +162,22 @@ async function run() {
         if (report.rows.some(row => row.error)) { process.exitCode = 1; }
     } finally {
         if (page) { await page.screenshot({path:artifact+'.png',timeout:12000}).catch(()=>{}); }
-        const stop = setTimeout(()=>app.process().kill(),6500);
-        try { await app.close(); } finally { clearTimeout(stop); }
+        console.log('Closing isolated editor');
+        let deadline;
+        try {
+            await Promise.race([app.close(),new Promise((_,reject)=>{
+                deadline=setTimeout(()=>{
+                    app.process().kill();
+                    reject(Error('Isolated editor failed to close'));
+                },30000);
+            })]);
+            console.log('Editor closed');
+        } finally { clearTimeout(deadline); }
     }
 }
-run().catch(e=>{console.error(e);process.exitCode=1;});
+// Some language servers inherit test driver pipes. Once the editor has
+// explicitly closed, retained pipe listeners must not hang the CI step.
+run().then(()=>process.exit(process.exitCode||0),e=>{console.error(e);process.exit(1);});
 async function suggestions() {
     return page.evaluate(async () => {
         const control = window.chefoEditors.currentEditor.editor.getControl();
