@@ -4,7 +4,7 @@ on:
     inputs:
       suite:
         type: choice
-        options: [baseline, comparison, features, languages, candidate, memory, verification, icons, latency, watch, complete]
+        options: [baseline, comparison, features, languages, candidate, memory, verification, icons, latency, watch, traversal, complete]
         required: true
       target:
         type: choice
@@ -78,6 +78,16 @@ jobs:
       - if: inputs.suite == 'watch'
         name: Measure Explorer changes with and without native directory reads
         run: node tests/installed-services.cjs --watch
+      - if: inputs.suite == 'watch' || inputs.suite == 'traversal'
+        name: Compare packaged ripgrep and in-process enumeration
+        shell: bash
+        run: |
+          rustup toolchain install 1.94.1 --profile minimal
+          cargo +1.94.1 build --locked --manifest-path tests/traversal/Cargo.toml --target-dir artifacts/walk --release
+          ext=libchefo_services.dylib
+          if [[ "$RUNNER_OS" == Windows ]]; then ext=chefo_services.dll; fi
+          cp "artifacts/walk/release/$ext" artifacts/walk.node
+          node tests/ripgrep-latency.cjs --installed
       - if: env.COMPARE == 'true' || inputs.suite == 'candidate'
         name: Exercise candidate editor and settings
         run: node tests/installed-session.cjs

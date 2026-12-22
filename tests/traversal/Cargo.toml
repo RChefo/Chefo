@@ -1,0 +1,22 @@
+[package]
+name = "chefo_services"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+napi = { version = "=3.17.0", features = ["napi8"] }
+napi-derive = {version = "=3.8.0", default-features = false}
+memchr = "=2.7.6"
+ignore = "=0.4.24"
+
+[build-dependencies]
+napi-build = "=2.7.0"
+
+[profile.release]
+strip = "symbols"
+lto = "thin"
