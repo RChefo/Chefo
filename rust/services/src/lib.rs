@@ -280,6 +280,25 @@ pub fn status_count(bytes: &[u8]) -> u32 {
     count
 }
 
+// Keep the original stdout blocks available for Git Graph's error handler.
+// On success borrow them directly, including the CRLF case across reads.
+#[napi]
+pub fn status_blocks(blocks: Vec<napi::bindgen_prelude::BufferSlice<'_>>) -> f64 {
+    let mut lines = 0_u64;
+    let mut cr = false;
+    for part in blocks {
+        if part.is_empty() {
+            continue;
+        }
+        lines += u64::from(status_count(&part));
+        if cr && part[0] == b'\n' {
+            lines -= 1;
+        }
+        cr = part.last() == Some(&b'\r');
+    }
+    lines as f64
+}
+
 // Filter complete ripgrep records before readline allocates strings. Keep the
 // first fragment of a continued path, the last partial path, CRs, and Unicode
 // for Theia. Exact matches are a subset of subsequence matches.

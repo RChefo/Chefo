@@ -2,6 +2,19 @@
 let engine;
 let services;
 module.exports = function changedFiles(bytes) {
+    if (Array.isArray(bytes)) {
+        if (!bytes.length) { return 0; }
+        if (bytes.length === 1) { return changedFiles(bytes[0]); }
+        if (process.env.CHEFO_NATIVE_DIR && services !== false &&
+            process.env.CHEFO_DISABLE_NATIVE_GIT !== '1' && process.env.CHEFO_DISABLE_RUST_GIT !== '1' &&
+            process.env.CHEFO_DISABLE_GIT_BLOCKS !== '1') {
+            try {
+                services ??= require(require('node:path').join(process.env.CHEFO_NATIVE_DIR,'chefo_services.node'));
+                if (services.statusBlocks) { return services.statusBlocks(bytes); }
+            } catch { /* Continue through the original single-buffer implementation. */ }
+        }
+        return changedFiles(Buffer.concat(bytes));
+    }
     const fallback = () => bytes.toString().split(/\r\n|\r|\n/g).length - 1;
     if (bytes.length < 8192 || process.env.CHEFO_DISABLE_RUST_GIT === '1') { return fallback(); }
     if (services!==false && process.env.CHEFO_NATIVE_DIR && process.env.CHEFO_DISABLE_NATIVE_GIT!=='1') {

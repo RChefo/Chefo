@@ -55,8 +55,20 @@ export function adaptTools(id,dir) {
         const file = path.join(dir,'out/dataSource.js');
         const body = fs.readFileSync(file,'utf8');
         const updated = body.replace(/getUncommittedChanges\(repo\) \{\s+return this\.spawnGit\((\['status', [^\n]+?\]), repo,[\s\S]*?\n    \}/,
-            "getUncommittedChanges(repo) { return this._spawnGit($1, repo, require('./chefo-count.cjs')); }");
-        if (body===updated) { throw Error('Review Git Graph count adapter'); }
+            "getUncommittedChanges(repo) { return this._spawnGit($1, repo, require('./chefo-count.cjs'), true); }")
+            .replace('    _spawnGit(args, repo, resolveValue) {','    _spawnGit(args, repo, resolveValue, keepBlocks = false) {')
+            .replace(/(    _spawnGit\(args, repo, resolveValue, keepBlocks = false\) \{[\s\S]*?\}\))\)\.then\(\(values\) => \{/,
+                '$1, keepBlocks).then((values) => {')
+            .replace('reject(getErrorMessage(status.error, stdout, values[2]));',
+                'reject(getErrorMessage(status.error, keepBlocks ? Buffer.concat(stdout) : stdout, values[2]));');
+        const utilsPath = path.join(dir,'out/utils.js');
+        const utils = fs.readFileSync(utilsPath,'utf8')
+            .replace('function resolveSpawnOutput(cmd) {','function resolveSpawnOutput(cmd, keepBlocks = false) {')
+            .replace('resolve(Buffer.concat(buffers))','resolve(keepBlocks ? buffers : Buffer.concat(buffers))');
+        if (!["require('./chefo-count.cjs'), true)",', keepBlocks).then((values)', 'keepBlocks ? Buffer.concat(stdout)']
+            .every(token=>updated.split(token).length===2) || !utils.includes('cmd, keepBlocks = false') ||
+            !utils.includes('keepBlocks ? buffers :')) { throw Error('Review Git Graph count adapter'); }
+        fs.writeFileSync(utilsPath,utils);
         fs.writeFileSync(file,updated);
         fs.copyFileSync('tools/native/git-count.cjs',path.join(dir,'out/chefo-count.cjs'));
         fs.copyFileSync(wasm,path.join(dir,'out/chefo.wasm'));

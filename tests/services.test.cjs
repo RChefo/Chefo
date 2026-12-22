@@ -57,6 +57,24 @@ test('Git status processing counts CR, CRLF and LF in arbitrary bytes',()=>{
         assert.equal(addon.statusCount(bytes),bytes.toString().split(/\r\n|\r|\n/).length-1);
     }
 });
+test('Git Graph counts the original stdout blocks and retains unmodified error bytes',()=>{
+    const count=require('../tools/native/git-count.cjs');
+    const records=Buffer.from('?? a\r\n M 文.txt\n?? b\r?? x\r\n'.repeat(8192));
+    for(const width of [255,256,257,8192,65536]){
+        const parts=[Buffer.alloc(0)];
+        for(let i=0;i<records.length;i+=width)parts.push(records.subarray(i,i+width),Buffer.alloc(0));
+        assert.equal(addon.statusBlocks(parts),4*8192);
+        assert.equal(count(parts),4*8192);
+        assert.deepEqual(Buffer.concat(parts),records);
+    }
+    assert.equal(count([]),0);
+    assert.equal(count([Buffer.from('a\n')]),1);
+    const out='vendor/productivity/mhutchie.git-graph/extension/out/';
+    const source=fs.readFileSync(out+'dataSource.js','utf8');
+    assert.match(source,/keepBlocks \? Buffer.concat\(stdout\) : stdout/);
+    const utils=fs.readFileSync(out+'utils.js','utf8');
+    assert.match(utils,/resolve\(keepBlocks \? buffers : Buffer.concat\(buffers\)\)/);
+});
 test('timestamp discovery preserves upstream glob order, absolute paths, renames and fallbacks',async t=>{
     const root=tmp(t);
     const glob=require('../vendor/productivity/xyz.local-history/extension/node_modules/glob');

@@ -76,6 +76,7 @@ jobs:
       - run: node scripts/productivity.mjs
       - run: node scripts/material-theme.mjs
       - run: node --test tests/services.test.cjs
+      - run: node tests/git-blocks-bench.cjs
       - name: Exercise the native filter against Theia and real ripgrep
         shell: pwsh
         run: |
@@ -91,5 +92,7 @@ jobs:
         if: always()
         with:
           name: services-${{ matrix.os }}
-          path: artifacts/services-*.json
+          path: |
+            artifacts/services-*.json
+            artifacts/git-blocks-*.json
           retention-days: 14
