@@ -59,7 +59,15 @@ test('the filter runs, preserves ambiguous inputs and can be disabled', async ()
         if (prior === undefined) { delete process.env.CHEFO_DISABLE_RUST_SEARCH; }
         else { process.env.CHEFO_DISABLE_RUST_SEARCH=prior; }
     }
-    assert.deepEqual(await lines([data],'abc',createFilter('invalid')),['wrong','AxBYc','雪','abc','wrong']);
+    const native = process.env.CHEFO_DISABLE_NATIVE_SEARCH;
+    try {
+        // Force the Wasm loader when testing a malformed Wasm module.
+        process.env.CHEFO_DISABLE_NATIVE_SEARCH='1';
+        assert.deepEqual(await lines([data],'abc',createFilter('invalid')),['wrong','AxBYc','雪','abc','wrong']);
+    } finally {
+        if (native === undefined) { delete process.env.CHEFO_DISABLE_NATIVE_SEARCH; }
+        else { process.env.CHEFO_DISABLE_NATIVE_SEARCH=native; }
+    }
 });
 
 test('every byte boundary, CR/LF, UTF-8, long chunks and incomplete last line', async () => {

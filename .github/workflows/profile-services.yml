@@ -2,6 +2,10 @@ name: Compare Chefo native services
 on:
   workflow_dispatch:
     inputs:
+      repeat_theme:
+        description: Repeat first-use Material staging in 15 fresh process pairs
+        type: boolean
+        default: false
       target:
         description: Hosted runner for a repeat measurement
         type: choice
@@ -36,8 +40,17 @@ jobs:
       - run: node scripts/productivity.mjs
       - run: node scripts/material-theme.mjs
       - run: node --test tests/services.test.cjs
+      - name: Exercise the native filter against Theia and real ripgrep
+        shell: pwsh
+        run: |
+          $env:CHEFO_NATIVE_DIR = (Resolve-Path vendor/native).Path
+          $env:CHEFO_TRACE_SERVICES = '1'
+          node --test tests/search.test.cjs
       - run: node tests/services-bench.cjs
         if: ${{ !cancelled() }}
+        env:
+          SERVICE_ONLY: ${{ inputs.repeat_theme && 'theme' || '' }}
+          SERVICE_ROUNDS: ${{ inputs.repeat_theme && '15' || '5' }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
