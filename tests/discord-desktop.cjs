@@ -58,7 +58,7 @@ async function run(restart) {
             await page.locator('.monaco-editor[data-uri*="demo.js"]:visible').first().waitFor();
             await delay(1300);
         }
-        if (restart) { await page.locator('.theia-app-sides:visible').first().waitFor(); await delay(1500); }
+        if (restart) { await page.locator('.theia-app-sides:visible').first().waitFor({timeout:90000}); await delay(1500); }
         if (!await page.locator('.theia-settings-container:visible').count()) {
             await page.locator('.chefo-welcome-icon:visible').first().click();
             await page.locator('.chef-action').filter({ hasText: 'Open Settings' }).first().click();

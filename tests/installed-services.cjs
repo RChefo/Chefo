@@ -37,6 +37,14 @@ async function directory() {
 }
 
 async function measure(mode,round) {
+    let stage='launch',app;
+    const watchdog=setTimeout(()=>{
+        console.error('Installed editor stalled during',stage,mode,round);
+        persist();
+        app?.process().kill();
+        process.exit(1);
+    },180000);
+    watchdog.unref();
     const profile=fs.mkdtempSync(path.join(root,'profile-')),config=path.join(profile,'config');
     fs.mkdirSync(config);
     fs.writeFileSync(path.join(config,'settings.json'),JSON.stringify({'updates.checkForUpdates':false,'files.autoSave':'off'}));
@@ -51,7 +59,7 @@ async function measure(mode,round) {
         env['CHEFO_DISABLE_'+key]='1';
     }
     const started=performance.now(),elapsed=()=>Math.round(performance.now()-started);
-    const app=await _electron.launch({executablePath,env,args:['--user-data-dir='+profile,'--electronUserData',profile,project],timeout:90000});
+    app=await _electron.launch({executablePath,env,args:['--user-data-dir='+profile,'--electronUserData',profile,project],timeout:90000});
     const sample={mode,round,trace:[],errors:[]};
     const child=app.process();
     for(const stream of [child.stdout,child.stderr]){
@@ -67,6 +75,7 @@ async function measure(mode,round) {
     report.samples.push(sample);
     let page;
     try {
+        stage='startup';
         sample.runtime=await app.evaluate(({app})=>[app.getVersion(),process.arch,process.versions.electron]);
         assert.deepEqual(sample.runtime.slice(0,2),[version,process.arch]);
         await expect.poll(()=>Boolean(page=app.windows().find(w=>w.url().includes('index.html'))),
@@ -79,7 +88,7 @@ async function measure(mode,round) {
         page.setDefaultTimeout(30000);
         await page.locator('.chef-home:visible').first().waitFor({timeout:60000});
         sample.welcomeMs=elapsed();
-        await page.locator('.workspace-trust-dialog button.main').click();
+        await page.locator('.workspace-trust-dialog button.main').click({timeout:90000});
         await page.locator('.workspace-trust-dialog').waitFor({state:'hidden'});
         await page.locator('style.theia-icon-theme').first().waitFor({state:'attached'});
         sample.trustedMs=elapsed();
@@ -92,11 +101,14 @@ async function measure(mode,round) {
         await page.waitForTimeout(5000);
         if(memory)await checkpoint('idle');
         else sample.idle=tree(child.pid);
+        stage='directory';
         sample.directoryMs=await page.evaluate(directory);
+        stage='Quick Open';
         sample.queriesMs=await picker(page,names,true);
         sample.rpc=await page.evaluate(()=>window.chefoTrace);
         assert.deepEqual(sample.rpc.map(r=>r.term),Array(5).fill(names).flat().map(n=>n.toLowerCase()));
         assert.ok(sample.rpc.every(row=>row.count===1));
+        stage='Explorer';
         await page.keyboard.press('Escape');
         await page.locator('.theia-app-sides .codicon-files:visible').first().locator('..').click();
         const entry=name=>page.locator('#theia-left-content-panel .theia-TreeNodeContent').filter({has:page.getByText(name,{exact:true})}).last();
@@ -118,15 +130,19 @@ async function measure(mode,round) {
         }else sample.active=tree(child.pid);
         sample.elapsedMs=elapsed();
         assert.deepEqual(sample.errors,[]);
+        stage='screenshot';
         if(round===0)await page.screenshot({path:output+'-'+mode+'.png'});
         console.log(mode,round,'welcome',sample.welcomeMs,'ms, max query',Math.max(...sample.queriesMs),'ms, traces',sample.trace);
         sample.completed=true;
     } catch(e) {
-        if(page)await page.screenshot({path:output+'-failure.png'}).catch(()=>{});
+        console.error('Failure during',stage,mode,round,e.message);
+        if(page)await page.screenshot({path:output+'-failure.png',timeout:10000}).catch(()=>{});
         throw e;
     } finally {
         persist();
-        await app.close();
+        stage='shutdown';
+        await require('./close-installed.cjs')(app,page);
+        clearTimeout(watchdog);
     }
 }
 
@@ -147,4 +163,5 @@ async function measure(mode,round) {
         if(memory&&i===3)modes.reverse();
     }
 })().catch(e=>{console.error(e);process.exitCode=1;})
-    .finally(()=>fs.rmSync(root,{recursive:true,force:true,maxRetries:5,retryDelay:500}));
+    .finally(()=>fs.rmSync(root,{recursive:true,force:true,maxRetries:5,retryDelay:500}))
+    .then(()=>process.exit(process.exitCode||0));

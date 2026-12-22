@@ -74,8 +74,13 @@ const run = async () => {
             }, {timeout:10000, intervals:[50,100,200]}).toBe(name + '.svg');
             console.log('PASS', name, Date.now()-start, 'ms');
         };
+        const find=async()=>{
+            if(process.platform==='darwin')await page.keyboard.press('Meta+p');
+            else await page.locator('.chef-find').click();
+            await page.locator('.quick-input-widget:visible input').first().waitFor();
+        };
         const open = async name => {
-            await page.locator('.chef-find').click();
+            await find();
             const picker=page.locator('.quick-input-widget:visible').first();
             await picker.locator('input').first().fill(name);
             await picker.locator('.monaco-list-row').filter({hasText:name}).first().click();
@@ -145,7 +150,7 @@ const run = async () => {
         await icon(glyph('unknown-dir'),'folder-src');
         await icon(glyph('sample.unknown42'),'rust');
         await page.screenshot({path:path.join(output,'material-custom.png')});
-        await page.locator('.chef-find').click();
+        await find();
         await page.keyboard.type('app.ts');
         await icon(page.locator('.quick-input-list-row:visible .file-icon'),'python');
         await page.keyboard.press('Escape');

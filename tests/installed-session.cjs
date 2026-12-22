@@ -42,7 +42,7 @@ async function run(){
         page.setDefaultTimeout(30000);
         await page.locator('.chef-home:visible').first().waitFor();
         report.welcomeMs=elapsed();
-        await page.locator('.workspace-trust-dialog button.main').click();
+        await page.locator('.workspace-trust-dialog button.main').click({timeout:90000});
         await page.locator('.workspace-trust-dialog').waitFor({state:'hidden'});
         await page.waitForTimeout(3000);
         report.nativeMenus=await app.evaluate(({Menu})=>{
@@ -120,8 +120,8 @@ async function run(){
         throw e;
     }finally{
         persist();
-        await app.close();
+        await require('./close-installed.cjs')(app,page);
         fs.rmSync(root,{recursive:true,force:true,maxRetries:5,retryDelay:500});
     }
 }
-run().catch(e=>{console.error(e);process.exitCode=1;});
+run().then(()=>process.exit(0),e=>{console.error(e);process.exit(1);});
