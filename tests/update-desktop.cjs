@@ -90,7 +90,10 @@ async function run(){
         console.log('Installed version',version);
         assert.equal(version,FROM);
         await wait(()=>Boolean(page=app.windows().find(w=>w.url().includes('index.html'))));
-        await (await app.browserWindow(page)).evaluate(w=>w.webContents.setBackgroundThrottling(false));
+        await (await app.browserWindow(page)).evaluate(w=>{
+            w.webContents.setBackgroundThrottling(false);
+            if(w.getBounds().width<960){w.unmaximize();w.setSize(1280,800);}
+        });
         await page.exposeFunction('recordStep',value=>{if(!events.includes(value)){events.push(value);console.log(value);}});
         await page.evaluate(()=>{
             const seen=new Set();
@@ -115,7 +118,24 @@ async function run(){
         const now=button('Update Now');
         const offer=async()=>{
             const toast=page.locator('.theia-notification-list-item:visible').filter({hasText:'Chefo '+TO+' is available'}).first();
-            await toast.waitFor({timeout:70000});
+            try{
+                await toast.waitFor({timeout:100000});
+            }catch(error){
+                // Diagnostic only. Never supply a token, inject an offer or
+                // substitute a manual update check for automatic discovery.
+                const status=await app.evaluate(async({net})=>{
+                    try{
+                        const response=await net.fetch('https://api.github.com/repos/RChefo/Chefo/releases?per_page=100',{
+                            credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(20000)
+                        });
+                        const result={http:response.status,remaining:response.headers.get('x-ratelimit-remaining')};
+                        await response.body?.cancel();
+                        return result;
+                    }catch{return {http:'unavailable'};}
+                }).catch(()=>({http:'no Electron connection'}));
+                console.error('Public catalogue after missing offer',status);
+                throw error;
+            }
             const expand=toast.locator('.theia-notification-actions .expand:visible').first();
             if(await expand.isVisible()){
                 await expand.click();
