@@ -8,6 +8,7 @@ const picker=require('./quick-open-render.cjs');
 const {CHEFO_EXE:executablePath,SESSION_VERSION:version}=process.env;
 const rounds=Number(process.env.INSTALLED_ROUNDS||3);
 const baseline=process.argv.includes('--baseline');
+const memory=process.argv.includes('--memory');
 const root=fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(),'chefo-installed-')));
 const project=path.join(root,'Kitchen'),folder=path.join(project,'Archive');
 const names=['Saffron','Rosemary','Cumin','Thyme','Paprika','Oregano','Basil','Juniper','Fennel','Dill'];
@@ -41,6 +42,11 @@ async function measure(mode,round) {
     fs.writeFileSync(path.join(config,'settings.json'),JSON.stringify({'updates.checkForUpdates':false,'files.autoSave':'off'}));
     const env={...process.env,APPDATA:profile,THEIA_CONFIG_DIR:config,CHEFO_TRACE_SERVICES:'1',
         CHEFO_INLINE_WATCHER:mode==='inline'?'1':'0'};
+    if(mode==='portableTheme')env.CHEFO_DISABLE_NATIVE_THEME='1';
+    if(mode==='portableIO'){
+        env.CHEFO_DISABLE_RUST_DIRECTORY='1';
+        env.CHEFO_DISABLE_NATIVE_SEARCH='1';
+    }
     if(mode==='fallback')for(const key of ['RUST_DIRECTORY','NATIVE_THEME','NATIVE_SEARCH','NATIVE_HISTORY','NATIVE_GIT']){
         env['CHEFO_DISABLE_'+key]='1';
     }
@@ -77,8 +83,15 @@ async function measure(mode,round) {
         await page.locator('.workspace-trust-dialog').waitFor({state:'hidden'});
         await page.locator('style.theia-icon-theme').first().waitFor({state:'attached'});
         sample.trustedMs=elapsed();
+        async function checkpoint(field){
+            const stats=await app.evaluate(({app})=>app.getAppMetrics().map(m=>({
+                type:m.type,rssKiB:m.memory.workingSetSize,privateKiB:m.memory.privateBytes
+            })));
+            sample[field]={...tree(child.pid,true),stats,ms:elapsed()};
+        }
         await page.waitForTimeout(5000);
-        sample.idle=tree(child.pid);
+        if(memory)await checkpoint('idle');
+        else sample.idle=tree(child.pid);
         sample.directoryMs=await page.evaluate(directory);
         sample.queriesMs=await picker(page,names,true);
         sample.rpc=await page.evaluate(()=>window.chefoTrace);
@@ -98,7 +111,11 @@ async function measure(mode,round) {
         fs.unlinkSync(renamed);
         await entry('a-recipe.ts').waitFor({state:'hidden'});
         sample.watchCycleMs=elapsed()-tick;
-        sample.active=tree(child.pid);
+        if(memory){
+            await checkpoint('active');
+            await page.waitForTimeout(Math.max(0,sample.trustedMs+30000-elapsed()));
+            await checkpoint('settled');
+        }else sample.active=tree(child.pid);
         sample.elapsedMs=elapsed();
         assert.deepEqual(sample.errors,[]);
         if(round===0)await page.screenshot({path:output+'-'+mode+'.png'});
@@ -122,10 +139,12 @@ async function measure(mode,round) {
         fs.mkdirSync(dir,{recursive:true});
         for(let n=0;n<100;n++)fs.writeFileSync(path.join(dir,'order-'+n+'.txt'),'');
     }
-    const modes=baseline?['baseline']:['fallback','default','inline'];
-    for(let i=0;i<rounds;i++){
+    // Latin square. Each path runs once in each position in a block.
+    const modes=memory?['fallback','default','portableTheme','portableIO']:baseline?['baseline']:['fallback','default','inline'];
+    for(let i=0;i<(memory?8:rounds);i++){
         for(const mode of modes)await measure(mode,i);
         modes.push(modes.shift());
+        if(memory&&i===3)modes.reverse();
     }
 })().catch(e=>{console.error(e);process.exitCode=1;})
     .finally(()=>fs.rmSync(root,{recursive:true,force:true,maxRetries:5,retryDelay:500}));

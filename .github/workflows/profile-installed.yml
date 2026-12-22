@@ -4,7 +4,7 @@ on:
     inputs:
       suite:
         type: choice
-        options: [baseline, comparison, features, languages, candidate]
+        options: [baseline, comparison, features, languages, candidate, memory]
         required: true
       target:
         type: choice
@@ -67,6 +67,9 @@ jobs:
       - if: inputs.suite == 'comparison' || inputs.suite == 'candidate'
         name: Measure native services, fallbacks and isolated watcher experiment
         run: node tests/installed-services.cjs
+      - if: inputs.suite == 'memory'
+        name: Repeat startup, search and memory measurements in balanced order
+        run: node tests/installed-services.cjs --memory
       - if: inputs.suite == 'comparison' || inputs.suite == 'candidate'
         name: Exercise candidate editor and settings
         run: node tests/installed-session.cjs
