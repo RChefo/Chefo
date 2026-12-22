@@ -35,9 +35,14 @@ for(const file of sources.filter(f=>f.startsWith('paired-'))){
     const {before,after}=data;
     const modes=['baseline','fallback','default','inline'];
     const all=[...before.samples,...after.samples];
-    if(!all.every(r=>r.completed&&r.queriesMs.length===50&&r.directoryMs.length===8&&r.errors.length===0))throw Error('Incomplete comparison '+file);
+    if(before.arch!==after.arch||before.platform!==after.platform||
+        before.samples.length!==3||after.samples.length!==9||
+        ![before,after].every(d=>d.samples.every(r=>r.runtime[0]===d.version&&r.runtime[1]===d.arch&&
+            (r.mode==='baseline')===(d===before))))throw Error('Incompatible comparison '+file);
+    if(!all.every(r=>r.completed&&r.queriesMs.length===50&&r.directoryMs.length===8&&r.errors.length===0&&
+        r.rpc.length===50&&r.rpc.every(q=>q.count===1)))throw Error('Incomplete comparison '+file);
     const byMode=modes.map(m=>all.filter(r=>r.mode===m));
-    if(!byMode.every(s=>s.length===3))throw Error('Need three launches per mode');
+    if(!byMode.every(s=>s.map(r=>r.round).sort().join(',')==='0,1,2'))throw Error('Need three launches per mode');
     rows.push('## [Installed '+after.platform+' '+after.arch+']('+file+')','',
         before.version+' to '+after.version+'. Three launches per mode. Each launch used eight provider reads and 50 searches. Tail values pool all the searches in the mode. Other figures are medians. The last column compares the candidate default with the previous release.','','| Metric | Previous | Fallback | Default | Inline watcher | Change |','| --- | ---: | ---: | ---: | ---: | ---: |');
     const row=(label,extract)=>{
@@ -58,6 +63,19 @@ for(const file of sources.filter(f=>f.startsWith('paired-'))){
         row(stage+' processes',a=>median(a.map(r=>r[stage].processes)));
         row(stage+' RSS',a=>median(a.map(r=>r[stage].rssKiB/1024)));
         row(stage+' cumulative CPU',a=>median(a.map(r=>r[stage].cpuSeconds*1000)));
+    }
+    rows.push('');
+}
+for(const file of sources.filter(f=>f.startsWith('manifests-'))){
+    const {count,results}=JSON.parse(fs.readFileSync(path.join(out,file)));
+    rows.push('## [Extension discovery experiment · '+file.slice(10,-5)+']('+file+')','',
+        count+' bundled manifests. Seven fresh processes per method, identical parsed content. The first call includes module loading. The next seven calls are averaged per process. CPU includes all eight calls. Numbers below are medians. The experiment runs separately from the application.','',
+        '| Method | First call | Repeated call | Mean CPU per call | Peak RSS |','| --- | ---: | ---: | ---: | ---: |');
+    for(const [mode,label] of Object.entries({theia:'Theia layout probes',node:'Node access probes',known:'Node known layout',native:'Rust single task',four:'Rust four tasks'})){
+        const sample=results[mode];
+        if(sample.length!==7)throw Error('Incomplete experiment '+file);
+        const measures=['cold','ms','cpuMs','peakKiB'].map(k=>n(median(sample.map(r=>r[k]))/(k==='peakKiB'?1024:1)));
+        rows.push('| '+label+' | '+measures.join(' | ')+' |');
     }
     rows.push('');
 }

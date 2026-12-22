@@ -2,6 +2,10 @@ name: Compare Chefo native services
 on:
   workflow_dispatch:
     inputs:
+      lint_only:
+        description: Compare the bundled lint resolver with two experimental native paths
+        type: boolean
+        default: false
       repeat_theme:
         description: Repeat first-use Material staging in 15 fresh process pairs
         type: boolean
@@ -14,8 +18,40 @@ on:
 permissions:
   contents: read
 jobs:
+  lint:
+    if: github.ref == 'refs/heads/main' && inputs.lint_only
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ inputs.target == 'all' && fromJSON('["windows-2022","macos-26","macos-15-intel"]') || fromJSON(format('["{0}"]',inputs.target)) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Compare lint configuration lookup
+        shell: bash
+        run: |
+          rustup toolchain install 1.94.1 --profile minimal
+          mkdir -p artifacts/experiment/src
+          cp rust/services/Cargo.* rust/services/build.rs artifacts/experiment/
+          cp tests/lint-prototype.rs artifacts/experiment/src/lib.rs
+          cargo +1.94.1 build --locked --release --manifest-path artifacts/experiment/Cargo.toml --target-dir artifacts/target
+          if [[ "$RUNNER_OS" = "Windows" ]]; then lib=chefo_services.dll; else lib=libchefo_services.dylib; fi
+          cp "artifacts/target/release/$lib" artifacts/lint-prototype.node
+          node tests/lint-bench.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lint-${{ matrix.os }}
+          path: artifacts/lint-*.json
+          if-no-files-found: error
+          retention-days: 14
   benchmark:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && !inputs.lint_only
     strategy:
       fail-fast: false
       matrix:

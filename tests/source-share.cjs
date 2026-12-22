@@ -4,7 +4,7 @@ const {execFileSync}=require('node:child_process');
 const refs=process.argv.slice(2);
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:8388608}).trim();
 const suffixes=['rs','js','ts','cjs','mjs','jsx','tsx'];
-for(const ref of refs.length?refs:['v1.5.0-beta.4','v1.5.0-beta.5','v1.5.0-beta.6','v1.5.0-beta.7']){
+for(const ref of refs.length?refs:['v1.5.0-beta.4','v1.5.0-beta.5','v1.5.0-beta.6','v1.5.0-beta.7','v1.5.0-beta.8']){
     const sha=git('rev-parse','--verify','--end-of-options',ref+'^{commit}');
     const lines=git('grep','-c','-I','-e','[^[:space:]]',sha,'--',...suffixes.map(e=>'*.'+e));
     const counts={};
