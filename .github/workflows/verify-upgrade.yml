@@ -14,7 +14,7 @@ on:
         type: choice
         description: Installed application to verify
         default: all
-        options: [all, windows-2022, macos-15, macos-15-intel]
+        options: [all, windows-2022, macos-15, macos-15-intel, macos-26]
       from:
         description: Installed version without v
         required: true
@@ -37,7 +37,7 @@ jobs:
       TEST_CLEANUP: ${{ inputs.cleanup }}
       FROM: ${{ inputs.from }}
       TO: ${{ inputs.to }}
-      EXPECT_ARCH: ${{ matrix.os == 'macos-15' && 'arm64' || 'x64' }}
+      EXPECT_ARCH: ${{ (matrix.os == 'macos-15' || matrix.os == 'macos-26') && 'arm64' || 'x64' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:

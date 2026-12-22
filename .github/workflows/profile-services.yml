@@ -1,6 +1,12 @@
 name: Compare Chefo native services
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: Hosted runner for a repeat measurement
+        type: choice
+        options: [all, windows-2022, macos-15, macos-15-intel, macos-26]
+        default: all
 permissions:
   contents: read
 jobs:
@@ -9,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel, windows-2022]
+        os: ${{ inputs.target == 'all' && fromJSON('["windows-2022","macos-15","macos-15-intel"]') || fromJSON(format('["{0}"]',inputs.target)) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:
