@@ -9,6 +9,7 @@ const {CHEFO_EXE:executablePath,SESSION_VERSION:version}=process.env;
 const rounds=Number(process.env.INSTALLED_ROUNDS||3);
 const baseline=process.argv.includes('--baseline');
 const memory=process.argv.includes('--memory');
+const latency=process.argv.includes('--latency');
 const root=fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(),'chefo-installed-')));
 const project=path.join(root,'Kitchen'),folder=path.join(project,'Archive');
 const names=['Saffron','Rosemary','Cumin','Thyme','Paprika','Oregano','Basil','Juniper','Fennel','Dill'];
@@ -51,6 +52,7 @@ async function measure(mode,round) {
     const env={...process.env,APPDATA:profile,THEIA_CONFIG_DIR:config,CHEFO_TRACE_SERVICES:'1',
         CHEFO_INLINE_WATCHER:mode==='inline'?'1':'0'};
     if(mode==='portableTheme')env.CHEFO_DISABLE_NATIVE_THEME='1';
+    if(mode==='wasm')env.CHEFO_DISABLE_NATIVE_SEARCH='1';
     if(mode==='portableIO'){
         env.CHEFO_DISABLE_RUST_DIRECTORY='1';
         env.CHEFO_DISABLE_NATIVE_SEARCH='1';
@@ -156,8 +158,8 @@ async function measure(mode,round) {
         for(let n=0;n<100;n++)fs.writeFileSync(path.join(dir,'order-'+n+'.txt'),'');
     }
     // Latin square. Each path runs once in each position in a block.
-    const modes=memory?['fallback','default','portableTheme','portableIO']:baseline?['baseline']:['fallback','default','inline'];
-    for(let i=0;i<(memory?8:rounds);i++){
+    const modes=latency?['wasm','default']:memory?['fallback','default','portableTheme','portableIO']:baseline?['baseline']:['fallback','default','inline'];
+    for(let i=0;i<(memory||latency?8:rounds);i++){
         for(const mode of modes)await measure(mode,i);
         modes.push(modes.shift());
         if(memory&&i===3)modes.reverse();

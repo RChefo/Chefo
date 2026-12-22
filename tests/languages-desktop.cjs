@@ -189,6 +189,7 @@ async function run() {
         let deadline;
         try {
             const quit=async()=>{
+                if(process.platform==='darwin')return require('./close-installed.cjs')(app,page);
                 if(process.argv.includes('--migration')&&page&&!page.isClosed()){
                     const closed=new Promise(resolve=>app.process().once('exit',resolve));
                     const win=await app.browserWindow(page);

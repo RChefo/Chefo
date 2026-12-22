@@ -4,7 +4,7 @@ on:
     inputs:
       suite:
         type: choice
-        options: [baseline, comparison, features, languages, candidate, memory, verification, icons]
+        options: [baseline, comparison, features, languages, candidate, memory, verification, icons, latency]
         required: true
       target:
         type: choice
@@ -71,16 +71,19 @@ jobs:
       - if: inputs.suite == 'memory'
         name: Repeat startup, search and memory measurements in balanced order
         run: node tests/installed-services.cjs --memory
+      - if: inputs.suite == 'latency'
+        name: Compare search filters with all other native services enabled
+        run: node tests/installed-services.cjs --latency
       - if: inputs.suite == 'comparison' || inputs.suite == 'candidate'
         name: Exercise candidate editor and settings
         run: node tests/installed-session.cjs
-      - if: inputs.suite == 'comparison' || inputs.suite == 'candidate'
+      - if: inputs.suite == 'comparison' || inputs.suite == 'candidate' || inputs.suite == 'latency'
         name: Exercise installed Git Graph and Local History adapters
         env:
           CHEFO_REPORT: installed-host
           EXPECT_NATIVE: '1'
         run: node tests/languages-desktop.cjs --services
-      - if: inputs.suite == 'comparison' || inputs.suite == 'candidate'
+      - if: inputs.suite == 'comparison' || inputs.suite == 'candidate' || inputs.suite == 'latency'
         name: Compare extension manifest discovery without changing the installation
         shell: bash
         run: |
