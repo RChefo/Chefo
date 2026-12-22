@@ -125,6 +125,9 @@ async function probe({ op, file, id, code, apply }) {
         }
         return late;
     }
+    if (op === 'editorFontSize') {
+        return v.workspace.getConfiguration('editor').get('fontSize');
+    }
     if (op === 'prefs') {
         const config = v.workspace.getConfiguration('editor', { languageId: doc.languageId, uri: doc.uri });
         return ['formatOnSave','formatOnPaste','formatOnType','defaultFormatter','autoIndent','autoClosingQuotes'].map(k => config.get(k));

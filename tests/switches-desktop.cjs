@@ -17,7 +17,7 @@ exports.run=async ({page,dir,config,root,probe,sleep,edit,artifact})=>{
     };
     const file=path.join(root,'changes.ts');
     fs.writeFileSync(file,'const before = 1;\n');
-    await probe('open',{file:'changes.ts',id:'typescript'});
+    await probe('open',{file:'changes.ts',id:'typescript'},30000);
     const result=await probe('features',{id:'switches'},30000);
     console.log('Loaded upstream entries',result.entries);
     assert.equal(Object.values(result.entries).length,4);

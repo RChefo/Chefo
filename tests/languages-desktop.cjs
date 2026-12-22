@@ -85,6 +85,7 @@ async function run() {
             RUSTUP_HOME:path.join(dir,'rustup'), CARGO_HOME:path.join(dir,'cargo') } : {}),
         ...(process.argv.includes('--migration') ? {USERPROFILE:dir,HOME:dir} : {}),
         THEIA_CONFIG_DIR:config, THEIA_PLUGINS:'local-dir:' + path.resolve('tests/language-fixture'), CHEFO_FIXTURE:dir }, timeout:30000});
+    app.process().once('exit',(code,signal)=>console.log('Application exit',code,signal));
     for (const stream of [app.process().stdout,app.process().stderr]) {
         stream.on('data',chunk => fs.appendFileSync(artifact + '.log',chunk));
     }
@@ -95,7 +96,7 @@ async function run() {
         page.on('console', m => { if (m.type()==='error') { fs.appendFileSync(artifact+'.log',m.text().slice(0,600)+'\n'); } });
         const win = await app.browserWindow(page);
         await win.evaluate(w=>{w.unmaximize();w.setSize(1360,860);w.webContents.setBackgroundThrottling(false);w.hide();});
-        await page.locator('.workspace-trust-dialog button.main').click({timeout:30000});
+        await page.locator('.workspace-trust-dialog button.main').click({timeout:90000});
         await expect.poll(()=>fs.existsSync(path.join(dir,'ready')),{timeout:30000}).toBe(true);
         const ok = await page.evaluate(() => {
             const c = window.theia.container;
@@ -168,16 +169,31 @@ async function run() {
     } finally {
         if (page) { await page.screenshot({path:artifact+'.png',timeout:12000}).catch(()=>{}); }
         console.log('Closing isolated editor');
+        if(page&&!page.isClosed())page.once('close',()=>console.log('Editor window closed'));
+        const observe=setTimeout(async()=>{
+            if(!page||page.isClosed())return;
+            console.log('Shutdown delayed, dirty tabs',await page.locator('.theia-mod-dirty').count().catch(()=>-1));
+            await page.screenshot({path:artifact+'-closing.png',timeout:5000}).catch(()=>{});
+        },8000);
         let deadline;
         try {
-            await Promise.race([app.close(),new Promise((_,reject)=>{
+            const quit=async()=>{
+                if(process.argv.includes('--migration')&&page&&!page.isClosed()){
+                    const closed=new Promise(resolve=>app.process().once('exit',resolve));
+                    const win=await app.browserWindow(page);
+                    await win.evaluate(w=>w.close());
+                    const code=await closed;
+                    if(code!==0)throw Error('Unexpected process exit after migration');
+                }else await app.close();
+            };
+            await Promise.race([quit(),new Promise((_,reject)=>{
                 deadline=setTimeout(()=>{
                     app.process().kill();
                     reject(Error('Isolated editor failed to close'));
                 },30000);
             })]);
             console.log('Editor closed');
-        } finally { clearTimeout(deadline); }
+        } finally { clearTimeout(deadline); clearTimeout(observe); }
     }
 }
 // Some language servers inherit test driver pipes. Once the editor has

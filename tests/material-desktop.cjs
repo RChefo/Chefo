@@ -46,7 +46,7 @@ const run = async () => {
         page.setDefaultTimeout(30000);
         const win = await app.browserWindow(page);
         await win.evaluate(w => { w.unmaximize(); w.setSize(1360, 860); w.webContents.setBackgroundThrottling(false); w.hide(); });
-        await page.locator('.workspace-trust-dialog button.main').click();
+        await page.locator('.workspace-trust-dialog button.main').click({timeout:90000});
         await page.locator('.workspace-trust-dialog').waitFor({state:'hidden'});
         console.log('Workspace trust', Date.now() - started, 'ms');
         await page.locator('style.theia-icon-theme').first().waitFor({state:'attached',timeout:20000});

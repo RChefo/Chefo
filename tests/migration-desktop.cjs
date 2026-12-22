@@ -15,6 +15,11 @@ module.exports=async ({app,page,dir,config,probe,sleep,artifact})=>{
     fs.writeFileSync(path.join(source,'keybindings.json'),JSON.stringify([{command:'file.open',key:'ctrl+alt+o'}]));
     fs.writeFileSync(path.join(extensions,'extensions.json'),JSON.stringify([{identifier:{id:'sample.demo'}}]));
     await app.evaluate(({dialog},folder)=>{
+        const {showOpenDialog,showOpenDialogSync}=dialog;
+        globalThis.restoreFixtureDialog=()=>{
+            Object.assign(dialog,{showOpenDialog,showOpenDialogSync});
+            delete globalThis.restoreFixtureDialog;
+        };
         dialog.showOpenDialog=async()=>({canceled:false,filePaths:[folder]});
         dialog.showOpenDialogSync=()=>[folder];
     },source);
@@ -38,6 +43,7 @@ module.exports=async ({app,page,dir,config,probe,sleep,artifact})=>{
     assert.match(await page.locator('body').innerText(),/Apply 3 selections/);
     await use.click();
     assert.equal(await pending,true);
+    await app.evaluate(()=>globalThis.restoreFixtureDialog());
     const current=json.parse(fs.readFileSync(path.join(config,'settings.json'),'utf8'));
     assert.equal(current['editor.fontSize'],19);
     assert.equal(current['workbench.iconTheme'],'material-icon-theme');
@@ -45,5 +51,10 @@ module.exports=async ({app,page,dir,config,probe,sleep,artifact})=>{
     assert.equal(json.parse(fs.readFileSync(path.join(config,'keymaps.json'),'utf8'))[0].keybinding,'ctrl+alt+o');
     assert.equal(fs.readFileSync(path.join(source,'settings.json'),'utf8'),settings);
     assert.ok(fs.readdirSync(path.join(config,'profile-backups')).length);
+    const start=Date.now();
+    while(await probe('editorFontSize')!==19){
+        if(Date.now()-start>20000)throw Error('Imported editor preferences did not become active');
+        await sleep(200);
+    }
     console.log('PASS migration, excluded settings, backup, source preserved and extension selection');
 };
