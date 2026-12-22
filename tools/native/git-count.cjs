@@ -1,8 +1,15 @@
 // SPDX-License-Identifier: MIT
 let engine;
+let services;
 module.exports = function changedFiles(bytes) {
     const fallback = () => bytes.toString().split(/\r\n|\r|\n/g).length - 1;
     if (bytes.length < 8192 || process.env.CHEFO_DISABLE_RUST_GIT === '1') { return fallback(); }
+    if (services!==false && process.env.CHEFO_NATIVE_DIR && process.env.CHEFO_DISABLE_NATIVE_GIT!=='1') {
+        try {
+            services ??= require(require('node:path').join(process.env.CHEFO_NATIVE_DIR,'chefo_services.node'));
+            return services.statusCount(bytes);
+        } catch { services=false; }
+    }
     try {
         if (!engine) {
             const binary = require('node:fs').readFileSync(require('node:path').join(__dirname,'chefo.wasm'));

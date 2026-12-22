@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: MIT
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {Readable}=require('node:stream');
+require('reflect-metadata');
+const {FileUri}=require('@theia/core/lib/common/file-uri');
+const {DiskFileSystemProvider}=require('@theia/filesystem/lib/node/disk-file-system-provider');
+const {listDirectory,nativeServices}=require('../applications/electron/directory.mjs');
+const {createFilter}=require('../applications/electron/quick-open.mjs');
+const {wasm}=require('../applications/electron/search-build.mjs');
+const history=require('../tools/native/history.cjs');
+process.env.CHEFO_NATIVE_DIR=path.resolve('vendor/native');
+const addon=nativeServices();
+function tmp(t){
+    const root=fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(),'chefo-native-')));
+    t.after(()=>fs.rmSync(root,{recursive:true,force:true,maxRetries:5}));
+    return root;
+}
+test('native listing preserves files, folders, Unicode, links, dangling links and changes',async t=>{
+    const root=tmp(t),uri=FileUri.create(root);
+    const disk=new DiskFileSystemProvider();
+    disk.logger={error:()=>{}};
+    const check=async()=>assert.deepEqual((await listDirectory(disk,uri,addon)).sort(),(await disk.readdir(uri)).sort());
+    await check();
+    for(const file of ['cake.ts','tarte #4.txt','é雪🫕','report.2026','.recipe'])fs.writeFileSync(path.join(root,file),'x');
+    const dir=path.join(root,'sauces');
+    fs.mkdirSync(dir);
+    fs.symlinkSync(dir,path.join(root,'alias'),process.platform==='win32'?'junction':'dir');
+    await check();
+    fs.rmdirSync(dir);
+    fs.renameSync(path.join(root,'cake.ts'),path.join(root,'cake.js'));
+    await check();
+    await assert.rejects(addon.directory(path.join(root,'missing')));
+});
+test('expiry remains read-only and agrees with the JS provider across concurrent roots',async t=>{
+    const files=[];
+    for(const folder of [tmp(t),tmp(t)]){
+        for(let i=0;i<260;i++){
+            const name=path.join(folder,'rev-'+i+'-é.ts');
+            fs.writeFileSync(name,'ok');
+            files.push(name);
+        }
+        files.push(folder,path.join(folder,'gone'));
+    }
+    const cutoff=Date.now()+60000;
+    const [early,late]=await Promise.all([addon.expired(files,1),addon.expired(files,cutoff)]);
+    assert.deepEqual(early,[]);
+    assert.deepEqual(new Set(late),new Set(await history.scan(files,cutoff)));
+    assert.equal(late.length,520);
+});
+test('Git status processing counts CR, CRLF and LF in arbitrary bytes',()=>{
+    for(const size of [0,1,5,2048,60001]){
+        const bytes=Buffer.concat([Buffer.from('A\r\nB\rC\n\n'.repeat(size)),Buffer.from([255,0,13,10,13])]);
+        assert.equal(addon.statusCount(bytes),bytes.toString().split(/\r\n|\r|\n/).length-1);
+    }
+});
+test('native filtering preserves matching records across every byte split and concurrent queries',async()=>{
+    const input=Buffer.from('2/ABC.css\nx/not.js\nZ/alphaBRAVOcarrot.js\n雪/abc.js\r\nX/aBC.js\nfinal.js');
+    const filter=createFilter(fs.readFileSync(wasm).toString('base64'));
+    const expected=['Z/alphaBRAVOcarrot.js','雪/abc.js','X/aBC.js'];
+    assert.equal(addon.candidates(input,['abc','js'],false).toString().includes('not.js'),false);
+    await Promise.all(Array.from({length:input.length+1},async(_,n)=>{
+        const keep=[];
+        for await(const data of filter(Readable.from([input.subarray(0,n),input.subarray(n)]),['abc','js']))keep.push(data);
+        assert.deepEqual(Buffer.concat(keep).toString().split(/\r?\n/).filter(s=>/a.*b.*c/i.test(s)&&/j.*s/i.test(s)),expected);
+    }));
+});
+test('theme staging copies independent bytes and leaves the packaged source untouched',async t=>{
+    const source=tmp(t),dest=tmp(t);
+    fs.mkdirSync(path.join(source,'icons'));
+    for(let n=0;n<200;n++)fs.writeFileSync(path.join(source,'icons',n+'.svg'),String(n));
+    await addon.copyTheme(source,dest);
+    for(let n=0;n<200;n++)assert.equal(fs.readFileSync(path.join(dest,'icons',n+'.svg'),'utf8'),String(n));
+    fs.writeFileSync(path.join(dest,'icons','1.svg'),'changed');
+    assert.equal(fs.readFileSync(path.join(source,'icons','1.svg'),'utf8'),'1');
+});

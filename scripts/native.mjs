@@ -9,6 +9,26 @@ export function nativeTools() {
     fs.mkdirSync('vendor/native',{recursive:true});
     execFileSync('rustc',['--edition=2021','-O','rust/maintenance/main.rs','-o',
         'vendor/native/chefo-helper'+(process.platform==='win32'?'.exe':'')],{stdio:'inherit'});
+    buildServices();
+}
+
+export function buildServices() {
+    const args=['--manifest-path','rust/services/Cargo.toml','--locked'];
+    execFileSync('cargo',['build','--release',...args,'--target-dir','artifacts/services'],{stdio:'inherit'});
+    const filename = {win32:'chefo_services.dll',darwin:'libchefo_services.dylib',linux:'libchefo_services.so'}[process.platform];
+    fs.mkdirSync('vendor/native',{recursive:true});
+    fs.copyFileSync('artifacts/services/release/'+filename,'vendor/native/chefo_services.node');
+    const {packages}=JSON.parse(execFileSync('cargo',['metadata','--format-version','1',...args],{maxBuffer:16*1024*1024}));
+    let notices='Chefo native services. Third-party notices for the locked Cargo dependency graph.\n';
+    for(const pkg of packages.filter(p=>p.source)){
+        const base=path.dirname(pkg.manifest_path);
+        const files=fs.readdirSync(base).filter(f=>/^(license(-mit|-unicode)?|notice)$/i.test(f));
+        const texts=files.map(f=>fs.readFileSync(path.join(base,f),'utf8'));
+        if(!texts.length && /^napi($|-)/.test(pkg.name))texts.push(fs.readFileSync('licenses/napi-rs-MIT.txt','utf8'));
+        if(!texts.length||!/(MIT|ISC)/.test(pkg.license))throw Error('Review the terms for '+pkg.name);
+        notices+='\n'+pkg.name+' '+pkg.version+' '+pkg.license+'\n'+pkg.repository+'\n'+texts.join('\n')+'\n';
+    }
+    fs.writeFileSync('vendor/native/chefo-services-NOTICES.txt',notices);
 }
 
 export function adaptTools(id,dir) {

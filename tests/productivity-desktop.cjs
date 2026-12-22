@@ -67,7 +67,20 @@ module.exports=async ({page,dir,config,root,probe,sleep,edit,report,persist,arti
     const graph=command('git-graph.view');
     await inspect('graph');
     await graph;
-    record('graphText',await Promise.all(page.frames().slice(1).map(f=>f.locator('body').innerText({timeout:1200}).then(s=>s.slice(-210)).catch(()=>''))));
+    // The command resolves before Git Graph finishes loading the repository.
+    const subject=execFileSync('git',['-C',root,'log','-1','--format=%s'],{encoding:'utf8'}).trim();
+    const started=Date.now();
+    let frames=[];
+    do {
+        frames=await Promise.all(page.frames().slice(1).map(f=>f.locator('body')
+            .innerText({timeout:1200}).catch(()=>'')));
+        if(frames.some(s=>s.includes('main')&&s.includes(subject)))break;
+        await sleep(300);
+    } while(Date.now()-started<30000);
+    record('graphText',frames);
+    record('graphLoadMs',Date.now()-started);
+    require('node:assert/strict').ok(frames.some(s=>s.includes('main')&&s.includes(subject)), 'Git Graph branch and actual HEAD');
+    await shots('graph');
     await probe('open',{file:'index.html',id:'html'},30000);
     const preview=command('livePreview.start.internalPreview.atFile','index.html');
     await sleep(1800);

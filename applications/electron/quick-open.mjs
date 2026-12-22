@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { Transform } from 'node:stream';
+import { nativeServices } from './directory.mjs';
 
 // The caller supplies the same locale-lowercased tokens as FileSearchServiceImpl.
 // A miss on any one token is sufficient. Leave short or unusual queries alone.
@@ -23,6 +24,21 @@ export function createFilter(encoded) {
         if (failed || process.env.CHEFO_DISABLE_RUST_SEARCH === '1') { return input; }
         const token = selectToken(patterns);
         if (!token) { return input; }
+        const native = process.env.CHEFO_DISABLE_NATIVE_SEARCH!=='1' && nativeServices();
+        if (native) {
+            const words = patterns.filter(w=>/^[\x20-\x7e]{1,128}$/.test(w)).slice(0,8);
+            let continued = false;
+            return input.pipe(new Transform({
+                transform(chunk, _, done) {
+                    const previous = continued;
+                    if (chunk.length) { continued = chunk[chunk.length-1] !== 10; }
+                    let kept;
+                    try { kept = native.candidates(chunk,words,previous); }
+                    catch { /* Theia will apply the complete original matcher. */ }
+                    done(null,kept ?? chunk);
+                }
+            }));
+        }
         try {
             if (!engine) {
                 const module = new WebAssembly.Module(Buffer.from(encoded, 'base64'));

@@ -54,8 +54,14 @@ function native(files, cutoff, helper) {
 async function purge(files,cutoff) {
     const dir = process.env.CHEFO_NATIVE_DIR;
     const helper = dir && path.join(dir,process.platform==='win32'?'chefo-helper.exe':'chefo-helper');
-    const indices = helper && files.length>=512 && cutoff>0 && process.env.CHEFO_DISABLE_RUST_HISTORY!=='1'
-        ? await native(files,cutoff,helper).catch(()=>scan(files,cutoff)) : await scan(files,cutoff);
+    let indices;
+    if (helper && files.length>=512 && cutoff>0 && process.env.CHEFO_DISABLE_RUST_HISTORY!=='1') {
+        if (process.env.CHEFO_DISABLE_NATIVE_HISTORY!=='1' && files.every(file=>file.isWellFormed())) {
+            try { indices=await require(path.join(dir,'chefo_services.node')).expired(files,cutoff); }
+            catch { /* Older installations may have only the standalone scanner. */ }
+        }
+        indices ??= await native(files,cutoff,helper).catch(()=>scan(files,cutoff));
+    } else { indices=await scan(files,cutoff); }
     for (const i of indices) {
         // Recheck in the owning process. A newer file may have replaced a candidate.
         try {
