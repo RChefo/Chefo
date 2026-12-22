@@ -4,13 +4,13 @@
 
 Chefo is an independent desktop IDE for Windows and macOS built on [Eclipse Theia](https://github.com/eclipse-theia/theia/tree/v1.78.0). Open a repository, follow a symbol through your code, run a task and pause in the debugger without leaving the editor.
 
-**[Chefo 1.5.0-beta.4 pre-release for Windows and macOS](https://github.com/RChefo/Chefo/releases/tag/v1.5.0-beta.4)** · [All releases](https://github.com/RChefo/Chefo/releases) · [Verification and limitations](docs/verification-1.5.md) · [Report an issue](https://github.com/RChefo/Chefo/issues)
+**[Chefo 1.5.0-beta.8 pre-release for Windows and macOS](https://github.com/RChefo/Chefo/releases/tag/v1.5.0-beta.8)** · [All releases](https://github.com/RChefo/Chefo/releases) · [Verification and limitations](docs/native-verification.md) · [Report an issue](https://github.com/RChefo/Chefo/issues)
 
 ![Chefo Ember welcome screen and workspace actions](docs/welcome.png)
 
 ## Desktop tools
 
-The [1.5 preview verification report](docs/verification-1.5.md) covers the signed updater tests, desktop checks and cross-platform performance results.
+The [beta 8 report](docs/native-verification.md) includes measurements, installation checks and unresolved release blockers. See the [earlier preview results](docs/verification-1.5.md) for beta 4.
 
 Use Project Manager to organize workspaces, inspect commits with Git Graph and preview HTML in the editor. Error Lens shows diagnostics beside code, Code Spell Checker checks words, and Local History keeps save-time snapshots. The startup illustration shows Ember at the desk on a transparent background.
 
@@ -22,7 +22,7 @@ Chefo includes Prettier, ESLint, Python analysis with BasedPyright and Ruff, Go 
 
 See the [editor and language service guide](docs/language-tools.md) and the [installed Windows results by language](docs/language-compatibility.md) before choosing a toolchain. The latest public release may predate this build.
 
-## Download and verify Chefo 1.5.0-beta.4
+## Download and verify Chefo 1.5.0-beta.8
 
 **Already running a 1.5 preview?** Choose **preview** under **Settings → Updates**, then **Help → Check for Updates**. Review the signed notes and choose **Update Now** or **Later**. The default stable channel skips prereleases.
 
@@ -30,11 +30,11 @@ For a first install or an upgrade from 1.4, choose the installer for your comput
 
 | Platform | Installer | SHA-256 command |
 | --- | --- | --- |
-| Windows x64 | [Setup](https://github.com/RChefo/Chefo/releases/download/v1.5.0-beta.4/Chefo-Setup-1.5.0-beta.4-x64.exe) | `Get-FileHash -Algorithm SHA256 .\Chefo-Setup-1.5.0-beta.4-x64.exe` |
-| macOS on Apple Silicon | [Arm64 disk image](https://github.com/RChefo/Chefo/releases/download/v1.5.0-beta.4/Chefo-1.5.0-beta.4-mac-arm64.dmg) | `shasum -a 256 Chefo-1.5.0-beta.4-mac-arm64.dmg` |
-| macOS on Intel | [x64 disk image](https://github.com/RChefo/Chefo/releases/download/v1.5.0-beta.4/Chefo-1.5.0-beta.4-mac-x64.dmg) | `shasum -a 256 Chefo-1.5.0-beta.4-mac-x64.dmg` |
+| Windows x64 | [Setup](https://github.com/RChefo/Chefo/releases/download/v1.5.0-beta.8/Chefo-Setup-1.5.0-beta.8-x64.exe) | `Get-FileHash -Algorithm SHA256 .\Chefo-Setup-1.5.0-beta.8-x64.exe` |
+| macOS on Apple Silicon | [Arm64 disk image](https://github.com/RChefo/Chefo/releases/download/v1.5.0-beta.8/Chefo-1.5.0-beta.8-mac-arm64.dmg) | `shasum -a 256 Chefo-1.5.0-beta.8-mac-arm64.dmg` |
+| macOS on Intel | [x64 disk image](https://github.com/RChefo/Chefo/releases/download/v1.5.0-beta.8/Chefo-1.5.0-beta.8-mac-x64.dmg) | `shasum -a 256 Chefo-1.5.0-beta.8-mac-x64.dmg` |
 
-Compare all 64 digits of the hash with the line for the same filename in [SHA256SUMS.txt](https://github.com/RChefo/Chefo/releases/download/v1.5.0-beta.4/SHA256SUMS.txt). Uppercase and lowercase letters are equivalent. If the hashes differ, do not open the file.
+Compare all 64 digits of the hash with the line for the same filename in [SHA256SUMS.txt](https://github.com/RChefo/Chefo/releases/download/v1.5.0-beta.8/SHA256SUMS.txt). Uppercase and lowercase letters are equivalent. If the hashes differ, do not open the file.
 
 ## Install on macOS
 
@@ -79,7 +79,7 @@ Read the [privacy and setup guide](docs/discord.md) or browse the [Discord artwo
 
 ## Source and licensing
 
-The [Rust architecture audit](docs/rust-architecture.md) covers Quick Open and the [background processing changes](docs/releases.md#native-work). The preview installers include the Rust search module and the native maintenance helper.
+The [Rust service audit](docs/rust-services.md) covers local directory reads, Quick Open filtering, Local History, Git status counting, icon staging and the maintenance helper. The [benchmark tables](docs/benchmarks/1.5/native/README.md) separate service timings from installed desktop behavior.
 
 The [build guide](docs/build.md) covers production packaging, the test suite and native build prerequisites. See the [design notes](docs/design.md) and [verification record](docs/verification-1.4.md) for the earlier [1.4.0 release](https://github.com/RChefo/Chefo/releases/tag/v1.4.0).
 

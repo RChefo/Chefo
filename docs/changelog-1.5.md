@@ -1,5 +1,14 @@
 # Chefo 1.5 preview
 
+## Beta 8 and native services since beta 4
+
+- Explorer batches local directory reads in a native Rust task. Special entries still use the Theia provider. Remote providers keep their existing behavior.
+- Quick Open filters eligible filename records in native code before allocating JavaScript strings. Ripgrep, Theia matching, sorting, history and the WebAssembly fallback remain available.
+- Local History limits concurrent maintenance, uses native revision lookup for literal timestamps and rechecks expiration before removal. Busy files get bounded retries. The project’s retention settings still control cleanup.
+- Git Graph uses native counting for large status responses. Git remains responsible for repository operations.
+- Material Icon Theme can stage its editable copy with a temporary group of Rust workers. The theme extension and its configuration remain intact.
+- Long update announcements open with **Update Now** and **Later** visible. Installation still requires approval. The [verification report](native-verification.md) records measured gains, regressions and remaining release blockers.
+
 ## Updating from the desktop
 
 Chefo checks GitHub Releases after startup and then hourly by default. In Settings, search for **Updates** to turn automatic checks off, change the interval from 15 minutes to one week or select **preview**. The default **stable** channel skips prereleases. **Help → Check for Updates** also works when automatic checks are off.

@@ -1,5 +1,7 @@
 # Chefo 1.5 preview verification
 
+See the [beta 8 verification report](native-verification.md) for newer native service benchmarks, installed application checks and remaining limitations.
+
 ## December 21, 2026 results
 
 Installed copies upgraded from **1.5.0-beta.3 to 1.5.0-beta.4** through the desktop on all three platforms. The test canceled the first live transfer, verified removal of partial files and preservation of the baseline, then approved a second download. Each application shut down normally, restarted into beta 4, loaded the same synthetic workspace and user extension, and removed the completed update files.

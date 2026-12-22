@@ -8,13 +8,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const installed = process.argv.includes('--installed');
+const sections = process.argv.includes('--wide') ? 960 : 60;
+const parallel = process.argv.includes('--parallel');
+const largeEntries = 4106 + sections*100;
 const win = process.platform === 'win32';
 const before = installed ? path.resolve(path.dirname(process.env.CHEFO_EXE),
     win?'resources':'../Resources','app.asar.unpacked/lib/backend/native',win?'rg.exe':'rg') : path.resolve(process.argv[2]);
 const after = installed ? before : path.resolve(process.argv[3]);
 const sha = p => createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 assert.equal(sha(before), sha(after), 'Use identical ripgrep builds');
-const report = { platform:process.platform, arch:process.arch, node:process.version, sha256:sha(before), trials:[] };
+const report = { platform:process.platform, arch:process.arch, node:process.version, sha256:sha(before), largeEntries, trials:[] };
 const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(),'chefo-rg-test-')));
 const large = path.join(root,'Kitchen');
 const small = path.join(root,'Few');
@@ -25,8 +28,8 @@ const argsFor = (globs,ignore) => ['--files','--hidden','--case-sensitive','--no
 
 async function compare(fileRoot,globs=['!.git'],ignore=true) {
     const rg = require('node:child_process').execFileSync(after,argsFor(globs,ignore),
-        {cwd:fileRoot,windowsHide:true,encoding:'utf8'}).trimEnd().split(/\r?\n/);
-    const data = await new prototype.Request().files(fileRoot,globs,ignore);
+        {cwd:fileRoot,windowsHide:true,encoding:'utf8',maxBuffer:8388608}).trimEnd().split(/\r?\n/);
+    const data = await new prototype.Request().files(fileRoot,globs,ignore,parallel);
     const rows = data.trimEnd().split('\n');
     const first = rows.findIndex((item,i)=>rg[i]!==item);
     assert.deepEqual(rows.toSorted(),rg.toSorted());
@@ -38,7 +41,7 @@ async function fixtures() {
     await compare(large);
     await compare(large,['*.txt','!**/section-1/**','!.git']);
     const cancel = new prototype.Request();
-    const pending = cancel.files(large,['!.git'],true);
+    const pending = cancel.files(large,['!.git'],true,parallel);
     cancel.cancel();
     assert.equal(await pending,null);
     const folder = path.join(root,'Ignore');
@@ -68,9 +71,9 @@ async function measure(exe, layout, index) {
     const elapsed = () => round(performance.now()-start);
     if (!exe) {
         const cpu = process.cpuUsage();
-        const data = await new prototype.Request().files(cwd,['!.git'],true);
+        const data = await new prototype.Request().files(cwd,['!.git'],true,parallel);
         const totalMs = elapsed(),used=process.cpuUsage(cpu);
-        assert.equal(data.split('\n').length-1, layout==='large'?10106:1);
+        assert.equal(data.split('\n').length-1, layout==='large'?largeEntries:1);
         report.trials.push({index,binary:'prototype',layout,totalMs,cpuMs:(used.user+used.system)/1000});
         return;
     }
@@ -90,7 +93,7 @@ async function measure(exe, layout, index) {
         assert.match(output[0], /^ripgrep /);
         report.version = output[0];
     } else {
-        assert.equal(output.length, layout==='large' ? 10106 : 1);
+        assert.equal(output.length, layout==='large' ? largeEntries : 1);
         assert.equal(new Set(output).size, output.length);
     }
     report.trials.push({ index, binary:exe===before?'installed':'extracted', layout, spawnMs, firstMs, totalMs });
@@ -105,7 +108,7 @@ async function run() {
     for (const name of ['Saffron','Rosemary','Cumin','Thyme','Paprika','Oregano','Basil','Juniper','Fennel','Dill']) {
         fs.writeFileSync(path.join(large,name+'.txt'),'');
     }
-    for (let i=0;i<60;i++) {
+    for (let i=0;i<sections;i++) {
         const dir = path.join(large,'Orders','section-'+i);
         fs.mkdirSync(dir,{recursive:true});
         for(let n=0;n<100;n++) fs.writeFileSync(path.join(dir,'order-'+n+'.txt'),'');
@@ -122,7 +125,9 @@ async function run() {
         controls.push(controls.shift());
     }
     fs.mkdirSync('artifacts',{recursive:true});
-    fs.writeFileSync('artifacts/'+(prototype?'traversal':'ripgrep')+'-latency.json',JSON.stringify(report)+'\n');
+    if(parallel)report.workers=4;
+    const suffix = (parallel?'-parallel':'')+(largeEntries===10106 ? '' : '-'+largeEntries);
+    fs.writeFileSync('artifacts/'+(prototype?'traversal':'ripgrep')+'-latency'+suffix+'.json',JSON.stringify(report)+'\n');
     for (const binary of ['installed','extracted','prototype']) {
         for (const layout of ['version','small','large']) {
             const trials = report.trials.filter(t=>t.binary===binary && t.layout===layout);

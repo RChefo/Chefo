@@ -1,19 +1,20 @@
 // SPDX-License-Identifier: MIT
 // Isolated benchmark. Use the same ignore version and file-selection switches
 // as ripgrep 15. No directory cache and no writes to the scanned tree.
-use ignore::{overrides::OverrideBuilder, WalkBuilder};
+use ignore::{overrides::OverrideBuilder, WalkBuilder, WalkState};
 use napi::{bindgen_prelude::AsyncTask, Env, Error, Result, Task};
 use napi_derive::napi;
 use std::path::PathBuf;
 use std::sync::{
     atomic::{AtomicBool, Ordering},
-    Arc,
+    Arc, Mutex,
 };
 
 pub struct Enumeration {
     root: PathBuf,
     globs: Vec<String>,
     respect: bool,
+    parallel: bool,
     cancelled: Arc<AtomicBool>,
 }
 
@@ -39,6 +40,46 @@ impl Task for Enumeration {
             .overrides(rules);
         if self.respect {
             builder.add_custom_ignore_filename(".rgignore");
+        }
+        if self.parallel {
+            // Bound workers and total result size per request. This measures
+            // lock contention as well as the benefit of concurrent reads.
+            let data = Mutex::new(String::new());
+            let cancel = &self.cancelled;
+            let root = &self.root;
+            builder.threads(4).build_parallel().run(|| {
+                let data = &data;
+                Box::new(move |entry| {
+                    if cancel.load(Ordering::Relaxed) {
+                        return WalkState::Quit;
+                    }
+                    let stop = || {
+                        cancel.store(true, Ordering::Relaxed);
+                        WalkState::Quit
+                    };
+                    let Ok(item) = entry else { return stop() };
+                    if !item.file_type().is_some_and(|kind| kind.is_file()) {
+                        return WalkState::Continue;
+                    }
+                    let Some(s) = item.path().strip_prefix(root).ok().and_then(|p| p.to_str())
+                    else {
+                        return stop();
+                    };
+                    let Ok(mut batch) = data.lock() else {
+                        return stop();
+                    };
+                    if s.contains(['\n', '\r']) || batch.len() + s.len() >= 4_194_304 {
+                        return stop();
+                    }
+                    batch.push_str(s);
+                    batch.push('\n');
+                    WalkState::Continue
+                })
+            });
+            if cancel.load(Ordering::Relaxed) {
+                return Ok(None);
+            }
+            return Ok(data.into_inner().ok());
         }
         let mut data = String::new();
         for next in builder.build() {
@@ -87,6 +128,7 @@ impl Request {
         path: String,
         globs: Vec<String>,
         respect: bool,
+        parallel: Option<bool>,
     ) -> Result<AsyncTask<Enumeration>> {
         let root = PathBuf::from(path);
         if !root.is_absolute() {
@@ -96,6 +138,7 @@ impl Request {
             root,
             globs,
             respect,
+            parallel: parallel.unwrap_or(false),
             cancelled: self.0.clone(),
         }))
     }

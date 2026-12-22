@@ -38,7 +38,6 @@ name = "chefo_services"
 version = "0.1.0"
 dependencies = [
  "ignore",
- "memchr",
  "napi",
  "napi-build",
  "napi-derive",

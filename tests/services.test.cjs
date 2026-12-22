@@ -10,8 +10,10 @@ const {listDirectory,nativeServices}=require('../applications/electron/directory
 const {createFilter}=require('../applications/electron/quick-open.mjs');
 const {wasm}=require('../applications/electron/search-build.mjs');
 const history=require('../tools/native/history.cjs');
-process.env.CHEFO_NATIVE_DIR=path.resolve('vendor/native');
+// Exercise the actual release library without replacing the local build.
+process.env.CHEFO_NATIVE_DIR=path.resolve(process.env.CHEFO_TEST_NATIVE_DIR||'vendor/native');
 const addon=nativeServices();
+assert.ok(addon,'The selected native service library must load');
 function tmp(t){
     const root=fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(),'chefo-native-')));
     t.after(()=>fs.rmSync(root,{recursive:true,force:true,maxRetries:5}));

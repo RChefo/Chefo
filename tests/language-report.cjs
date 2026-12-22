@@ -50,15 +50,23 @@ function noteFor(r) {
 }
 const totals = features.map(([label,test])=>[label,rows.filter(test).length]);
 assert.equal(rows.length,data.modes);
-const ver = 'Chefo ' + data.version + ' · Windows x64';
+const platform=process.argv[2];
+const label=platform&&({'win32-x64':'Windows x64','darwin-x64':'macOS Intel','darwin-arm64':'macOS Apple Silicon'})[platform];
+if(platform){
+    assert.ok(label);
+    assert.equal(data.cleanPath,true);
+    assert.equal(Object.keys(data.checks).length,18);
+    assert.ok(rows.every(row=>!row.error&&row.actual===row.id));
+}
+const ver = 'Chefo ' + data.version + ' · ' + (label||'Windows x64');
 const list = rows.map(r=>[r.id,...features.map(([,test])=>test(r)?'✓':'–'),noteFor(r)]);
 const preamble = [
-    'This report covers ' + rows.length + ' modes in the installed Windows application. Tests used synthetic projects, fresh profiles, and a restricted PATH with Windows system tools and the packaged services. Network access remained available on the test PC.',
+    'This report covers ' + rows.length + ' modes in the installed application. Tests used synthetic projects, fresh profiles and a restricted PATH with system tools and the packaged services. Network access remained available on the test machine.',
     'A check mark means the result was observed for the tested example. A dash means the example did not demonstrate it. No row certifies complete language support. Some IDs are embedded modes, output views or data formats.',
     'Detect records automatic selection of the sample file. Otherwise the test selected the mode explicitly. Suggest requires an expected label in the live Monaco list. A snippet or word can match the same label. The pair columns test parentheses, braces, double quotes and single quotes on a blank line. Indent checks the new line after the supplied context.',
     'Syntax and Lint count diagnostics on separate malformed and semantic or lint samples. Spelling diagnostics, common missing-schema errors and CUDA setup warnings are excluded. Fix excludes samples with a spelling diagnostic because the provider might only be offering dictionary suggestions. They do not establish the diagnostic category or prove every error is caught. Fix means a quick action was offered. A correction was applied only where the evidence records the changed buffer.',
     'Format counts a non-empty provider edit. Save checks a change on disk beyond trailing line breaks. Paste and Type measure actual edits after Monaco paste and final-character input. Provider triggers vary by language. The tests do not simulate every physical keyboard layout or use the system clipboard.',
-    'JavaScript fixtures used a tsconfig with checkJs. Configuration checks, diagnostics, actions, edits and input samples are in the accompanying offline evidence. See the language service guide for runtime requirements.'
+    'JavaScript fixtures used a tsconfig with checkJs. The language sweep records diagnostics, actions, edits and input samples in installed.json. See the language service guide for runtime requirements.'
 ];
 const checks = Object.entries(data.checks);
 const description = 'The two configuration profiles passed ' + checks.filter(([,v])=>v.pass).length + ' of ' + checks.length +
@@ -70,7 +78,7 @@ const text = ['# '+ver+' language compatibility','',preamble.join('\n\n'),'',des
     ...list.map(row=>row.map(md).join(' | ')), '',
     '## Configuration checks','',...checks.map(([key,outcome])=>'- '+key+' '+(outcome.pass?'passed':'failed')),
     '', '[Language service guide](language-tools.md) · [Test harness](../tests/languages-desktop.cjs)', ''].join('\n');
-fs.writeFileSync('docs/language-compatibility.md',text);
+fs.writeFileSync(platform?'docs/languages-'+platform+'.md':'docs/language-compatibility.md',text);
 console.log('Outcomes', JSON.stringify(totals));
 const evidence = r => ({
     file:r.file, detected:r.detected, active:r.actual, source:r.source,
@@ -106,4 +114,4 @@ function filter(){let count=0;const f=Number(feature.value);for(const row of row
 q.oninput=feature.onchange=match.onchange=filter;filter();
 document.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{dialog.querySelector('h2').textContent=b.textContent;dialog.querySelector('pre').textContent=JSON.stringify(detail[b.dataset.i],null,2);dialog.showModal()})
 </script></body></html>`;
-fs.writeFileSync('artifacts/language-compatibility.html',html);
+fs.writeFileSync('artifacts/language-compatibility'+(platform?'-'+platform:'')+'.html',html);
