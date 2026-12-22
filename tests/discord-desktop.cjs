@@ -96,18 +96,42 @@ async function run(restart) {
             await minutes.press('Tab');
             await expect.poll(() => JSON.parse(fs.readFileSync(settings))['discordRichPresence.idleMinutes']).toBe(1);
             if (!live && process.argv.includes('--idle-check')) {
+                // A hidden window can still receive focus or input on hosted desktops.
+                // Measure inactivity in the renderer without recording input values.
+                await page.evaluate(() => {
+                    window.idleTestInput = { type: 'start', at: Date.now() };
+                    for (const type of ['keydown', 'pointerdown', 'pointermove', 'wheel', 'focus']) {
+                        window.addEventListener(type, () => {
+                            window.idleTestInput = { type, at: Date.now() };
+                        }, { passive: true, capture: type !== 'focus' });
+                    }
+                });
+                const waitForIdle = async (locator, text) => {
+                    try {
+                        await expect(locator).toHaveText(text, { timeout: 125000 });
+                    } finally {
+                        console.log('Idle observation', await page.evaluate(() => ({
+                            lastEvent: window.idleTestInput.type,
+                            inactiveMs: Date.now() - window.idleTestInput.at,
+                            visibility: document.visibilityState
+                        })));
+                    }
+                };
                 await toggle('showIdle').check();
-                await expect(card.locator('.chef-rpc-details')).toHaveText('Idle', { timeout: 80000 });
+                await expect.poll(() => JSON.parse(fs.readFileSync(settings))['discordRichPresence.showIdle']).toBe(true);
+                await waitForIdle(card.locator('.chef-rpc-details'), 'Idle');
                 await page.mouse.move(300, 330);
                 await expect(card.locator('.chef-rpc-details')).toHaveText('In Chefo');
                 await toggle('hideWhenIdle').check();
                 await expect.poll(() => JSON.parse(fs.readFileSync(settings))['discordRichPresence.hideWhenIdle']).toBe(true);
                 await page.mouse.move(320, 345);
-                await expect(card.locator('.chef-rpc-name')).toHaveText('Activity hidden while idle', { timeout: 125000 });
+                await waitForIdle(card.locator('.chef-rpc-name'), 'Activity hidden while idle');
                 await page.mouse.move(300, 380);
                 await expect(card.locator('.chef-rpc-name')).toHaveText('Visual Studio Code');
                 await toggle('hideWhenIdle').uncheck();
+                await expect.poll(() => Boolean(JSON.parse(fs.readFileSync(settings))['discordRichPresence.hideWhenIdle'])).toBe(false);
                 await toggle('showIdle').uncheck();
+                await expect.poll(() => Boolean(JSON.parse(fs.readFileSync(settings))['discordRichPresence.showIdle'])).toBe(false);
                 console.log('PASS actual idle timers, hiding while idle and resuming after input');
             }
             await minutes.fill('5');
