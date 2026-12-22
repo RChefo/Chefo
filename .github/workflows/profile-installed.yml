@@ -4,7 +4,7 @@ on:
     inputs:
       suite:
         type: choice
-        options: [baseline, comparison, features, languages, candidate, memory]
+        options: [baseline, comparison, features, languages, candidate, memory, verification]
         required: true
       target:
         type: choice
@@ -30,6 +30,7 @@ jobs:
     env:
       EXPECT_ARCH: ${{ (matrix.os == 'macos-15' || matrix.os == 'macos-26') && 'arm64' || 'x64' }}
       SESSION_MINUTES: '3'
+      CHECK_FEATURES: ${{ inputs.suite == 'features' || inputs.suite == 'verification' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -92,28 +93,28 @@ jobs:
           if [[ "$RUNNER_OS" == Windows ]]; then ext=chefo_services.dll; fi
           cp "artifacts/prototype/target/release/$ext" artifacts/manifest-prototype.node
           node tests/manifest-bench.cjs
-      - if: inputs.suite == 'languages'
+      - if: inputs.suite == 'languages' || inputs.suite == 'verification'
         run: node tests/language-sweep.cjs
-      - if: inputs.suite == 'features'
+      - if: "!cancelled() && env.CHECK_FEATURES == 'true' && env.CHEFO_EXE != ''"
         run: node tests/material-desktop.cjs
         timeout-minutes: 5
-      - if: "!cancelled() && inputs.suite == 'features' && env.CHEFO_EXE != ''"
+      - if: "!cancelled() && env.CHECK_FEATURES == 'true' && env.CHEFO_EXE != ''"
         run: node tests/material-desktop.cjs --projects
         timeout-minutes: 5
-      - if: "!cancelled() && inputs.suite == 'features' && env.CHEFO_EXE != ''"
+      - if: "!cancelled() && env.CHECK_FEATURES == 'true' && env.CHEFO_EXE != ''"
         run: node tests/discord-desktop.cjs --background --idle-check
         timeout-minutes: 7
-      - if: "!cancelled() && inputs.suite == 'features' && env.CHEFO_EXE != ''"
+      - if: "!cancelled() && env.CHECK_FEATURES == 'true' && env.CHEFO_EXE != ''"
         run: node tests/languages-desktop.cjs --features
         timeout-minutes: 5
         env:
           CHEFO_REPORT: productivity
-      - if: "!cancelled() && inputs.suite == 'features' && env.CHEFO_EXE != ''"
+      - if: "!cancelled() && env.CHECK_FEATURES == 'true' && env.CHEFO_EXE != ''"
         run: node tests/languages-desktop.cjs --switches
         timeout-minutes: 5
         env:
           CHEFO_REPORT: preferences
-      - if: "!cancelled() && inputs.suite == 'features' && env.CHEFO_EXE != ''"
+      - if: "!cancelled() && env.CHECK_FEATURES == 'true' && env.CHEFO_EXE != ''"
         run: node tests/languages-desktop.cjs --migration
         timeout-minutes: 4
         env:
