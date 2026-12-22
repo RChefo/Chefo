@@ -111,6 +111,27 @@ async function run(){
         });
         await wait(()=>reports().some(valid));
         console.log('Profile and user extension active in workspace');
+        const button=text=>page.getByText(text,{exact:true}).filter({visible:true}).first();
+        const now=button('Update Now');
+        const offer=async()=>{
+            const toast=page.locator('.theia-notification-list-item:visible').filter({hasText:'Chefo '+TO+' is available'}).first();
+            await toast.waitFor({timeout:70000});
+            const expand=toast.locator('.theia-notification-actions .expand:visible').first();
+            if(await expand.isVisible()){
+                await expand.click();
+                observed.expanded=(observed.expanded||0)+1;
+            }
+            await now.waitFor({timeout:12000});
+            await button('Later').waitFor({timeout:12000});
+        };
+        if(checkOnly && process.argv.includes('--offer-only')){
+            await offer();
+            await page.screenshot({path:'artifacts/update-expanded.png'});
+            await button('Later').click();
+            assert.deepEqual(stages(),[]);
+            console.log('PASS real offer expanded, Later chosen, no download');
+            return;
+        }
         if(checkOnly){
             await check();
             await page.getByText(/Chefo is up to date|is available|Could not check for a verified/).first().waitFor({timeout:45000});
@@ -133,9 +154,7 @@ async function run(){
             await wait(()=>page.evaluate(()=>window.testUpdater.canRestart()));
             return;
         }
-        const button=text=>page.getByText(text,{exact:true}).filter({visible:true}).first();
-        const now=button('Update Now');
-        await now.waitFor({timeout:70000});
+        await offer();
         await expect(page.locator('body')).toContainText('Chefo '+TO+' is available');
         await expect(page.locator('body')).toContainText(fs.readFileSync('artifacts/expected-notes.txt','utf8').trim().slice(0,50));
         await page.screenshot({path:'artifacts/update-prompt.png'});
@@ -147,6 +166,7 @@ async function run(){
         await wait(()=>fs.existsSync(path.join(config,'edit-done')));
         assert.equal(fs.readFileSync(path.join(config,'edit-done'),'utf8'),'true');
         await check();
+        await offer();
         await now.click();
         await wait(()=>events.includes('Save all files'),15000);
         assert.deepEqual(stages(),[]);
@@ -154,6 +174,7 @@ async function run(){
         await page.keyboard.press(process.platform==='darwin'?'Meta+s':'Control+s');
         await wait(()=>fs.readFileSync(path.join(project,'Recipe.txt'),'utf8').startsWith('unsaved untouched'));
         await check();
+        await offer();
         await now.click();
         await wait(()=>events.includes('Downloading'),90000);
         await page.screenshot({path:'artifacts/update-download.png'});
@@ -163,6 +184,7 @@ async function run(){
             assert.equal(await app.evaluate(({app})=>app.getVersion()),FROM);
             assert.ok(fs.readFileSync(path.join(project,'Recipe.txt'),'utf8').startsWith('unsaved untouched'));
             await check();
+            await offer();
             await now.click();
             await page.getByText(/Downloading/).first().waitFor({timeout:90000});
             observed.cancelAndRetry=true;
