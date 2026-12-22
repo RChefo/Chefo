@@ -93,20 +93,26 @@ jobs:
         run: node tests/language-sweep.cjs
       - if: inputs.suite == 'features'
         run: node tests/material-desktop.cjs
+        timeout-minutes: 5
       - if: "!cancelled() && inputs.suite == 'features' && env.CHEFO_EXE != ''"
         run: node tests/material-desktop.cjs --projects
+        timeout-minutes: 5
       - if: "!cancelled() && inputs.suite == 'features' && env.CHEFO_EXE != ''"
         run: node tests/discord-desktop.cjs --background --idle-check
+        timeout-minutes: 7
       - if: "!cancelled() && inputs.suite == 'features' && env.CHEFO_EXE != ''"
         run: node tests/languages-desktop.cjs --features
+        timeout-minutes: 5
         env:
           CHEFO_REPORT: productivity
       - if: "!cancelled() && inputs.suite == 'features' && env.CHEFO_EXE != ''"
         run: node tests/languages-desktop.cjs --switches
+        timeout-minutes: 5
         env:
           CHEFO_REPORT: preferences
       - if: "!cancelled() && inputs.suite == 'features' && env.CHEFO_EXE != ''"
         run: node tests/languages-desktop.cjs --migration
+        timeout-minutes: 4
         env:
           CHEFO_REPORT: migration
       - if: runner.os == 'Windows' && inputs.suite != 'baseline'

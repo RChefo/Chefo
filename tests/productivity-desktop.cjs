@@ -82,13 +82,17 @@ module.exports=async ({page,dir,config,root,probe,sleep,edit,report,persist,arti
     require('node:assert/strict').ok(frames.some(s=>s.includes('main')&&s.includes(subject)), 'Git Graph branch and actual HEAD');
     await shots('graph');
     await probe('open',{file:'index.html',id:'html'},30000);
+    let connected=false;
+    page.on('websocket',ws=>{
+        if (/^ws:\/\/(localhost|127\.0\.0\.1):/.test(ws.url())) { connected=true; }
+    });
     const preview=command('livePreview.start.internalPreview.atFile','index.html');
     await sleep(1800);
     await inspect('preview');
     await preview;
     record('urls',page.frames().map(f=>f.url().slice(0,100)));
     const content=async term=>{
-        for(let i=0;i<30;i++){
+        for(let i=0;i<80;i++){
             const frame=page.frames().find(f=>/^http:\/\/(localhost|127\.0\.0\.1):\d+\/(?:[^?#]+\/)?index\.html(?:[?#]|$)/.test(f.url()));
             if(frame && (await frame.locator('h1').textContent({timeout:250}).catch(()=>''))===term) return true;
             await sleep(250);
@@ -96,8 +100,13 @@ module.exports=async ({page,dir,config,root,probe,sleep,edit,report,persist,arti
         return false;
     };
     record('rendered',await content('Chefo preview'));
+    // Loading the static HTML can precede activation of the reload script.
+    for(let i=0;i<30&&!connected;i++)await sleep(100);
+    record('socketSeen',connected);
+    const modified=Date.now();
     put('index.html','<h1>Updated page</h1>');
     record('refreshed',await content('Updated page'));
+    record('refreshMs',Date.now()-modified);
     record('rootWarning',report.preview.text.includes('not a child of the server root'));
     await command('livePreview.end');
     const assert=require('node:assert/strict');

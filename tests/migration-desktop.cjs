@@ -6,7 +6,7 @@ const path=require('node:path');
 const json=require('jsonc-parser');
 module.exports=async ({app,page,dir,config,probe,sleep,artifact})=>{
     assert.equal(await probe('isolated'),true,'Only use a synthetic home and settings directory');
-    const source=path.join(dir,'Code/User');
+    const source=path.join(dir,process.platform==='darwin'?'Library/Application Support/Code/User':'Code/User');
     const extensions=path.join(dir,'.vscode/extensions');
     fs.mkdirSync(source,{recursive:true});
     fs.mkdirSync(extensions,{recursive:true});

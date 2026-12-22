@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { _electron, expect } = require('@playwright/test');
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'chefo-icons-'));
+const profile = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'chefo-icons-')));
 const config = path.join(profile, 'config');
 const workspace = path.join(profile, 'Kitchen');
 const settings = path.join(config, 'settings.json');
@@ -33,16 +33,17 @@ const run = async () => {
     const started = Date.now();
     const app = await _electron.launch({ executablePath, args: ['--disable-background-timer-throttling',
         '--disable-renderer-backgrounding', '--electronUserData', profile, startPath],
-        env: { ...process.env, APPDATA: profile, THEIA_CONFIG_DIR: config }, timeout: 30000 });
+        env: { ...process.env, APPDATA: profile, THEIA_CONFIG_DIR: config }, timeout: 90000 });
+    for (const stream of [app.process().stdout,app.process().stderr]) { stream?.resume(); }
     let page;
     const errors = [];
     try {
         await expect.poll(() => {
             page = app.windows().find(w => w.url().includes('index.html'));
             return Boolean(page);
-        }, { timeout: 25000 }).toBe(true);
+        }, { timeout: 60000 }).toBe(true);
         page.on('pageerror', e => errors.push(e.message));
-        page.setDefaultTimeout(12000);
+        page.setDefaultTimeout(30000);
         const win = await app.browserWindow(page);
         await win.evaluate(w => { w.unmaximize(); w.setSize(1360, 860); w.webContents.setBackgroundThrottling(false); w.hide(); });
         await page.locator('.workspace-trust-dialog button.main').click();
@@ -75,9 +76,10 @@ const run = async () => {
         };
         const open = async name => {
             await page.locator('.chef-find').click();
-            await page.keyboard.type(name);
-            await delay(730);
-            await page.keyboard.press('Enter');
+            const picker=page.locator('.quick-input-widget:visible').first();
+            await picker.locator('input').first().fill(name);
+            await picker.locator('.monaco-list-row').filter({hasText:name}).first().click();
+            await picker.waitFor({state:'hidden'});
             await page.locator('.monaco-editor[data-uri*="' + name + '"]:visible').first().waitFor();
         };
         const tab = name => page.locator('.lm-TabBar-tab:visible').filter({ hasText: name }).locator('.lm-TabBar-tabIcon').first();

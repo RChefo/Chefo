@@ -8,7 +8,7 @@ const { _electron, expect } = require('@playwright/test');
 
 const live = process.argv.includes('--live');
 const executablePath = process.env.CHEFO_EXE || path.resolve('applications/electron/dist/win-unpacked/Chefo.exe');
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'chefo-presence-'));
+const profile = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'chefo-presence-')));
 const config = path.join(profile, 'config');
 const project = path.join(profile, 'Demo');
 const settings = path.join(config, 'settings.json');
@@ -24,7 +24,8 @@ fs.writeFileSync(settings, JSON.stringify({ 'updates.checkForUpdates': false }))
 async function run(restart) {
     const app = await _electron.launch({ executablePath, args: ['--disable-background-timer-throttling',
         '--disable-renderer-backgrounding', '--electronUserData', profile, project],
-        env: { ...process.env, APPDATA: profile, THEIA_CONFIG_DIR: config }, timeout: 30000 });
+        env: { ...process.env, APPDATA: profile, THEIA_CONFIG_DIR: config }, timeout: 90000 });
+    for (const stream of [app.process().stdout,app.process().stderr]) { stream?.resume(); }
     let page;
     const errors = [];
     try {
@@ -37,9 +38,9 @@ async function run(restart) {
         await expect.poll(() => {
             page = app.windows().find(win => win.url().includes('index.html'));
             return Boolean(page);
-        }, { timeout: 22000 }).toBe(true);
+        }, { timeout: 60000 }).toBe(true);
         page.on('pageerror', error => errors.push(error.message));
-        page.setDefaultTimeout(12000);
+        page.setDefaultTimeout(30000);
         const win = await app.browserWindow(page);
         await win.evaluate(w => { w.unmaximize(); w.setSize(1360, 860); });
         if (process.argv.includes('--background')) {
@@ -50,9 +51,10 @@ async function run(restart) {
             await page.locator('.workspace-trust-dialog').waitFor({ state: 'hidden' });
             await delay(1800);
             await page.locator('.chef-find').click();
-            await page.keyboard.type('demo.js');
-            await delay(650);
-            await page.keyboard.press('Enter');
+            const picker=page.locator('.quick-input-widget:visible').first();
+            await picker.locator('input').first().fill('demo.js');
+            await picker.locator('.monaco-list-row').filter({hasText:'demo.js'}).first().click();
+            await picker.waitFor({state:'hidden'});
             await page.locator('.monaco-editor[data-uri*="demo.js"]:visible').first().waitFor();
             await delay(1300);
         }

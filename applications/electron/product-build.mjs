@@ -2,10 +2,28 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+// Long changelogs otherwise start collapsed, hiding both consent actions.
+// Keep the full text, normal disclosure control and unrelated toast behavior.
+export function expandUpdateOffers(source) {
+    const start = source.indexOf('    showMessage(plainMessage) {');
+    const end = source.indexOf('this.notifications.set(messageId, notification);',start);
+    const target = 'const collapsed = expandable;';
+    const body = source.slice(start,end);
+    if (start < 0 || end < 0 || body.split(target).length !== 2) {
+        throw Error('Review the Theia update notification adapter');
+    }
+    return source.slice(0,start) + body.replace(target,
+        "const collapsed = expandable && !(actions.length === 2 && actions[0] === 'Update Now' && actions[1] === 'Later' && plainMessage.text.startsWith('Chefo ') && plainMessage.text.includes(' is available.\\n'));")
+        + source.slice(end);
+}
+
 // Product text and theme picker fixes. Never rewrite internal IDs, APIs or license headers.
 export const productCopy = {
     name: 'chefo-copy',
     setup(build) {
+        build.onLoad({ filter: /[\\/]@theia[\\/]messages[\\/]lib[\\/]browser[\\/]notifications-manager\.js$/ }, async ({path: file}) => ({
+            contents: expandUpdateOffers(await fs.promises.readFile(file,'utf8')), loader:'js'
+        }));
         // An LSP can legitimately return no signatures, for example when the user
         // types '(' before an expression. Do not index a missing active overload.
         build.onLoad({ filter: /[\\/]@theia[\\/]plugin-ext[\\/]lib[\\/]plugin[\\/]languages[\\/]signature\.js$/ }, async ({ path: file }) => {

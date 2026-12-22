@@ -6,7 +6,9 @@ const path = require('node:path');
 const executablePath = process.env.CHEFO_EXE;
 if (!executablePath || !fs.existsSync(executablePath)) { throw Error('Set CHEFO_EXE to the installed Windows executable'); }
 const clean = process.env.CHEFO_CLEAN_PATH === '1';
-const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'chefo-languages-'));
+// Theia canonicalizes workspace roots. Use the same spelling when a test
+// extension opens an editor (Windows can expose an 8.3 TEMP alias).
+const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'chefo-languages-')));
 const config = path.join(dir, 'config');
 const root = path.join(dir, 'Sample');
 const artifact = path.resolve('artifacts', process.env.CHEFO_REPORT || 'languages');
@@ -159,7 +161,7 @@ async function run() {
         persist();
         if (report.rows.some(row => row.error)) { process.exitCode = 1; }
     } finally {
-        if (page) { await page.screenshot({path:artifact+'.png'}).catch(()=>{}); }
+        if (page) { await page.screenshot({path:artifact+'.png',timeout:12000}).catch(()=>{}); }
         const stop = setTimeout(()=>app.process().kill(),6500);
         try { await app.close(); } finally { clearTimeout(stop); }
     }
