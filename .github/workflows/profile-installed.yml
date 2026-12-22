@@ -4,7 +4,7 @@ on:
     inputs:
       suite:
         type: choice
-        options: [baseline, comparison, features, languages, candidate, memory, verification]
+        options: [baseline, comparison, features, languages, candidate, memory, verification, icons]
         required: true
       target:
         type: choice
@@ -95,8 +95,11 @@ jobs:
           node tests/manifest-bench.cjs
       - if: inputs.suite == 'languages' || inputs.suite == 'verification'
         run: node tests/language-sweep.cjs
-      - if: "!cancelled() && env.CHECK_FEATURES == 'true' && env.CHEFO_EXE != ''"
-        run: node tests/material-desktop.cjs
+      - if: "!cancelled() && (env.CHECK_FEATURES == 'true' || inputs.suite == 'icons') && env.CHEFO_EXE != ''"
+        run: node tests/material-desktop.cjs --quick
+        timeout-minutes: 5
+      - if: "!cancelled() && (env.CHECK_FEATURES == 'true' || inputs.suite == 'icons') && env.CHEFO_EXE != ''"
+        run: node tests/material-desktop.cjs --audit-only
         timeout-minutes: 5
       - if: "!cancelled() && env.CHECK_FEATURES == 'true' && env.CHEFO_EXE != ''"
         run: node tests/material-desktop.cjs --projects

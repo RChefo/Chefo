@@ -35,6 +35,8 @@ module.exports = async function auditIcons(page, data) {
                         if (!expected || actual !== expected) { result.failed.push({ mode, group, key, expected, actual, classes: node.className }); }
                     }
                     root.replaceChildren();
+                    // Let the workbench handle messages between synthetic batches.
+                    await new Promise(resolve=>setTimeout(resolve,0));
                 }
             }
         }

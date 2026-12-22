@@ -110,6 +110,13 @@ const run = async () => {
         console.log('Audited',audit.total,'decoded',audit.decoded,'mismatches',audit.failed.length, audit.failed.slice(0,2));
         if (audit.total) fs.writeFileSync(path.join(output, 'material-audit.json'), JSON.stringify(audit,null,2));
         expect(audit.failed).toEqual([]);
+        if(process.argv.includes('--audit-only')){
+            expect(audit.total).toBeGreaterThan(13000);
+            expect(audit.decoded).toBe(audit.definitions);
+            await page.screenshot({path:path.join(output,'material-after-audit.png'),timeout:30000});
+            expect(errors).toEqual([]);
+            return;
+        }
         await open('app.ts');
         await consistent('app.ts', 'typescript');
         await page.screenshot({path:path.join(output,'material-open.png')});
