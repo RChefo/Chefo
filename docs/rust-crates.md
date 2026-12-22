@@ -1,6 +1,6 @@
 # Rust component shortlist
 
-Registry snapshot on 2026-12-21 for the [architecture audit](rust-architecture.md). Each version links to the corresponding crate entry. The repository links provide upstream source and maintenance history. License expressions come from each crate's published metadata. Native libraries, features, source bundles and transitive dependencies require their own review before distribution. These are researched alternatives. Chefo's Quick Open filter uses only Rust's standard library.
+Registry snapshot on 2026-12-21 for the [architecture audit](rust-architecture.md). Each version links to the corresponding crate entry. The repository links provide upstream source and maintenance history. License expressions come from each crate's published metadata. Native libraries, features, source bundles and transitive dependencies require their own review before distribution. These are researched alternatives. The initial Wasm filter uses the standard library. The [native service](rust-services.md) now uses [napi 3.17.0](https://crates.io/crates/napi/3.17.0), [napi-derive 3.8.0](https://crates.io/crates/napi-derive/3.8.0), [napi-build 2.7.0](https://crates.io/crates/napi-build/2.7.0) and [memchr 2.7.6](https://crates.io/crates/memchr/2.7.6). See the [lockfile](../rust/services/Cargo.lock) for transitive dependencies.
 
 | Crate and registry version | Published | Declared license | Potential use and source |
 | --- | --- | --- | --- |

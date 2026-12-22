@@ -4,6 +4,8 @@ Review date 2026-12-21 · Baseline [Chefo 1.4.0](https://github.com/RChefo/Chefo
 
 **Decision.** Keep Theia as the IDE and introduce Rust at narrow processing boundaries. The first migration filters unlikely Quick Open filenames in the existing backend. No new daemon, native installer dependency, on-disk index, telemetry or settings migration is required. File content search, the extension host and the editor keep their existing protocols.
 
+The decision matrix below records the initial review. [Native service follow-up](rust-services.md) tracks the later decisions, measurements and remaining boundaries for the 1.5 release candidates.
+
 ## Where work runs
 
 The [desktop package](../applications/electron/package.json) selects 73 direct Theia packages at 1.78.0. The generated backend uses the installed packages. The [Theia source pin](https://github.com/eclipse-theia/theia/tree/d4adb12bed8a8486bcf78a86e885f4edb939dfeb) is the audit reference. The review covered source, generated entry points, dependency pins, the packaged plugin directories, process boundaries and selected running workloads. It is not a CPU trace of every third-party extension.
@@ -62,7 +64,7 @@ The priorities below describe follow-up measurements. The initial revision imple
 
 ## Maintenance and licensing
 
-The [crate research ledger](rust-crates.md) records versions, licenses and upstream links used in the review. It is a shortlist, not a dependency list. Before adopting a crate, revisit its changelog, target support, issue history, transitive native code, maintenance activity and license obligations. Pin versions in Cargo.lock, build on clean runners, include corresponding notices and inspect the final installed app. No crate in that ledger was added to the production dependency graph. The Rust library notices are under [licenses/rust](../licenses/rust).
+The [crate research ledger](rust-crates.md) records versions, licenses and upstream links used in the review. It is a shortlist, not a dependency list. Before adopting a crate, revisit its changelog, target support, issue history, transitive native code, maintenance activity and license obligations. Pin versions in Cargo.lock, build on clean runners, include corresponding notices and inspect the final installed app. The original Wasm pilot used the standard library. Subsequent [Node-API services](rust-services.md) use locked versions of napi-rs and memchr. The Rust library notices are under [licenses/rust](../licenses/rust).
 
 ## Gates for subsequent changes
 
